@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const VipPlan = require('../models/vipPlanModel');
 const Order = require('../models/orderModel');
 const User = require('../models/userModel');
+const bffService = require('../services/bffService');
 
 /**
  * Lấy cấu hình thông tin ngân hàng nhận thanh toán VietQR
@@ -20,8 +21,20 @@ function getBankConfig() {
  */
 exports.getPricingPage = async (req, res) => {
     try {
-        await VipPlan.seedDefaultPlans();
-        const plans = await VipPlan.find({ isActive: true }).sort({ order: 1 });
+        let plans = [];
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const bffPlans = await bffService.getVipPlans();
+                if (Array.isArray(bffPlans) && bffPlans.length > 0) {
+                    plans = bffPlans;
+                }
+            } catch (_bffErr) { /* fallback */ }
+        }
+
+        if (plans.length === 0) {
+            await VipPlan.seedDefaultPlans();
+            plans = await VipPlan.find({ isActive: true }).sort({ order: 1 });
+        }
 
         res.render('pages/pricing', {
             title: 'Bảng Giá Gói VIP - CineVerse',
@@ -43,6 +56,15 @@ exports.getPricingPage = async (req, res) => {
  */
 exports.getActivePlans = async (_req, res) => {
     try {
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const bffPlans = await bffService.getVipPlans();
+                if (Array.isArray(bffPlans) && bffPlans.length > 0) {
+                    return res.json({ success: true, plans: bffPlans });
+                }
+            } catch (_bffErr) { /* fallback */ }
+        }
+
         await VipPlan.seedDefaultPlans();
         const plans = await VipPlan.find({ isActive: true }).sort({ order: 1 });
         return res.json({ success: true, plans });
@@ -130,6 +152,16 @@ exports.checkOrderStatus = async (req, res) => {
         const { orderCode } = req.params;
         if (!orderCode) {
             return res.status(400).json({ success: false, message: 'Thiếu mã đơn hàng.' });
+        }
+
+        // Ưu tiên 1: Tra cứu trạng thái từ Payment Microservice & PostgreSQL qua API Gateway (BFF)
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const bffStatus = await bffService.checkPaymentStatus(orderCode);
+                if (bffStatus && bffStatus.success) {
+                    return res.json(bffStatus);
+                }
+            } catch (_bffErr) { /* fallback */ }
         }
 
         const order = await Order.findOne({ orderCode: String(orderCode).trim().toUpperCase() });

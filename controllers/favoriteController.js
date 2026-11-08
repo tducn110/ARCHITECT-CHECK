@@ -1,5 +1,6 @@
 const Favorite = require('../models/favoriteModel');
 const WatchHistory = require('../models/watchHistoryModel');
+const bffService = require('../services/bffService');
 
 /**
  * 1. Render giao diện trang danh sách phim yêu thích của người dùng hiện tại
@@ -7,11 +8,35 @@ const WatchHistory = require('../models/watchHistoryModel');
  */
 exports.getFavoritesPage = async (req, res) => {
     try {
-        const userId = req.user._id;
-        const [favorites, continueWatching] = await Promise.all([
-            Favorite.find({ userId }).sort({ createdAt: -1 }),
-            WatchHistory.find({ userId }).sort({ updatedAt: -1 }).limit(12)
-        ]);
+        let favorites = [];
+        let continueWatching = [];
+
+        // Ưu tiên 1: Lấy danh sách từ User Activity Service qua API Gateway (BFF)
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const [bffFavs, bffHistory] = await Promise.all([
+                    bffService.getFavorites(req),
+                    bffService.getWatchHistory(req)
+                ]);
+                if (Array.isArray(bffFavs) && bffFavs.length > 0) {
+                    favorites = bffFavs;
+                }
+                if (Array.isArray(bffHistory) && bffHistory.length > 0) {
+                    continueWatching = bffHistory;
+                }
+            } catch (_bffErr) { /* fallback */ }
+        }
+
+        // Fallback kiểm tra trực tiếp database nếu Gateway không phản hồi
+        if (favorites.length === 0 || continueWatching.length === 0) {
+            const userId = req.user._id;
+            const [dbFavs, dbWatch] = await Promise.all([
+                Favorite.find({ userId }).sort({ createdAt: -1 }),
+                WatchHistory.find({ userId }).sort({ updatedAt: -1 }).limit(12)
+            ]);
+            if (favorites.length === 0) favorites = dbFavs;
+            if (continueWatching.length === 0) continueWatching = dbWatch || [];
+        }
 
         res.render('pages/favorites', {
             title: 'Phim Yêu Thích & Lịch Sử Xem - CineVerse',
@@ -35,6 +60,16 @@ exports.getFavoritesPage = async (req, res) => {
  */
 exports.getFavoriteIds = async (req, res) => {
     try {
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const bffFavs = await bffService.getFavorites(req);
+                if (Array.isArray(bffFavs) && bffFavs.length > 0) {
+                    const ids = bffFavs.map((item) => item.movieId);
+                    return res.json({ success: true, ids });
+                }
+            } catch (_bffErr) { /* fallback */ }
+        }
+
         const userId = req.user._id;
         const favorites = await Favorite.find({ userId }, 'movieId');
         const ids = favorites.map((item) => item.movieId);
