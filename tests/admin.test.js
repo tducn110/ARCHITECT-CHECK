@@ -38,7 +38,8 @@ const input = () => ({ title: 'Phim kiểm thử <script>alert(1)</script>', slu
     'episodes[0][embed]': 'https://example.com/private-test-player', 'episodes[0][hls]': '', _csrf: token(admin) });
 
 before(async () => {
-    await mongoose.connect('mongodb://127.0.0.1:27017', { dbName: database, serverSelectionTimeoutMS: 5000 });
+    const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
+    await mongoose.connect(mongoUri, { dbName: database, serverSelectionTimeoutMS: 5000 });
     await Promise.all([User.init(), Movie.init(), Log.init()]);
     admin = await User.create({ username: 'testadmin', email: 'admin@example.test', password: 'Admin-test-2026!', role: 'admin', activeSessionId: 'admin-test-session' });
     member = await User.create({ username: 'testmember', email: 'member@example.test', password: 'Member-test-2026!', activeSessionId: 'member-test-session' });

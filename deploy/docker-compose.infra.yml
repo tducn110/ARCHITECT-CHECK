@@ -1,0 +1,102 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: cineverse-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: cineverse_dev_password
+      MONGO_INITDB_DATABASE: cineverse
+    volumes:
+      - mongo-data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - core-data-net
+    ports:
+      # Expose ONLY to localhost for local testing/migration scripts
+      - "127.0.0.1:27017:27017"
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  payment-postgres:
+    image: postgres:16-alpine
+    container_name: cineverse-payment-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payment_admin
+      POSTGRES_PASSWORD: payment_secure_password
+      POSTGRES_DB: cineverse_payment
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - payment-data-net
+    # ZERO published ports to host or other services
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment_admin -d cineverse_payment"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: cineverse-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbit_admin
+      RABBITMQ_DEFAULT_PASS: rabbit_secure_password
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - event-net
+    # Management UI mapped to localhost only for homelab administration via Tailscale
+    ports:
+      - "127.0.0.1:15672:15672"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  core-api-net:
+    name: cineverse-core-api-net
+    driver: bridge
+  payment-api-net:
+    name: cineverse-payment-api-net
+    driver: bridge
+    internal: true
+  core-data-net:
+    name: cineverse-core-data-net
+    driver: bridge
+    internal: true
+  payment-data-net:
+    name: cineverse-payment-data-net
+    driver: bridge
+    internal: true
+  event-net:
+    name: cineverse-event-net
+    driver: bridge
+    internal: true
+
+volumes:
+  mongo-data:
+    name: cineverse-mongo-data
+  postgres-data:
+    name: cineverse-postgres-data
+  rabbitmq-data:
+    name: cineverse-rabbitmq-data
