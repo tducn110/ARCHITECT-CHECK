@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 8090;
 
 const IDENTITY_SERVICE_URL = process.env.IDENTITY_SERVICE_URL || 'http://identity-service:5001';
 const CATALOG_SERVICE_URL = process.env.CATALOG_SERVICE_URL || 'http://catalog-service:5002';
-const ACTIVITY_SERVICE_URL = process.env.ACTIVITY_SERVICE_URL || 'http://activity-service:5003';
+const ACTIVITY_SERVICE_URL = process.env.ACTIVITY_SERVICE_URL || 'http://user-activity-service:5003';
 const PLAYBACK_SERVICE_URL = process.env.PLAYBACK_SERVICE_URL || 'http://playback-service:5004';
 const PAYMENT_SERVICE_URL = process.env.PAYMENT_SERVICE_URL || 'http://payment-service:5005';
 
@@ -34,42 +34,71 @@ app.all(['/api/auth/upgrade-vip', '/api/payment/simulate-success'], (req, res) =
     });
 });
 
+// Helper forward headers cho proxy
+function attachContextHeaders(proxyReq, req) {
+    if (req.headers['x-user-id']) proxyReq.setHeader('x-user-id', req.headers['x-user-id']);
+    if (req.headers['x-user-role']) proxyReq.setHeader('x-user-role', req.headers['x-user-role']);
+    if (req.headers['x-session-id']) proxyReq.setHeader('x-session-id', req.headers['x-session-id']);
+    fixRequestBody(proxyReq, req);
+}
+
 // 1. Identity Service Routes
 app.use('/api/auth', authenticate(false), createProxyMiddleware({
     target: IDENTITY_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
     changeOrigin: true,
-    pathRewrite: { '^/api/auth': '/auth' },
-    on: {
-        proxyReq: (proxyReq, req) => {
-            if (req.headers['x-user-id']) proxyReq.setHeader('x-user-id', req.headers['x-user-id']);
-            if (req.headers['x-user-role']) proxyReq.setHeader('x-user-role', req.headers['x-user-role']);
-            if (req.headers['x-session-id']) proxyReq.setHeader('x-session-id', req.headers['x-session-id']);
-            fixRequestBody(proxyReq, req);
-        }
-    }
+    on: { proxyReq: attachContextHeaders }
 }));
 
-// 2. Payment Service Routes (chỉ gateway mới được forward tới payment-service)
+// 2. Catalog Service Routes (G3)
+app.use('/api/admin/movies', authenticate(true), requireAdmin, createProxyMiddleware({
+    target: CATALOG_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+    changeOrigin: true,
+    on: { proxyReq: attachContextHeaders }
+}));
+
+app.use('/api/movies', authenticate(false), createProxyMiddleware({
+    target: CATALOG_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+    changeOrigin: true,
+    on: { proxyReq: attachContextHeaders }
+}));
+
+// 3. User Activity Service Routes (G3)
+app.use('/api/favorites', authenticate(true), createProxyMiddleware({
+    target: ACTIVITY_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+    changeOrigin: true,
+    on: { proxyReq: attachContextHeaders }
+}));
+
+app.use('/api/history', authenticate(true), createProxyMiddleware({
+    target: ACTIVITY_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+    changeOrigin: true,
+    on: { proxyReq: attachContextHeaders }
+}));
+
+app.use('/api/preferences', authenticate(true), createProxyMiddleware({
+    target: ACTIVITY_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+    changeOrigin: true,
+    on: { proxyReq: attachContextHeaders }
+}));
+
+// 4. Payment Service Routes
 app.use('/api/payment', authenticate(false), createProxyMiddleware({
     target: PAYMENT_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { '^/api/payment': '/payment' },
-    on: {
-        proxyReq: (proxyReq, req) => {
-            if (req.headers['x-user-id']) proxyReq.setHeader('x-user-id', req.headers['x-user-id']);
-            fixRequestBody(proxyReq, req);
-        }
-    }
+    on: { proxyReq: attachContextHeaders }
 }));
 
-// 3. Webhook Ingress (SePay)
+// 5. Webhook Ingress (SePay)
 app.use('/webhooks/sepay', createProxyMiddleware({
     target: PAYMENT_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { '^/webhooks/sepay': '/payment/webhook' },
-    on: {
-        proxyReq: fixRequestBody
-    }
+    on: { proxyReq: fixRequestBody }
 }));
 
 // Fallback 404 cho API chưa route

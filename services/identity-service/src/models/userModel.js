@@ -33,14 +33,17 @@ const userSchema = new mongoose.Schema(
             enum: ['user', 'admin'],
             default: 'user'
         },
+        // @deprecated (legacy compatibility only) - Quyền xem phim thực tế do Playback Service sở hữu (Gate G4)
         isVip: {
             type: Boolean,
             default: false
         },
+        // @deprecated (legacy compatibility only)
         vipExpiresAt: {
             type: Date,
             default: null
         },
+        // @deprecated (legacy compatibility only)
         vipPlan: {
             type: String,
             default: null

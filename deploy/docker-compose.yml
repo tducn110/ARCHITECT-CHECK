@@ -92,6 +92,46 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  catalog-service:
+    build:
+      context: ../services/catalog-service
+      dockerfile: Dockerfile
+    container_name: cineverse-catalog-service
+    restart: unless-stopped
+    environment:
+      PORT: 5002
+      MONGODB_URI: "mongodb://catalog_user:catalog_secure_password@mongodb:27017/cineverse_catalog?authSource=cineverse_catalog"
+    networks:
+      - core-data-net
+      - core-api-net
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  user-activity-service:
+    build:
+      context: ../services/user-activity-service
+      dockerfile: Dockerfile
+    container_name: cineverse-activity-service
+    restart: unless-stopped
+    environment:
+      PORT: 5003
+      MONGODB_URI: "mongodb://activity_user:activity_secure_password@mongodb:27017/cineverse_activity?authSource=cineverse_activity"
+    networks:
+      - core-data-net
+      - core-api-net
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
   api-gateway:
     build:
       context: ../services/api-gateway
@@ -101,13 +141,14 @@ services:
     environment:
       PORT: 8090
       IDENTITY_SERVICE_URL: "http://identity-service:5001"
+      CATALOG_SERVICE_URL: "http://catalog-service:5002"
+      ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
     networks:
       - core-api-net
       - payment-api-net
     ports:
-      # Bound to localhost only for Nginx / Cloudflare Tunnel routing
       - "127.0.0.1:8090:8090"
     deploy:
       resources:
@@ -115,6 +156,8 @@ services:
           memory: 192M
     depends_on:
       - identity-service
+      - catalog-service
+      - user-activity-service
 
 networks:
   core-api-net:
