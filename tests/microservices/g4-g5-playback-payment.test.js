@@ -336,4 +336,18 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
         assert.equal(postPayData.canWatchFull, true, 'Hội viên đã nâng cấp VIP phải được xem full phim VIP');
         assert.equal(postPayData.previewLimitSeconds, null);
     });
+
+    await t.test('SEC-TC-06: Catalog Service bị Docker Network cô lập hoàn toàn khỏi Payment PostgreSQL', async () => {
+        const { execSync } = require('child_process');
+        try {
+            // Thử kết nối từ bên trong cineverse-catalog-service tới payment-postgres
+            execSync('docker exec cineverse-catalog-service nc -z -w 2 payment-postgres 5432 2>&1');
+            assert.fail('Catalog service không được phép kết nối tới Payment database');
+        } catch (err) {
+            assert.ok(
+                err.message.includes('bad address') || err.message.includes('timed out') || err.message.includes('Command failed'),
+                'Kết nối bị từ chối thành công bởi Docker Network isolation'
+            );
+        }
+    });
 });
