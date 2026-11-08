@@ -87,18 +87,27 @@ app.use('/api/preferences', authenticate(true), createProxyMiddleware({
     on: { proxyReq: attachContextHeaders }
 }));
 
-// 4. Payment Service Routes
-app.use('/api/payment', authenticate(false), createProxyMiddleware({
-    target: PAYMENT_SERVICE_URL,
+// 4. Playback Service Routes (G4)
+app.use('/api/playback', authenticate(false), createProxyMiddleware({
+    target: PLAYBACK_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
     changeOrigin: true,
     on: { proxyReq: attachContextHeaders }
 }));
 
-// 5. Webhook Ingress (SePay)
+// 5. Payment Service Routes (G5)
+app.use('/api/payment', authenticate(false), createProxyMiddleware({
+    target: PAYMENT_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+    changeOrigin: true,
+    on: { proxyReq: attachContextHeaders }
+}));
+
+// 6. Webhook Ingress (SePay)
 app.use('/webhooks/sepay', createProxyMiddleware({
     target: PAYMENT_SERVICE_URL,
-    changeOrigin: true,
-    on: { proxyReq: fixRequestBody }
+    pathRewrite: (path, req) => req.originalUrl,
+    changeOrigin: true
 }));
 
 // Fallback 404 cho API chưa route

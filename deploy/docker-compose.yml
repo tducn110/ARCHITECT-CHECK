@@ -12,6 +12,9 @@ services:
       - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
     networks:
       - core-data-net
+      - core-api-net
+    ports:
+      - "127.0.0.1:27017:27017"
     deploy:
       resources:
         limits:
@@ -132,6 +135,62 @@ services:
       mongodb:
         condition: service_healthy
 
+  playback-service:
+    build:
+      context: ../services/playback-service
+      dockerfile: Dockerfile
+    container_name: cineverse-playback-service
+    restart: unless-stopped
+    environment:
+      PORT: 5004
+      MONGODB_URI: "mongodb://playback_user:playback_secure_password@mongodb:27017/cineverse_playback?authSource=cineverse_playback"
+      RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
+      CATALOG_SERVICE_URL: "http://catalog-service:5002"
+      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+    networks:
+      - core-data-net
+      - core-api-net
+      - event-net
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+
+  payment-service:
+    build:
+      context: ../services/payment-service
+      dockerfile: Dockerfile
+    container_name: cineverse-payment-service
+    restart: unless-stopped
+    environment:
+      PORT: 5005
+      DATABASE_URL: "postgres://payment_admin:payment_secure_password@payment-postgres:5432/cineverse_payment"
+      RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
+      SEPAY_WEBHOOK_SECRET: "sepay_test_secret_key"
+      BANK_ID: "MBBank"
+      BANK_ACCOUNT: "0987654321"
+      BANK_ACCOUNT_NAME: "CINEVERSE VIP"
+    networks:
+      - payment-data-net
+      - payment-api-net
+      - event-net
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      payment-postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
   api-gateway:
     build:
       context: ../services/api-gateway
@@ -143,6 +202,7 @@ services:
       IDENTITY_SERVICE_URL: "http://identity-service:5001"
       CATALOG_SERVICE_URL: "http://catalog-service:5002"
       ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
+      PLAYBACK_SERVICE_URL: "http://playback-service:5004"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
     networks:
@@ -158,6 +218,8 @@ services:
       - identity-service
       - catalog-service
       - user-activity-service
+      - playback-service
+      - payment-service
 
 networks:
   core-api-net:
