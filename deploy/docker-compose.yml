@@ -1,0 +1,146 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: cineverse-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: cineverse_dev_password
+      MONGO_INITDB_DATABASE: cineverse
+    volumes:
+      - mongo-data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - core-data-net
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  payment-postgres:
+    image: postgres:16-alpine
+    container_name: cineverse-payment-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payment_admin
+      POSTGRES_PASSWORD: payment_secure_password
+      POSTGRES_DB: cineverse_payment
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - payment-data-net
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment_admin -d cineverse_payment"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: cineverse-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbit_admin
+      RABBITMQ_DEFAULT_PASS: rabbit_secure_password
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - event-net
+    ports:
+      - "127.0.0.1:15672:15672"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  identity-service:
+    build:
+      context: ../services/identity-service
+      dockerfile: Dockerfile
+    container_name: cineverse-identity-service
+    restart: unless-stopped
+    environment:
+      PORT: 5001
+      MONGODB_URI: "mongodb://identity_user:identity_secure_password@mongodb:27017/cineverse_identity?authSource=cineverse_identity"
+      RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
+      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+    networks:
+      - core-data-net
+      - core-api-net
+      - event-net
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: ../services/api-gateway
+      dockerfile: Dockerfile
+    container_name: cineverse-api-gateway
+    restart: unless-stopped
+    environment:
+      PORT: 8090
+      IDENTITY_SERVICE_URL: "http://identity-service:5001"
+      PAYMENT_SERVICE_URL: "http://payment-service:5005"
+      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+    networks:
+      - core-api-net
+      - payment-api-net
+    ports:
+      # Bound to localhost only for Nginx / Cloudflare Tunnel routing
+      - "127.0.0.1:8090:8090"
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+    depends_on:
+      - identity-service
+
+networks:
+  core-api-net:
+    name: cineverse-core-api-net
+    driver: bridge
+  payment-api-net:
+    name: cineverse-payment-api-net
+    driver: bridge
+    internal: true
+  core-data-net:
+    name: cineverse-core-data-net
+    driver: bridge
+    internal: true
+  payment-data-net:
+    name: cineverse-payment-data-net
+    driver: bridge
+    internal: true
+  event-net:
+    name: cineverse-event-net
+    driver: bridge
+    internal: true
+
+volumes:
+  mongo-data:
+    name: cineverse-mongo-data
+  postgres-data:
+    name: cineverse-postgres-data
+  rabbitmq-data:
+    name: cineverse-rabbitmq-data
