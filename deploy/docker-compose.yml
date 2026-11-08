@@ -221,6 +221,31 @@ services:
       - playback-service
       - payment-service
 
+  web-app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: cineverse-web-app
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      GATEWAY_URL: "http://api-gateway:8090"
+      MONGODB_URI: "mongodb://admin:cineverse_dev_password@mongodb:27017/cineverse_catalog?authSource=admin"
+      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+    networks:
+      - core-api-net
+      - core-data-net
+    ports:
+      - "0.0.0.0:5000:5000"
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    depends_on:
+      - api-gateway
+      - mongodb
+
 networks:
   core-api-net:
     name: cineverse-core-api-net
