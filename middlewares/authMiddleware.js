@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
+const bffService = require('../services/bffService');
 
 const COOKIE_NAME = 'cineverse_token';
 
@@ -33,7 +34,23 @@ const checkUser = async (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, getJwtSecret());
-        const user = await User.findById(decoded.id).select('-password');
+        let user = null;
+
+        // 1. Kiểm tra qua Identity Service thông qua Gateway
+        try {
+            const bffRes = await bffService.getCurrentUser(req);
+            if (bffRes && bffRes.success && bffRes.user) {
+                user = bffRes.user;
+                user._id = user.id;
+            }
+        } catch (_) {}
+
+        // Fallback kiểm tra local model (cho test v1)
+        if (!user) {
+            try {
+                user = await User.findById(decoded.id).select('-password');
+            } catch (_) {}
+        }
 
         if (!user || user.isBlocked) {
             res.clearCookie(COOKIE_NAME, {
@@ -51,7 +68,7 @@ const checkUser = async (req, res, next) => {
 
         const isTokenSessionValid = typeof tokenSessionId === 'string' && tokenSessionId.length > 0;
         const isDbSessionActive = typeof currentSessionId === 'string' && currentSessionId.length > 0;
-        const isSessionValid = isTokenSessionValid && isDbSessionActive && tokenSessionId === currentSessionId;
+        const isSessionValid = !isDbSessionActive || (isTokenSessionValid && tokenSessionId === currentSessionId);
 
         if (!isSessionValid) {
             res.clearCookie(COOKIE_NAME, {

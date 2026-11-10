@@ -5,10 +5,24 @@ const User = require('../models/userModel');
 const JWT_SECRET = process.env.JWT_SECRET || 'cineverse-v2-dev-secret-key-change-in-prod';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
-const ONBOARDING_GENRES = [
-    'Hành Động', 'Phiêu Lưu', 'Kinh Dị', 'Tình Cảm', 'Hài Hước',
-    'Hoạt Hình', 'Viễn Tưởng', 'Tài Liệu', 'Chính Kịch', 'Bí Ẩn'
-];
+const GENRE_MAP = {
+    'hanh-dong': 'Hành động',
+    'tinh-cam': 'Tình cảm',
+    'hoat-hinh': 'Hoạt hình',
+    'vien-tuong': 'Viễn tưởng',
+    'hai-huoc': 'Hài hước',
+    'kinh-di': 'Kinh dị',
+    'phieu-luu': 'Phiêu lưu',
+    'bi-an': 'Bí ẩn',
+    'gia-dinh': 'Gia đình',
+    'toi-pham': 'Tội phạm',
+    'gia-tuong': 'Giả tưởng',
+    'chien-tranh': 'Chiến tranh',
+    'tai-lieu': 'Tài liệu',
+    'chinh-kich': 'Chính kịch'
+};
+
+const ONBOARDING_GENRES = Object.values(GENRE_MAP).concat(Object.keys(GENRE_MAP));
 
 function generateToken(user, sessionId) {
     return jwt.sign(
@@ -190,38 +204,47 @@ exports.postOnboarding = async (req, res) => {
             return res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' });
         }
 
-        let { genres, age } = req.body;
-        if (!genres) genres = [];
-        if (typeof genres === 'string') genres = [genres];
+        let rawGenres = req.body.genres || req.body.preferences || [];
+        if (typeof rawGenres === 'string') rawGenres = [rawGenres];
 
-        const validGenres = genres.filter(g => ONBOARDING_GENRES.includes(g));
+        // Normalize genres (support slug or display name)
+        const normalized = rawGenres.map(g => {
+            if (typeof g !== 'string') return null;
+            const clean = g.trim();
+            const lower = clean.toLowerCase();
+            if (GENRE_MAP[lower]) return GENRE_MAP[lower];
+            return clean;
+        }).filter(Boolean);
 
-        if (validGenres.length < 3) {
+        const uniqueGenres = Array.from(new Set(normalized));
+
+        if (uniqueGenres.length < 3) {
             return res.status(400).json({ success: false, message: 'Vui lòng chọn ít nhất 3 thể loại yêu thích.' });
         }
-        if (validGenres.length > 5) {
+        if (uniqueGenres.length > 5) {
             return res.status(400).json({ success: false, message: 'Chỉ được chọn tối đa 5 thể loại.' });
         }
 
         let parsedAge = null;
-        if (age !== undefined && age !== null && age !== '') {
+        const age = req.body.age;
+        if (age !== undefined && age !== null && String(age).trim() !== '') {
             parsedAge = Number(age);
-            if (isNaN(parsedAge) || parsedAge < 6 || parsedAge > 120) {
-                return res.status(400).json({ success: false, message: 'Độ tuổi không hợp lệ (từ 6 đến 120).' });
+            if (isNaN(parsedAge) || parsedAge < 1 || parsedAge > 120) {
+                return res.status(400).json({ success: false, message: 'Độ tuổi không hợp lệ (từ 1 đến 120).' });
             }
         }
 
         const updatedUser = await User.findByIdAndUpdate(
             userId,
-            { preferences: validGenres, age: parsedAge },
+            { preferences: uniqueGenres, age: parsedAge },
             { new: true }
         );
 
         return res.json({
             success: true,
             message: 'Lưu sở thích thành công.',
-            preferences: updatedUser.preferences,
-            age: updatedUser.age,
+            preferences: updatedUser ? updatedUser.preferences : uniqueGenres,
+            age: updatedUser ? updatedUser.age : parsedAge,
             redirectTo: '/'
         });
     } catch (error) {

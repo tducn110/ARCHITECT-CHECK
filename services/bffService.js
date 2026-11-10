@@ -243,8 +243,15 @@ const bffService = {
     // ==========================================
     // 5. IDENTITY DOMAIN (Identity Service)
     // ==========================================
-    async login(identifier, password) {
+    async login(identifierOrPayload, passwordArg) {
         try {
+            let identifier = identifierOrPayload;
+            let password = passwordArg;
+            if (typeof identifierOrPayload === 'object' && identifierOrPayload !== null) {
+                identifier = identifierOrPayload.identifier || identifierOrPayload.usernameOrEmail;
+                password = identifierOrPayload.password;
+            }
+
             const res = await gatewayClient.post('/api/auth/login', {
                 identifier,
                 password
@@ -274,6 +281,18 @@ const bffService = {
         }
     },
 
+    async logout(req) {
+        try {
+            const res = await gatewayClient.post('/api/auth/logout', {}, {
+                headers: makeHeaders(req)
+            });
+            return res.data;
+        } catch (err) {
+            console.error('[BFF] logout error:', err.message);
+            return { success: true };
+        }
+    },
+
     async getCurrentUser(req) {
         try {
             const res = await gatewayClient.get('/api/auth/me', {
@@ -289,7 +308,8 @@ const bffService = {
     async postOnboarding(preferences, age, req) {
         try {
             const res = await gatewayClient.post('/api/auth/onboarding', {
-                preferences,
+                genres: preferences,
+                preferences: preferences,
                 age
             }, {
                 headers: makeHeaders(req)

@@ -26,7 +26,15 @@ activityDb.createUser({
   roles: [{ role: 'readWrite', db: 'cineverse_activity' }]
 });
 
-// 4. Default database for legacy compatibility during migration tests
+// 4. Playback Service Database (Entitlements, Playback Tokens)
+const playbackDb = db.getSiblingDB('cineverse_playback');
+playbackDb.createUser({
+  user: 'playback_user',
+  pwd: 'playback_secure_password',
+  roles: [{ role: 'readWrite', db: 'cineverse_playback' }]
+});
+
+// 5. Default database for legacy compatibility during migration tests
 const legacyDb = db.getSiblingDB('cineverse');
 legacyDb.createUser({
   user: 'cineverse_user',

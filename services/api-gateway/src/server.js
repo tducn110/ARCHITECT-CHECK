@@ -34,11 +34,19 @@ app.all(['/api/auth/upgrade-vip', '/api/payment/simulate-success'], (req, res) =
     });
 });
 
-// Helper forward headers cho proxy
+// Helper forward headers cho proxy - SEC-02: Chỉ đính kèm header khi user đã được Gateway xác thực
 function attachContextHeaders(proxyReq, req) {
-    if (req.headers['x-user-id']) proxyReq.setHeader('x-user-id', req.headers['x-user-id']);
-    if (req.headers['x-user-role']) proxyReq.setHeader('x-user-role', req.headers['x-user-role']);
-    if (req.headers['x-session-id']) proxyReq.setHeader('x-session-id', req.headers['x-session-id']);
+    proxyReq.removeHeader('x-user-id');
+    proxyReq.removeHeader('x-user-role');
+    proxyReq.removeHeader('x-session-id');
+
+    if (req.user && req.user.id) {
+        proxyReq.setHeader('x-user-id', String(req.user.id));
+        proxyReq.setHeader('x-user-role', req.user.role || 'user');
+        if (req.user.sessionId) {
+            proxyReq.setHeader('x-session-id', req.user.sessionId);
+        }
+    }
     fixRequestBody(proxyReq, req);
 }
 
