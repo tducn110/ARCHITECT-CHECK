@@ -72,11 +72,9 @@ services:
       timeout: 3s
       retries: 3
 
-  # [ISOLATED SECURITY] Financial, VietQR & SePay Webhook Payment Microservice
+  # [ISOLATED SECURITY] Financial, VietQR & SePay Webhook Payment Microservice (Phase 3A Rust)
   payment-service:
-    build:
-      context: ../services/payment-service
-      dockerfile: Dockerfile
+    image: cineverse-payment-service:v2
     container_name: cineverse-payment-service
     restart: unless-stopped
     environment:
@@ -91,15 +89,22 @@ services:
       - payment-data-net
       - payment-api-net
       - event-net
+    ports:
+      - "127.0.0.1:5005:5005"
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 128M
     depends_on:
       payment-postgres:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5005/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
   # [CONSOLIDATED CORE] Movie Catalog, Activity (Favorites/History) & Playback Authorization
   core-service:
