@@ -1,4 +1,5 @@
 const WatchHistory = require('../models/watchHistoryModel');
+const bffService = require('../services/bffService');
 
 /**
  * 1. Lưu hoặc cập nhật vị trí xem phim của người dùng hiện tại (Upsert)
@@ -26,6 +27,30 @@ exports.saveHistory = async (req, res) => {
 
         const numCurrentTime = Math.max(0, Math.floor(Number(currentTime) || 0));
         const numDuration = Math.max(0, Math.floor(Number(duration) || 0));
+
+        // Microservices flow: forward to User Activity Service via Gateway
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const activityRes = await bffService.saveWatchProgress({
+                    movieId: String(numericMovieId),
+                    movieTitle: movieTitle ? String(movieTitle).trim() : 'Không có tiêu đề',
+                    posterUrl: posterUrl ? String(posterUrl).trim() : '',
+                    episode: episode ? String(episode).trim() : 'Tập 1',
+                    currentTime: numCurrentTime,
+                    duration: numDuration
+                }, req);
+
+                if (activityRes && (activityRes.history || activityRes.data)) {
+                    return res.json({
+                        success: true,
+                        message: 'Đã lưu lịch sử xem thành công.',
+                        data: activityRes.history || activityRes.data
+                    });
+                }
+            } catch (bffErr) {
+                console.warn('[WatchHistory] bffService error, fallback to local DB:', bffErr.message);
+            }
+        }
 
         const history = await WatchHistory.findOneAndUpdate(
             { userId: req.user._id, movieId: numericMovieId },
@@ -75,6 +100,21 @@ exports.getHistoryList = async (req, res) => {
             });
         }
 
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const bffHistory = await bffService.getWatchHistory(req);
+                if (Array.isArray(bffHistory)) {
+                    return res.json({
+                        success: true,
+                        count: bffHistory.length,
+                        data: bffHistory
+                    });
+                }
+            } catch (bffErr) {
+                console.warn('[WatchHistory] bffService error, fallback to local DB:', bffErr.message);
+            }
+        }
+
         const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
         const list = await WatchHistory.find({ userId: req.user._id })
             .sort({ updatedAt: -1 })
@@ -117,6 +157,23 @@ exports.getMovieHistory = async (req, res) => {
             });
         }
 
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                const bffHistory = await bffService.getWatchHistory(req);
+                if (Array.isArray(bffHistory)) {
+                    const match = bffHistory.find(h => String(h.movieId) === String(numericMovieId) || Number(h.tmdbId) === numericMovieId);
+                    if (match) {
+                        return res.json({
+                            success: true,
+                            data: match
+                        });
+                    }
+                }
+            } catch (bffErr) {
+                console.warn('[WatchHistory] bffService error, fallback to local DB:', bffErr.message);
+            }
+        }
+
         const history = await WatchHistory.findOne({
             userId: req.user._id,
             movieId: numericMovieId
@@ -156,6 +213,14 @@ exports.deleteHistoryItem = async (req, res) => {
                 success: false,
                 message: 'movieId không hợp lệ.'
             });
+        }
+
+        if (process.env.NODE_ENV !== 'test') {
+            try {
+                await bffService.removeWatchHistory(String(numericMovieId), req);
+            } catch (bffErr) {
+                console.warn('[WatchHistory] bffService remove error:', bffErr.message);
+            }
         }
 
         await WatchHistory.findOneAndDelete({

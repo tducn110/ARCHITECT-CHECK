@@ -1,0 +1,35 @@
+[package]
+name = "catalog-service"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+cineverse-core = { path = "../../crates/cineverse-core" }
+cineverse-contracts-api = { path = "../../crates/cineverse-contracts-api", features = ["axum-support"] }
+cineverse-contracts-events = { path = "../../crates/cineverse-contracts-events" }
+cineverse-telemetry = { path = "../../crates/cineverse-telemetry", features = ["axum-support"] }
+cineverse-context = { path = "../../crates/cineverse-context" }
+
+tokio.workspace = true
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+reqwest.workspace = true
+
+[dev-dependencies]
+tower = { workspace = true, features = ["util"] }
+http-body-util = "0.1"
+rand = "0.8"
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }

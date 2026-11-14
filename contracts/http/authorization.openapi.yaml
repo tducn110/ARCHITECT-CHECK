@@ -1,0 +1,156 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "CineVerse authorization target contracts",
+    "version": "1.0.0",
+    "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
+  },
+  "x-status": "V3-BACKLOG",
+  "servers": [
+    {
+      "url": "https://api.cineverse.invalid",
+      "description": "Documentation placeholder; not a live deployment."
+    }
+  ],
+  "paths": {
+    "/internal/v1/authorization/decisions": {
+      "post": {
+        "operationId": "CheckAccess",
+        "summary": "AZ-01 CheckAccess",
+        "description": "Trusted caller identity + resource scope; deny by default; timeout is not allow.",
+        "x-flow-id": "AZ-01",
+        "x-status": "V3-BACKLOG",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See AZ-01 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "ServiceIdentity": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/AZ-01"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/AZ-01/properties/body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/authorization/playback-decisions": {
+      "post": {
+        "operationId": "CheckPlaybackAccess",
+        "summary": "INT-02 CheckPlaybackAccess",
+        "description": "Verified subject; deny if policy unavailable; no client-supplied role headers.",
+        "x-flow-id": "INT-02",
+        "x-status": "V3-BACKLOG",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See INT-02 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "ServiceIdentity": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/INT-02"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/INT-02/properties/body"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cineverse_session"
+      },
+      "NativeBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ServiceIdentity": {
+        "type": "mutualTLS"
+      },
+      "ProviderAuthentication": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Provider-Authentication",
+        "description": "Placeholder for chosen provider adapter. Not a claim about SePay header/signature support."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "RFC 9457 Problem Details plus platform code/requestId",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "../schemas/response/platform.v1.json#/$defs/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

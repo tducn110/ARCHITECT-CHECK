@@ -1,0 +1,13 @@
+[package]
+name = "cineverse-contracts-events"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+cineverse-core = { path = "../cineverse-core" }
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+chrono.workspace = true

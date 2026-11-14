@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cineverse.invalid/events/RewardGranted.v1.json",
+  "description": "PROPOSED CloudEvents 1.0 JSON envelope. Publish only via module outbox / durable ingestion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "datacontenttype",
+    "dataschema",
+    "correlationid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "const": "/services/research"
+    },
+    "type": {
+      "const": "movie.research.reward.granted.v1"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "dataschema": {
+      "const": "https://contracts.cineverse.invalid/events/RewardGranted.v1.json"
+    },
+    "correlationid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rewardEntryId",
+        "userId",
+        "couponId",
+        "rewardType"
+      ],
+      "properties": {
+        "rewardEntryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "couponId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "rewardType": {
+          "enum": [
+            "registration",
+            "interview",
+            "contribution",
+            "bug_report",
+            "beta_testing"
+          ]
+        }
+      }
+    }
+  }
+}

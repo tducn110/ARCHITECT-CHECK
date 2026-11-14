@@ -1,0 +1,1168 @@
+{
+  "note": "Synthetic examples for contract structure validation only. Not participant data, provider receipts or runtime results.",
+  "cases": [
+    {
+      "id": "ID-01-request",
+      "flow_id": "ID-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ID-01",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "email": "participant@example.test",
+          "password": "Synthetic-demo-password-2026",
+          "termsVersion": "demo_termsVersion"
+        }
+      }
+    },
+    {
+      "id": "ID-01-response",
+      "flow_id": "ID-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ID-01",
+      "instance": {
+        "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "status": "active",
+        "createdAt": "2026-11-09T08:00:00Z"
+      }
+    },
+    {
+      "id": "ID-02-request",
+      "flow_id": "ID-02",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ID-02",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "email": "participant@example.test",
+          "password": "Synthetic-demo-password-2026",
+          "deviceId": "demo_deviceId",
+          "platform": "web"
+        }
+      }
+    },
+    {
+      "id": "ID-02-response",
+      "flow_id": "ID-02",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ID-02",
+      "instance": {
+        "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "expiresAt": "2026-11-09T08:00:00Z",
+        "authentication": {
+          "transport": "cookie"
+        }
+      }
+    },
+    {
+      "id": "ID-03-request",
+      "flow_id": "ID-03",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ID-03",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "ID-03-response",
+      "flow_id": "ID-03",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ID-03",
+      "instance": {
+        "revoked": true
+      }
+    },
+    {
+      "id": "AZ-01-request",
+      "flow_id": "AZ-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/AZ-01",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "subjectId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "action": "demo_action",
+          "resource": {
+            "type": "https://api.example.test/problems/invalid-input",
+            "id": "demo_id"
+          },
+          "context": {
+            "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+          }
+        }
+      }
+    },
+    {
+      "id": "AZ-01-response",
+      "flow_id": "AZ-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/AZ-01",
+      "instance": {
+        "allowed": true,
+        "reasonCode": "demo_reasonCode",
+        "policyVersion": "demo_policyVersion"
+      }
+    },
+    {
+      "id": "CAT-01-request",
+      "flow_id": "CAT-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/CAT-01",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "CAT-01-response",
+      "flow_id": "CAT-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/CAT-01",
+      "instance": {
+        "items": [
+          {
+            "movieId": "6724a1b2c3d4e5f678901234",
+            "title": "demo_title",
+            "genres": [
+              "demo_genres"
+            ],
+            "publicationStatus": "draft",
+            "isPremium": true,
+            "episodes": [
+              {
+                "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+                "movieId": "6724a1b2c3d4e5f678901234",
+                "name": "demo_name",
+                "episodeNumber": 1,
+                "available": true
+              }
+            ]
+          }
+        ],
+        "nextCursor": "demo_nextCursor"
+      }
+    },
+    {
+      "id": "CAT-02-request",
+      "flow_id": "CAT-02",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/CAT-02",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {
+          "movieId": "6724a1b2c3d4e5f678901234"
+        },
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "CAT-02-response",
+      "flow_id": "CAT-02",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/CAT-02",
+      "instance": {
+        "movie": {
+          "movieId": "6724a1b2c3d4e5f678901234",
+          "title": "demo_title",
+          "genres": [
+            "demo_genres"
+          ],
+          "publicationStatus": "draft",
+          "isPremium": true,
+          "episodes": [
+            {
+              "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+              "movieId": "6724a1b2c3d4e5f678901234",
+              "name": "demo_name",
+              "episodeNumber": 1,
+              "available": true
+            }
+          ]
+        },
+        "availability": "available"
+      }
+    },
+    {
+      "id": "CAT-03-request",
+      "flow_id": "CAT-03",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/CAT-03",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "provider": "demo_provider",
+          "providerMovieId": "demo_providerMovieId",
+          "title": "demo_title",
+          "genres": [
+            "demo_genres"
+          ],
+          "episodes": [
+            {
+              "providerEpisodeId": "demo_providerEpisodeId",
+              "name": "demo_name",
+              "sourceRef": "demo_sourceRef"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "CAT-03-response",
+      "flow_id": "CAT-03",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/CAT-03",
+      "instance": {
+        "movieId": "6724a1b2c3d4e5f678901234",
+        "ingestionStatus": "created"
+      }
+    },
+    {
+      "id": "PLAY-01-request",
+      "flow_id": "PLAY-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/PLAY-01",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "deviceId": "demo_deviceId",
+          "preferredQuality": "auto"
+        }
+      }
+    },
+    {
+      "id": "PLAY-01-response",
+      "flow_id": "PLAY-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/PLAY-01",
+      "instance": {
+        "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "manifestUrl": "https://media.example.test/demo/master.m3u8",
+        "expiresAt": "2026-11-09T08:00:00Z",
+        "availableQualities": [
+          "480p"
+        ]
+      }
+    },
+    {
+      "id": "ACT-01-request",
+      "flow_id": "ACT-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ACT-01",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "positionSeconds": 1,
+          "clientEventId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "expectedVersion": 1
+        }
+      }
+    },
+    {
+      "id": "ACT-01-response",
+      "flow_id": "ACT-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ACT-01",
+      "instance": {
+        "positionSeconds": 1,
+        "updatedAt": "2026-11-09T08:00:00Z",
+        "version": 1
+      }
+    },
+    {
+      "id": "ACT-02-request",
+      "flow_id": "ACT-02",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ACT-02",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {
+          "movieId": "6724a1b2c3d4e5f678901234"
+        },
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "ACT-02-response",
+      "flow_id": "ACT-02",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ACT-02",
+      "instance": {
+        "movieId": "6724a1b2c3d4e5f678901234",
+        "createdAt": "2026-11-09T08:00:00Z"
+      }
+    },
+    {
+      "id": "BILL-01-request",
+      "flow_id": "BILL-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/BILL-01",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "BILL-01-response",
+      "flow_id": "BILL-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/BILL-01",
+      "instance": {
+        "plans": [
+          {
+            "planId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+            "name": "demo_name",
+            "amountMinor": 1,
+            "currency": "VND",
+            "durationDays": 1
+          }
+        ],
+        "currency": "VND"
+      }
+    },
+    {
+      "id": "BILL-02-request",
+      "flow_id": "BILL-02",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/BILL-02",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "planId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "paymentMethod": "sandbox",
+          "platform": "web"
+        }
+      }
+    },
+    {
+      "id": "BILL-02-response",
+      "flow_id": "BILL-02",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/BILL-02",
+      "instance": {
+        "orderId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "BILL-03-request",
+      "flow_id": "BILL-03",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/BILL-03",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {
+          "provider": "demo_provider"
+        },
+        "query": {},
+        "body": {
+          "providerEventId": "demo_providerEventId",
+          "providerRef": "demo_providerRef",
+          "orderId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "amountMinor": 1,
+          "currency": "VND",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "BILL-03-response",
+      "flow_id": "BILL-03",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/BILL-03",
+      "instance": {
+        "received": true
+      }
+    },
+    {
+      "id": "RES-01-request",
+      "flow_id": "RES-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/RES-01",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "surveyId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "answers": [
+            {
+              "questionId": "demo_questionId",
+              "value": "demo_value"
+            }
+          ],
+          "consentVersion": "demo_consentVersion"
+        }
+      }
+    },
+    {
+      "id": "RES-01-response",
+      "flow_id": "RES-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/RES-01",
+      "instance": {
+        "submissionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "status": "submitted"
+      }
+    },
+    {
+      "id": "RES-02-request",
+      "flow_id": "RES-02",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/RES-02",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "submissionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "rewardRuleId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        }
+      }
+    },
+    {
+      "id": "RES-02-response",
+      "flow_id": "RES-02",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/RES-02",
+      "instance": {
+        "rewardEntryId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "status": "granted"
+      }
+    },
+    {
+      "id": "AN-01-request",
+      "flow_id": "AN-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/AN-01",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "eventId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "eventType": "page_viewed",
+          "occurredAt": "2026-11-09T08:00:00Z",
+          "properties": {
+            "page": "/movies"
+          },
+          "consentVersion": "demo_consentVersion"
+        }
+      }
+    },
+    {
+      "id": "AN-01-response",
+      "flow_id": "AN-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/AN-01",
+      "instance": {
+        "accepted": true,
+        "eventId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+      }
+    },
+    {
+      "id": "ADM-01-request",
+      "flow_id": "ADM-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ADM-01",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {
+          "movieId": "6724a1b2c3d4e5f678901234"
+        },
+        "query": {},
+        "body": {
+          "expectedVersion": 1,
+          "publicationStatus": "draft"
+        }
+      }
+    },
+    {
+      "id": "ADM-01-response",
+      "flow_id": "ADM-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ADM-01",
+      "instance": {
+        "movieId": "6724a1b2c3d4e5f678901234",
+        "status": "draft",
+        "version": 1
+      }
+    },
+    {
+      "id": "INT-01-request",
+      "flow_id": "INT-01",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-01",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "token": "demo_tokenxxxxxxxxxx",
+          "requestId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        }
+      }
+    },
+    {
+      "id": "INT-01-response",
+      "flow_id": "INT-01",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-01",
+      "instance": {
+        "subjectId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "scopes": [
+          "demo_scopes"
+        ]
+      }
+    },
+    {
+      "id": "INT-02-request",
+      "flow_id": "INT-02",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-02",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "subjectId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "action": "playback.start",
+          "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        }
+      }
+    },
+    {
+      "id": "INT-02-response",
+      "flow_id": "INT-02",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-02",
+      "instance": {
+        "allowed": true,
+        "reasonCode": "demo_reasonCode",
+        "policyVersion": "demo_policyVersion"
+      }
+    },
+    {
+      "id": "INT-03-request",
+      "flow_id": "INT-03",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-03",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "contentScope": "demo_contentScope"
+        }
+      }
+    },
+    {
+      "id": "INT-03-response",
+      "flow_id": "INT-03",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-03",
+      "instance": {
+        "allowed": true,
+        "validUntil": "2026-11-09T08:00:00Z",
+        "reasonCode": "demo_reasonCode"
+      }
+    },
+    {
+      "id": "INT-04-request",
+      "flow_id": "INT-04",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-04",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {
+          "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "INT-04-response",
+      "flow_id": "INT-04",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-04",
+      "instance": {
+        "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "movieId": "6724a1b2c3d4e5f678901234",
+        "sourceRef": "demo_sourceRef",
+        "availableQualities": [
+          "480p"
+        ],
+        "published": true
+      }
+    },
+    {
+      "id": "INT-05-request",
+      "flow_id": "INT-05",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-05",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "sourceRef": "demo_sourceRef",
+          "maxExpiresAt": "2026-11-09T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "INT-05-response",
+      "flow_id": "INT-05",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-05",
+      "instance": {
+        "manifestUrl": "https://media.example.test/demo/master.m3u8",
+        "expiresAt": "2026-11-09T08:00:00Z"
+      }
+    },
+    {
+      "id": "INT-06-request",
+      "flow_id": "INT-06",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-06",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "orderId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "amountMinor": 1,
+          "currency": "VND",
+          "paymentMethod": "sandbox"
+        }
+      }
+    },
+    {
+      "id": "INT-06-response",
+      "flow_id": "INT-06",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-06",
+      "instance": {
+        "providerRef": "demo_providerRef",
+        "checkoutUrl": "https://media.example.test/demo/master.m3u8"
+      }
+    },
+    {
+      "id": "INT-07-request",
+      "flow_id": "INT-07",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-07",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "provider": "demo_provider",
+          "providerMovieId": "demo_providerMovieId",
+          "rawPayload": {}
+        }
+      }
+    },
+    {
+      "id": "INT-07-response",
+      "flow_id": "INT-07",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-07",
+      "instance": {
+        "provider": "demo_provider",
+        "providerMovieId": "demo_providerMovieId",
+        "title": "demo_title",
+        "genres": [
+          "demo_genres"
+        ],
+        "episodes": [
+          {
+            "providerEpisodeId": "demo_providerEpisodeId",
+            "name": "demo_name",
+            "sourceRef": "demo_sourceRef"
+          }
+        ]
+      }
+    },
+    {
+      "id": "INT-08-request",
+      "flow_id": "INT-08",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-08",
+      "instance": {
+        "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "createdAt": "2026-11-09T08:00:00Z"
+      }
+    },
+    {
+      "id": "INT-08-response",
+      "flow_id": "INT-08",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-08",
+      "instance": {
+        "stream": "demo_stream",
+        "sequence": 1,
+        "duplicate": true
+      }
+    },
+    {
+      "id": "INT-09-request",
+      "flow_id": "INT-09",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-09",
+      "instance": {
+        "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "scope": "demo_scope",
+        "status": "active",
+        "validUntil": "2026-11-09T08:00:00Z",
+        "version": 1
+      }
+    },
+    {
+      "id": "INT-09-response",
+      "flow_id": "INT-09",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-09",
+      "instance": {
+        "stream": "demo_stream",
+        "sequence": 1,
+        "duplicate": true
+      }
+    },
+    {
+      "id": "INT-10-request",
+      "flow_id": "INT-10",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/INT-10",
+      "instance": {
+        "eventId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "eventType": "page_viewed",
+        "subjectRef": "pseudonymous_demo_subject",
+        "occurredAt": "2026-11-09T08:00:00Z",
+        "properties": {
+          "page": "/movies"
+        },
+        "consentVersion": "consent-demo-v1"
+      }
+    },
+    {
+      "id": "INT-10-response",
+      "flow_id": "INT-10",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/INT-10",
+      "instance": {
+        "eventId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "persisted": true,
+        "consumerAck": true
+      }
+    },
+    {
+      "id": "ID-04-request",
+      "flow_id": "ID-04",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ID-04",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "ID-04-response",
+      "flow_id": "ID-04",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ID-04",
+      "instance": {
+        "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "email": "participant@example.test",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ID-05-request",
+      "flow_id": "ID-05",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ID-05",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "genres": [
+            "action",
+            "comedy",
+            "documentary"
+          ],
+          "age": 6
+        }
+      }
+    },
+    {
+      "id": "ID-05-response",
+      "flow_id": "ID-05",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ID-05",
+      "instance": {
+        "genres": [
+          "action",
+          "comedy",
+          "documentary"
+        ],
+        "age": 6,
+        "updatedAt": "2026-11-09T08:00:00Z"
+      }
+    },
+    {
+      "id": "ACT-03-request",
+      "flow_id": "ACT-03",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ACT-03",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "ACT-03-response",
+      "flow_id": "ACT-03",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ACT-03",
+      "instance": {
+        "items": [
+          {
+            "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+            "positionSeconds": 1,
+            "updatedAt": "2026-11-09T08:00:00Z",
+            "version": 1
+          }
+        ],
+        "nextCursor": "demo_nextCursor"
+      }
+    },
+    {
+      "id": "ACT-04-request",
+      "flow_id": "ACT-04",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/ACT-04",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {
+          "movieId": "6724a1b2c3d4e5f678901234"
+        },
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "ACT-04-response",
+      "flow_id": "ACT-04",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/ACT-04",
+      "instance": {
+        "removed": true
+      }
+    },
+    {
+      "id": "RES-03-request",
+      "flow_id": "RES-03",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/RES-03",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {
+          "participantId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "studyId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "consentVersion": "demo_consentVersion",
+          "notes": "demo_notes",
+          "completedAt": "2026-11-09T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "RES-03-response",
+      "flow_id": "RES-03",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/RES-03",
+      "instance": {
+        "interviewId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "RES-04-request",
+      "flow_id": "RES-04",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/RES-04",
+      "instance": {
+        "headers": {
+          "Idempotency-Key": "demo_Idempotency-Key",
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {
+          "couponId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "RES-04-response",
+      "flow_id": "RES-04",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/RES-04",
+      "instance": {
+        "redemptionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "status": "redeemed"
+      }
+    },
+    {
+      "id": "RES-05-request",
+      "flow_id": "RES-05",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/RES-05",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {},
+        "body": {}
+      }
+    },
+    {
+      "id": "RES-05-response",
+      "flow_id": "RES-05",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/RES-05",
+      "instance": {
+        "entries": [
+          {
+            "rewardEntryId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+            "rewardType": "registration",
+            "couponId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+            "status": "issued"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AN-02-request",
+      "flow_id": "AN-02",
+      "schema": "contracts/schemas/request/platform.v1.json#/$defs/AN-02",
+      "instance": {
+        "headers": {
+          "X-Request-Id": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+        },
+        "path": {},
+        "query": {
+          "from": "2026-11-09T08:00:00Z",
+          "to": "2026-11-09T08:00:00Z"
+        },
+        "body": {}
+      }
+    },
+    {
+      "id": "AN-02-response",
+      "flow_id": "AN-02",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/AN-02",
+      "instance": {
+        "asOf": "2026-11-09T08:00:00Z",
+        "metrics": {
+          "activeUsers": 1,
+          "playbackStarts": 1,
+          "feedbackSubmissions": 1,
+          "retentionD1": 1
+        }
+      }
+    },
+    {
+      "id": "UserCreated-event",
+      "schema": "contracts/schemas/events/UserCreated.v1.json",
+      "instance": {
+        "specversion": "1.0",
+        "id": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "source": "/services/identity",
+        "type": "movie.identity.user.created.v1",
+        "time": "2026-11-09T08:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://contracts.cineverse.invalid/events/UserCreated.v1.json",
+        "correlationid": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "data": {
+          "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "createdAt": "2026-11-09T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "EntitlementChanged-event",
+      "schema": "contracts/schemas/events/EntitlementChanged.v1.json",
+      "instance": {
+        "specversion": "1.0",
+        "id": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "source": "/services/billing",
+        "type": "movie.billing.entitlement.changed.v1",
+        "time": "2026-11-09T08:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://contracts.cineverse.invalid/events/EntitlementChanged.v1.json",
+        "correlationid": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "data": {
+          "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "scope": "demo_scope",
+          "status": "active",
+          "validUntil": "2026-11-09T08:00:00Z",
+          "version": 1
+        }
+      }
+    },
+    {
+      "id": "PlaybackSessionStarted-event",
+      "schema": "contracts/schemas/events/PlaybackSessionStarted.v1.json",
+      "instance": {
+        "specversion": "1.0",
+        "id": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "source": "/services/playback",
+        "type": "movie.playback.session.started.v1",
+        "time": "2026-11-09T08:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://contracts.cineverse.invalid/events/PlaybackSessionStarted.v1.json",
+        "correlationid": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "data": {
+          "sessionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "episodeId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "startedAt": "2026-11-09T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "ResearchSubmissionAccepted-event",
+      "schema": "contracts/schemas/events/ResearchSubmissionAccepted.v1.json",
+      "instance": {
+        "specversion": "1.0",
+        "id": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "source": "/services/research",
+        "type": "movie.research.submission.accepted.v1",
+        "time": "2026-11-09T08:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://contracts.cineverse.invalid/events/ResearchSubmissionAccepted.v1.json",
+        "correlationid": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "data": {
+          "submissionId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "surveyId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "acceptedAt": "2026-11-09T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "RewardGranted-event",
+      "schema": "contracts/schemas/events/RewardGranted.v1.json",
+      "instance": {
+        "specversion": "1.0",
+        "id": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "source": "/services/research",
+        "type": "movie.research.reward.granted.v1",
+        "time": "2026-11-09T08:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://contracts.cineverse.invalid/events/RewardGranted.v1.json",
+        "correlationid": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "data": {
+          "rewardEntryId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "couponId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "rewardType": "registration"
+        }
+      }
+    },
+    {
+      "id": "InterviewCompleted-event",
+      "schema": "contracts/schemas/events/InterviewCompleted.v1.json",
+      "instance": {
+        "specversion": "1.0",
+        "id": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "source": "/services/research",
+        "type": "movie.research.interview.completed.v1",
+        "time": "2026-11-09T08:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://contracts.cineverse.invalid/events/InterviewCompleted.v1.json",
+        "correlationid": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "data": {
+          "interviewId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "userId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "studyId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "completedAt": "2026-11-09T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "AnalyticsEventAccepted-event",
+      "schema": "contracts/schemas/events/AnalyticsEventAccepted.v1.json",
+      "instance": {
+        "specversion": "1.0",
+        "id": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "source": "/services/analytics",
+        "type": "movie.analytics.event.accepted.v1",
+        "time": "2026-11-09T08:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://contracts.cineverse.invalid/events/AnalyticsEventAccepted.v1.json",
+        "correlationid": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+        "data": {
+          "eventId": "c9de43f7-52b5-47d5-8d69-05fa1c623130",
+          "eventType": "page_viewed",
+          "subjectRef": "pseudonymous_demo_subject",
+          "occurredAt": "2026-11-09T08:00:00Z",
+          "properties": {
+            "page": "/movies"
+          },
+          "consentVersion": "demo_consentVersion"
+        }
+      }
+    },
+    {
+      "id": "problem-details",
+      "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+      "instance": {
+        "type": "https://api.example.test/problems/invalid-input",
+        "title": "Invalid input",
+        "status": 400,
+        "detail": "episodeId must be a UUID",
+        "instance": "/api/v1/playback/sessions",
+        "code": "INVALID_INPUT",
+        "requestId": "c9de43f7-52b5-47d5-8d69-05fa1c623130"
+      }
+    }
+  ]
+}

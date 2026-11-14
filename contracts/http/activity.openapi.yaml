@@ -1,0 +1,339 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "CineVerse activity target contracts",
+    "version": "1.0.0",
+    "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
+  },
+  "x-status": "PROPOSED",
+  "servers": [
+    {
+      "url": "https://api.cineverse.invalid",
+      "description": "Documentation placeholder; not a live deployment."
+    }
+  ],
+  "paths": {
+    "/api/v1/activity/progress": {
+      "put": {
+        "operationId": "SaveProgress",
+        "summary": "ACT-01 SaveProgress",
+        "description": "Validate ownership of playback session and duration; reject stale version with 409; same clientEventId + payload replays result; conflicting payload 409.",
+        "x-flow-id": "ACT-01",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See ACT-01 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/ACT-01"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/ACT-01/properties/body"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "ListProgress",
+        "summary": "ACT-03 ListProgress",
+        "description": "Read authenticated participant only; deterministic cursor.",
+        "x-flow-id": "ACT-03",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See ACT-03 field lineage."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "description": "See ACT-03 field lineage."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "See ACT-03 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/ACT-03"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/api/v1/activity/favorites/{movieId}": {
+      "put": {
+        "operationId": "AddFavorite",
+        "summary": "ACT-02 AddFavorite",
+        "description": "Unique(subject,movie); idempotent PUT; subject from trusted auth context.",
+        "x-flow-id": "ACT-02",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See ACT-02 field lineage."
+          },
+          {
+            "name": "movieId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+            },
+            "description": "See ACT-02 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/ACT-02"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "RemoveFavorite",
+        "summary": "ACT-04 RemoveFavorite",
+        "description": "Self only; repeated DELETE returns removed=true.",
+        "x-flow-id": "ACT-04",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See ACT-04 field lineage."
+          },
+          {
+            "name": "movieId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+            },
+            "description": "See ACT-04 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/ACT-04"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/api/v1/activity/preferences": {
+      "put": {
+        "operationId": "SavePreferences",
+        "summary": "ID-05 SavePreferences",
+        "description": "Activity is target owner; use validated genre vocabulary; migrate Identity copy then remove duplicate writer.",
+        "x-flow-id": "ID-05",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See ID-05 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/ID-05"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/ID-05/properties/body"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cineverse_session"
+      },
+      "NativeBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ServiceIdentity": {
+        "type": "mutualTLS"
+      },
+      "ProviderAuthentication": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Provider-Authentication",
+        "description": "Placeholder for chosen provider adapter. Not a claim about SePay header/signature support."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "RFC 9457 Problem Details plus platform code/requestId",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "../schemas/response/platform.v1.json#/$defs/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

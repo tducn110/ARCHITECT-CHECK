@@ -1,0 +1,9 @@
+{
+  "name": "@cineverse/context-sdk",
+  "version": "1.0.0",
+  "description": "CineVerse Ed25519 Signed Internal Trusted Context SDK",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

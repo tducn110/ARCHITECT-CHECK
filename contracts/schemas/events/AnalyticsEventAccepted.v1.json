@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cineverse.invalid/events/AnalyticsEventAccepted.v1.json",
+  "description": "PROPOSED CloudEvents 1.0 JSON envelope. Publish only via module outbox / durable ingestion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "datacontenttype",
+    "dataschema",
+    "correlationid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "const": "/services/analytics"
+    },
+    "type": {
+      "const": "movie.analytics.event.accepted.v1"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "dataschema": {
+      "const": "https://contracts.cineverse.invalid/events/AnalyticsEventAccepted.v1.json"
+    },
+    "correlationid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "eventType",
+        "subjectRef",
+        "occurredAt",
+        "properties",
+        "consentVersion"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "page_viewed",
+            "playback_started",
+            "playback_completed",
+            "feedback_submitted"
+          ]
+        },
+        "subjectRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "page": {
+              "type": "string",
+              "pattern": "^/[^?#]*$"
+            },
+            "episodeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "submissionId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "consentVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "description": "PROPOSED contract INT-10, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "page_viewed"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "page"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "playback_started"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "episodeId"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "playback_completed"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "episodeId"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "feedback_submitted"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "submissionId"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

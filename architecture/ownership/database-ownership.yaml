@@ -1,0 +1,76 @@
+registry_version: 1
+current:
+  legacy:
+    engine: MongoDB
+    database: cineverse (default; environment can override)
+    schema_dictionary: architecture/flows/current-source.json#/storage
+    model_paths: models/
+  identity:
+    engine: MongoDB
+    database: cineverse_identity
+    entities: [users]
+    evidence: services/identity-service/src/models/userModel.js
+    note: Session is activeSessionId on users; no separate sessions/admin_logs model found in this deployment
+  catalog:
+    engine: MongoDB
+    database: cineverse_catalog
+    entities: [movies]
+    evidence: services/catalog-service/src/models/movieModel.js
+    note: Episodes embedded in danh_sach_server.server_data; no standalone episodes/genres collection model found
+  activity:
+    engine: MongoDB
+    database: cineverse_activity
+    entities: [favorites, watchhistories, preferences]
+    evidence: services/user-activity-service/src/models/
+  payment_infrastructure:
+    engine: PostgreSQL
+    database: cineverse_payment
+    evidence: deploy/docker-compose.yml
+    status: DECLARED_INFRASTRUCTURE_ONLY
+    note: No payment service or SQL migration implementation in the baseline
+target:
+  identity:
+    engine: PostgreSQL
+    entities: [users, credentials, sessions, idempotency_keys, outbox_events]
+    physical_schema: contracts/storage/postgres/identity.sql
+  authorization:
+    engine: Neo4j
+    entities: [Principal, Role, Resource, HAS_ROLE, GRANTS, PARENT]
+    physical_schema: contracts/storage/neo4j/constraints.cypher
+  catalog:
+    engine: MongoDB
+    entities: [movies, episodes, provider_mappings, ingestion_jobs, quarantine, audit, idempotency_keys]
+    physical_schema: contracts/storage/mongodb/catalog.yaml
+  playback:
+    engine: PostgreSQL
+    entities: [playback_sessions, idempotency_keys, outbox_events]
+    physical_schema: contracts/storage/postgres/playback.sql
+  billing:
+    engine: PostgreSQL
+    entities: [plans, orders, payments, subscriptions, entitlements, webhook_receipts, idempotency_keys, outbox_events]
+    physical_schema: contracts/storage/postgres/billing.sql
+  activity:
+    engine: PostgreSQL
+    entities: [watch_progress, favorites, preferences, processed_events]
+    physical_schema: contracts/storage/postgres/activity.sql
+  research:
+    engine: PostgreSQL
+    entities: [studies, surveys, questions, survey_responses, response_answers, interviews, reward_rules, reward_causes, reward_ledger, coupons, coupon_redemptions, idempotency_keys, outbox_events]
+    physical_schema: contracts/storage/postgres/research.sql
+  analytics:
+    engine: ClickHouse
+    entities: [events]
+    physical_schema: contracts/storage/clickhouse/events.sql
+rules:
+  - Every target store has one business owner. Other modules call its API or consume versioned events.
+  - user_id and episode_id across databases are logical references, not cross-database foreign keys.
+  - Billing owns premium entitlement truth; Playback orchestrates a decision and may cache a bounded projection.
+  - Activity owns preferences; Identity's current preferences field requires a migration and writer cutover.
+  - No existing data, credentials, containers or databases are migrated by these design files.
+identifier_policy:
+  current_user: MongoDB ObjectId; activeSessionId is a separate UUID string
+  target_user: UUID with explicit legacy ObjectId-to-UUID mapping during migration
+  movie: Opaque Catalog-owned string; keep existing ObjectId; TMDB numeric ID is separately namespaced
+  episode: Catalog-issued UUID with stable provider+movie+episode mapping; current embedded slug is not a UUID
+  idempotency: Unique verified subject+operation+key with payload hash and durable result
+  money: Integer amountMinor with explicit currency; VND exponent 0, never assume cents

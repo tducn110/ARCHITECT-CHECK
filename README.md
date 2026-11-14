@@ -1,5 +1,7 @@
 # 🎬 CINEVERSE — Nền Tảng Trực Tuyến Điện Ảnh Đỉnh Cao (Full Documentation & Technical Manual)
 
+> **Data Flow & Contract Modeling (2026-11-09):** xem [architecture/README.md](architecture/README.md) để phân biệt source hiện tại với contract đích cho Rust, tra Flow Registry/Field Lineage và chạy check. Các mô tả hoàn thành trong tài liệu legacy bên dưới không thay thế evidence runtime hoặc contract verification.
+
 > **CineVerse** là nền tảng streaming phim điện ảnh trực tuyến chuẩn quốc tế (lấy cảm hứng từ Disney+ và Marvel Studios). Dự án được xây dựng theo kiến trúc **MVC-Service**, vận hành kho nội dung độc lập **355+ bộ phim chất lượng cao** trên **MongoDB Atlas**, hạ tầng phát **Đa Máy Chủ độc lập (Server 1: HLS.js m3u8 + Server 2: Iframe/CDN)** kèm **Hệ thống Chọn Tập Phim Thông Minh (Interactive Episode Selector)**, lưu trữ ảnh CDN trên **Supabase Cloud Storage**, quản lý người dùng với JWT Cookie HttpOnly, bảo mật phiên 1 tài khoản/1 thiết bị, khảo sát sở thích **Onboarding Profile**, cơ chế **Freemium VIP Paywall (khóa 5 phút tích lũy cho phim VIP)**, **Lịch sử xem & Tiếp tục xem**, **Hệ thống Quản trị Admin thuần MongoDB**, và **Worker tự động đồng bộ Top 10 TMDB mỗi 12 tiếng**.
 
 ---

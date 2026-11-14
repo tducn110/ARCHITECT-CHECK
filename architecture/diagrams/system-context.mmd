@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph Current[Current source - Node.js / Express]
+    Browser[Browser EJS + public JS] --> Legacy[Legacy app.js / server.js]
+    Legacy --> LegacyDB[(MongoDB cineverse)]
+    Legacy --> Providers[TMDB / OPhim / NguonC / Supabase]
+    Browser --> Media[External HLS / iframe origin]
+    APIClient[API client] --> Gateway[API Gateway]
+    Gateway --> Identity[Identity]
+    Gateway --> Catalog[Catalog]
+    Gateway --> Activity[Activity]
+    Identity --> IDDB[(MongoDB identity)]
+    Catalog --> CATDB[(MongoDB catalog)]
+    Activity --> ACTDB[(MongoDB activity)]
+    Rabbit[RabbitMQ] --> Identity
+    Gateway -. target configured but implementation absent .-> Payment[Payment service missing]
+  end
+  subgraph Target[Proposed Rust modules - not implemented]
+    Clients[Web / Native / Admin] --> RustGateway[Gateway allowlist + verified context]
+    RustGateway --> Modules[Identity / Catalog / Playback / Billing / Activity / Research / Analytics]
+    Modules --> Owned[(Module-owned storage)]
+    Modules --> Bus[NATS JetStream via outbox]
+    Bus --> Consumers[Idempotent consumers]
+    Consumers --> Owned
+  end

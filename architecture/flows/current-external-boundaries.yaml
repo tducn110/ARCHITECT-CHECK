@@ -1,0 +1,1829 @@
+{
+  "version": 1,
+  "scope": "29 discovered browser calls/forms/media boundaries and 10 provider HTTP callsites; static source observations, not an exhaustive runtime network trace. HTML inline scripts/dynamic source assignments may need browser instrumentation.",
+  "flows": [
+    {
+      "flow_id": "CURRENT-CLIENT-79d94e1f",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/admin.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/admin/upload', {\n                    method: 'POST', headers: { 'Content-Type': file.type, 'X-CSRF-Token': form.elements._csrf.value }, body: file\n                })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/admin.js",
+        "line": 26,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-8f8e1b85",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/favorite.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/api/favorites/ids')",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/favorite.js",
+        "line": 41,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-505909b4",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/favorite.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/api/favorites/toggle', {\n                method: 'POST',\n                headers: {\n                    'Content-Type': 'application/json'\n                },\n                body: JSON.stringify({\n                    movieId,\n                    title,\n                    poster_path,\n                    vote_average,\n                    release_date,\n                    overview\n                })\n            })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/favorite.js",
+        "line": 158,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-73b904b5",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/paymentModal.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/api/payment/plans')",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/paymentModal.js",
+        "line": 94,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-f4249174",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/paymentModal.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/api/payment/create-order', {\n            method: 'POST',\n            headers: { 'Content-Type': 'application/json' },\n            body: JSON.stringify({ planCode })\n        })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/paymentModal.js",
+        "line": 133,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-2d899264",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/paymentModal.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch(`/api/payment/check-status/${orderCode}`)",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/paymentModal.js",
+        "line": 220,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-38a67e13",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/paymentModal.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch(`/api/payment/check-status/${currentOrderCode}`)",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/paymentModal.js",
+        "line": 319,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-70df03d0",
+      "module": "web",
+      "function": "loadSource",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/playerEngine.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HLS/media transport",
+      "schema_in": {
+        "source_expression": "hlsInstance.loadSource(urlToLoad)",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/playerEngine.js",
+        "line": 167,
+        "kind": "loadSource"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-9e8db52b",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/playerEngine.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/api/history', {\n                method: 'POST',\n                headers: { 'Content-Type': 'application/json' },\n                body: JSON.stringify({\n                    movieId: MOVIE_ID,\n                    movieTitle: MOVIE_TITLE,\n                    posterUrl: POSTER_URL,\n                    episode: episodeName,\n                    currentTime: current,\n                    duration: duration\n                })\n            })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/playerEngine.js",
+        "line": 305,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-344757ac",
+      "module": "web",
+      "function": "sendBeacon",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/playerEngine.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "navigator.sendBeacon('/api/history', blob)",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/playerEngine.js",
+        "line": 355,
+        "kind": "sendBeacon"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-f95af42e",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/playerEngine.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/api/history', {\n                method: 'POST',\n                headers: { 'Content-Type': 'application/json' },\n                body: payload,\n                keepalive: true\n            })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/playerEngine.js",
+        "line": 357,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-9c5a6af2",
+      "module": "web",
+      "function": "loadSource",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/playerEngine.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HLS/media transport",
+      "schema_in": {
+        "source_expression": "hlsInstance.loadSource(m3u8Url)",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/playerEngine.js",
+        "line": 433,
+        "kind": "loadSource"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-ec29aebb",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/playerEngine.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch('/api/auth/upgrade-vip', {\n                    method: 'POST',\n                    headers: { 'Content-Type': 'application/json' }\n                })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/playerEngine.js",
+        "line": 716,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-f6f75c51",
+      "module": "web",
+      "function": "fetch",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "public/js/ui-interactions.js",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; dynamic values not evaluated"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "public/js/ui-interactions.js",
+        "line": 106,
+        "kind": "fetch"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-b5433ff8",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/logs.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form class=\"filters\" method=\"get\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/logs.ejs",
+        "line": 2,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-871cf44e",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/movieForm.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form method=\"post\" action=\"<%= editing ? '/admin/movies/' + movie._id : '/admin/movies' %>",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/movieForm.ejs",
+        "line": 8,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-d2f2e09a",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/movies.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form class=\"filters\" method=\"get\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/movies.ejs",
+        "line": 2,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-4036e8aa",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/orders.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form class=\"filters\" method=\"get\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/orders.ejs",
+        "line": 22,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-34caddac",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/planForm.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form class=\"editor-form\" action=\"<%= editing ? `/admin/plans/${plan._id}` : '/admin/plans' %>",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/planForm.ejs",
+        "line": 13,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-e8399a78",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/plans.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form action=\"/admin/plans/<%= plan._id %>",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/plans.ejs",
+        "line": 50,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-875685f3",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/users.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form class=\"filters\" method=\"get\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/users.ejs",
+        "line": 2,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-098a85a9",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/admin/users.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form method=\"post\" action=\"/admin/users/<%= member._id %>",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/admin/users.ejs",
+        "line": 7,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-88f91340",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/layouts/admin.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form action=\"/admin/logout\" method=\"post\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/layouts/admin.ejs",
+        "line": 22,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-9e1b955a",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/pages/library.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form method=\"get\" class=\"library-search\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/pages/library.ejs",
+        "line": 1,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-c990b10c",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/pages/login.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form action=\"/login\" method=\"POST\" class=\"auth-form\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/pages/login.ejs",
+        "line": 15,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-340df476",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/pages/onboarding.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form action=\"/onboarding\" method=\"POST\" id=\"onboardingForm\" class=\"onboarding-form\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/pages/onboarding.ejs",
+        "line": 21,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-9355e200",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/pages/register.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form action=\"/register\" method=\"POST\" class=\"auth-form\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/pages/register.ejs",
+        "line": 15,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-b159177f",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/pages/search.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form class=\"search-page-form\" action=\"/search\" method=\"get\" role=\"search\">",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/pages/search.ejs",
+        "line": 4,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-CLIENT-b14bf59d",
+      "module": "web",
+      "function": "HTML form",
+      "trigger": "Browser interaction / media load / form submit",
+      "start_location": "views/partials/header.ejs",
+      "end_location": "API/form action or media source in expression",
+      "transport": "HTTP form",
+      "schema_in": {
+        "source_expression": "<form class=\"search-expand-bar\" id=\"searchExpandBar\" action=\"/search\" method=\"get\" role=\"search\" inert>",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "Template action/method requires rendered browser verification"
+      ],
+      "data_owner": "upstream domain owner",
+      "persistence_target": "Downstream endpoint-owned store or none for media",
+      "side_effects": [
+        "HTTP request / playback / navigation"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js",
+        "tests/watchHistoryAndVip.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "views/partials/header.ejs",
+        "line": 37,
+        "kind": "HTML form"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-fb268645",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/ophimService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "axios.get(`${BACKUP_BASE_URL}${path}`, {\n                params,\n                timeout: 5000,\n                headers: {\n                    'Accept': 'application/json',\n                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'\n                }\n            })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/ophimService.js",
+        "line": 25,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-6480a129",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/ophimService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "axios.get(`https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=${page}`, {\n                timeout: 7000,\n                headers: { 'User-Agent': 'Mozilla/5.0' }\n            })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/ophimService.js",
+        "line": 198,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-f0fce724",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/supabaseService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "axios.get(imageUrl, {\n            responseType: 'arraybuffer',\n            timeout: 10000,\n            headers: {\n                'User-Agent': 'Mozilla/5.0'\n            }\n        })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/supabaseService.js",
+        "line": 55,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-188cebc6",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/tmdbService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "tmdbApi.get('/discover/movie', {\n        params: {\n            language: 'vi-VN',\n            sort_by: 'popularity.desc',\n            include_adult: false,\n            page,\n            ...(genre && { with_genres: genre })\n        },\n        timeout: 8000\n    })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/tmdbService.js",
+        "line": 13,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-aacb99ef",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/tmdbService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "tmdbApi.get('/movie/popular?language=vi-VN&page=1')",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/tmdbService.js",
+        "line": 31,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-6754fb82",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/tmdbService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "tmdbApi.get('/search/movie', {\n        params: {\n            query: keyword,\n            language: 'vi-VN',\n            page,\n            include_adult: false\n        },\n        timeout: 8000\n    })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/tmdbService.js",
+        "line": 43,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-390ab860",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/tmdbService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "tmdbApi.get(`/movie/${movieId}?language=vi-VN`)",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/tmdbService.js",
+        "line": 60,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-6d9e331b",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/tmdbService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "tmdbApi.get(`/movie/${movieId}/images?include_image_language=en,vi,null`)",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/tmdbService.js",
+        "line": 73,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-3028b5d1",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/tmdbService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "tmdbApi.get('/discover/movie', {\n            params: {\n                with_genres: genreId,\n                language: 'vi-VN',\n                sort_by: 'popularity.desc',\n                include_adult: false,\n                page: 1\n            }\n        })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/tmdbService.js",
+        "line": 91,
+        "kind": "get"
+      }
+    },
+    {
+      "flow_id": "CURRENT-PROVIDER-81942c90",
+      "module": "provider-adapter",
+      "function": "get",
+      "trigger": "Domain provider call",
+      "start_location": "services/tmdbService.js",
+      "end_location": "External provider named in expression",
+      "transport": "HTTP(S)",
+      "schema_in": {
+        "source_expression": "tmdbApi.get('/trending/movie/day', {\n            params: {\n                language: 'vi-VN'\n            },\n            timeout: 8000\n        })",
+        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
+      },
+      "schema_out": {
+        "status": "UNVALIDATED",
+        "contract_note": "Vendor payload consumed by current adapter; normalized target in INT-07/CAT-03"
+      },
+      "required_fields": {
+        "status": "NOT_RESOLVED_FROM_CALLSITE",
+        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
+      },
+      "validation_rules": [
+        "SOURCE_OBSERVED; provider wire schema/version not pinned"
+      ],
+      "data_owner": "external provider for wire payload; Catalog for normalized internal metadata",
+      "persistence_target": "Catalog via import/controller if persisted; no direct provider ownership of domain DB",
+      "side_effects": [
+        "Provider request; optional downstream import/upload"
+      ],
+      "error_contract": "Current caller-specific handling; no common versioned error shape",
+      "authorization": "Provider credentials configured in service/environment; never copy secrets into registry",
+      "version": "current-unversioned",
+      "trace_id": "No end-to-end correlation proven",
+      "retry_policy": "Per callsite options only; not uniformly enforced",
+      "test_reference": [
+        "tests/movies.test.js",
+        "tests/search.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "evidence": {
+        "file": "services/tmdbService.js",
+        "line": 114,
+        "kind": "get"
+      }
+    }
+  ]
+}

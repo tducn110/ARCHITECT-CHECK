@@ -1,0 +1,367 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "CineVerse billing target contracts",
+    "version": "1.0.0",
+    "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
+  },
+  "x-status": "PROPOSED",
+  "servers": [
+    {
+      "url": "https://api.cineverse.invalid",
+      "description": "Documentation placeholder; not a live deployment."
+    }
+  ],
+  "paths": {
+    "/api/v1/billing/plans": {
+      "get": {
+        "operationId": "ListPlans",
+        "summary": "BILL-01 ListPlans",
+        "description": "Active plans only; integer VND amountMinor has exponent 0; price determined on server.",
+        "x-flow-id": "BILL-01",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See BILL-01 field lineage."
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "description": "See BILL-01 field lineage."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "web",
+                "native"
+              ]
+            },
+            "description": "See BILL-01 field lineage."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/BILL-01"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/orders": {
+      "post": {
+        "operationId": "CreatePayment",
+        "summary": "BILL-02 CreatePayment",
+        "description": "Snapshot server price and currency; key scoped to subject+operation; same key different payload=409. Sandbox creates no real charge.",
+        "x-flow-id": "BILL-02",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See BILL-02 field lineage."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Durable subject+operation key. Same payload replays result; changed payload is 409."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/BILL-02"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/BILL-02/properties/body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/v1/payments/{provider}": {
+      "post": {
+        "operationId": "ReceivePaymentWebhook",
+        "summary": "BILL-03 ReceivePaymentWebhook",
+        "description": "Provider adapter verifies raw bytes using provider's documented authentication; internal normalized payload only after verification. Transaction + unique(provider,eventId); acknowledgement after durable commit, not consumer completion.",
+        "x-flow-id": "BILL-03",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See BILL-03 field lineage."
+          },
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "See BILL-03 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "ProviderAuthentication": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/BILL-03"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "Provider-specific raw bytes. Adapter signature/auth and vendor JSON schema must be selected and tested before implementation. x-normalized-input-schema is internal AFTER verification, not the provider wire format.",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "contentEncoding": "base64"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Provider wire payload intentionally unspecified until provider contract is pinned."
+              }
+            }
+          }
+        },
+        "x-provider-adapter-status": "PENDING_PROVIDER_SELECTION",
+        "x-normalized-input-schema": "../schemas/request/platform.v1.json#/$defs/BILL-03/properties/body"
+      }
+    },
+    "/internal/v1/billing/entitlement-decisions": {
+      "post": {
+        "operationId": "CheckEntitlement",
+        "summary": "INT-03 CheckEntitlement",
+        "description": "Billing owns premium entitlements. Free tier allowed explicitly, unavailable entitlement data denies premium.",
+        "x-flow-id": "INT-03",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See INT-03 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "ServiceIdentity": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/INT-03"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/INT-03/properties/body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/payment-adapter/transactions": {
+      "post": {
+        "operationId": "InitiateProviderPayment",
+        "summary": "INT-06 InitiateProviderPayment",
+        "description": "Server-owned amount; provider idempotency; timeout requires status reconciliation before resubmission.",
+        "x-flow-id": "INT-06",
+        "x-status": "V3-BACKLOG",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See INT-06 field lineage."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Durable subject+operation key. Same payload replays result; changed payload is 409."
+          }
+        ],
+        "security": [
+          {
+            "ServiceIdentity": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/INT-06"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/INT-06/properties/body"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cineverse_session"
+      },
+      "NativeBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ServiceIdentity": {
+        "type": "mutualTLS"
+      },
+      "ProviderAuthentication": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Provider-Authentication",
+        "description": "Placeholder for chosen provider adapter. Not a claim about SePay header/signature support."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "RFC 9457 Problem Details plus platform code/requestId",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "../schemas/response/platform.v1.json#/$defs/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

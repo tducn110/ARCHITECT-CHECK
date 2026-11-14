@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor Client as Web / Native Player
+  participant Gateway
+  participant Identity
+  participant Playback
+  participant Authorization
+  participant Billing
+  participant Catalog
+  participant Storage as Storage Adapter
+  participant DB as Playback DB + Outbox
+  Client->>Gateway: PLAY-01 request + authentication + Idempotency-Key
+  Gateway->>Identity: INT-01 validate active session
+  Identity-->>Gateway: Verified subject / session / scopes
+  Gateway->>Playback: Validated command + trusted context
+  Playback->>Authorization: INT-02 subject / resource decision
+  Authorization-->>Playback: allowed / reason / policyVersion
+  Playback->>Billing: INT-03 premium entitlement
+  Billing-->>Playback: allowed / validUntil
+  alt Denied or dependency unavailable
+    Playback-->>Gateway: Problem Details; no playback session / started event
+    Gateway-->>Client: 401 / 403 / 402 / 503 as appropriate
+  else Allowed
+    Playback->>Catalog: INT-04 playable asset
+    Catalog-->>Playback: published assetRef + actual qualities
+    Playback->>Storage: INT-05 sign controlled manifest; bounded expiry
+    Storage-->>Playback: Signed URL or CONTENT_UNAVAILABLE
+    Note over Playback,Storage: Sign before successful session commit. A DB failure may leave a short-lived unused URL, never a success event.
+    Playback->>DB: Atomic session + started-event outbox + idempotency result
+    DB-->>Playback: Commit
+    Playback-->>Gateway: Validate response DTO
+    Gateway-->>Client: sessionId / manifestUrl / expiresAt / availableQualities
+    Note over DB,Client: Outbox publication and consumer completion occur independently after commit.
+  end

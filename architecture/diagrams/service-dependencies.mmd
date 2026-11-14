@@ -1,0 +1,19 @@
+flowchart LR
+  GW[Gateway] -->|INT-01| ID[Identity]
+  GW -->|public v1 API allowlist| CAT[Catalog]
+  GW --> ACT[Activity]
+  GW --> PLAY[Playback]
+  GW --> BILL[Billing]
+  GW --> RES[Research and Rewards]
+  GW --> AN[Analytics Ingestion / Dashboard]
+  PLAY -->|INT-02 / AZ-01| AZ[Authorization]
+  PLAY -->|INT-03| BILL
+  PLAY -->|INT-04| CAT
+  PLAY -->|INT-05| STORE[Storage Adapter]
+  BILL -->|INT-06| PAY[Payment Adapter]
+  PROVIDER[Provider Adapter] -->|INT-07 then CAT-03| CAT
+  ID -->|INT-08| NATS[NATS JetStream]
+  BILL -->|INT-09| NATS
+  RES -->|submission / interview / reward events| NATS
+  AN -->|AN-01 durable ACK| NATS
+  NATS -->|INT-10 persist then consumer ACK| CH[(ClickHouse)]

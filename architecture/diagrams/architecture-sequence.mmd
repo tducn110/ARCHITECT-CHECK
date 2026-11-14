@@ -1,0 +1,236 @@
+sequenceDiagram
+  autonumber
+  actor User as Người dùng Web / Native
+  actor Admin as Admin / Researcher
+  participant UI as Web / Native UI
+  participant GW as Rust API Gateway
+  participant ID as Identity Service
+  participant AZ as Authorization Service
+  participant CAT as Catalog Service
+  participant PLAY as Playback Service
+  participant STORE as Storage / Media Signer
+  participant ACT as Activity Service
+  participant BILL as Billing Service
+  participant PAY as Payment Provider Adapter
+  participant RP as Research & Rewards Service
+  participant RELAY as Outbox Relay per owner
+  participant BUS as NATS JetStream
+  participant AN as Analytics Service
+  participant DB as Owner Databases
+  participant PROVIDER as Movie Providers
+  participant PAD as Provider Adapter
+  participant CH as ClickHouse
+
+  Note over User,CH: KIẾN TRÚC ĐÍCH ĐỀ XUẤT — Rust services, contracts v1. Runtime này chưa được triển khai.
+  Note over GW,DB: Identity / Billing / Playback / Activity / Research dùng PostgreSQL theo ownership, Catalog dùng MongoDB, Authorization dùng Neo4j.
+  Note over BUS,CH: Domain events đi qua transactional outbox và JetStream. Analytics nhận ACK sau durable publish, consumer ACK sau khi ghi ClickHouse.
+
+  rect rgb(235,245,255)
+    Note over User,ID: 1. Vào sản phẩm và xác thực (ID-01, ID-02, ID-03, ID-04)
+    User->>UI: Mở demo / đăng ký / đăng nhập
+    UI->>GW: POST /identity/users hoặc /identity/sessions
+    GW->>GW: Validate request schema, tạo X-Request-Id
+    GW->>ID: Lệnh đã validate + requestId
+    ID->>DB: Lưu user/credential/session + idempotency, registration thêm UserCreated outbox
+    DB-->>ID: Commit
+    ID-->>GW: User/session DTO hoặc Problem
+    alt Web login
+      GW-->>UI: Set HttpOnly + Secure cookie, không trả accessToken trong JSON
+    else Native login
+      GW-->>UI: Bearer token + session DTO
+    end
+    UI-->>User: Hiển thị trang chủ / onboarding
+    opt Lưu sở thích (ID-05)
+      User->>UI: Chọn thể loại / ngôn ngữ
+      UI->>GW: PUT /activity/preferences
+      GW->>ID: INT-01 validate active session
+      ID-->>GW: Trusted subjectId / sessionId / scopes
+      GW->>ACT: Preferences + verified context
+      ACT->>DB: Upsert preferences (Activity là owner)
+      DB-->>ACT: Commit
+      ACT-->>GW: Preferences DTO
+      GW-->>UI: 200 OK
+    end
+  end
+
+  rect rgb(240,255,240)
+    Note over User,CAT: 2. Khám phá catalog (CAT-01, CAT-02)
+    User->>UI: Tìm hoặc mở phim
+    UI->>GW: GET /catalog/movies[/{movieId}]
+    GW->>CAT: Query đã validate + locale/page filters
+    CAT->>DB: Đọc catalog và trạng thái publish
+    DB-->>CAT: Movie / episode DTO nguồn
+    CAT-->>GW: Danh sách hoặc chi tiết đã lọc
+    GW-->>UI: 200 OK / Problem Details
+    UI-->>User: Hiển thị phim và tập có thể xem
+  end
+
+  rect rgb(255,248,230)
+    Note over User,STORE: 3. Phát phim (PLAY-01, INT-01…INT-05, ACT-01)
+    User->>UI: Chọn tập và chất lượng
+    UI->>GW: POST /playback/sessions + Idempotency-Key
+    GW->>ID: INT-01 kiểm tra session
+    ID-->>GW: Trusted subjectId / scopes
+    GW->>PLAY: Command + verified context + requestId
+    PLAY->>AZ: INT-02 quyết định quyền xem
+    AZ->>DB: Đọc policy / quan hệ subject-resource
+    DB-->>AZ: Policy decision + policyVersion
+    AZ-->>PLAY: allowed / denied
+    PLAY->>BILL: INT-03 kiểm tra entitlement
+    BILL->>DB: Đọc subscription / entitlement
+    DB-->>BILL: Entitlement hiện hành
+    BILL-->>PLAY: allowed / expired / absent
+    alt Quyền, entitlement hoặc dependency bị từ chối
+      PLAY-->>GW: Problem Details, không tạo session hay PlaybackSessionStarted
+      GW-->>UI: 401 / 403 / 402 / 503
+      UI-->>User: Báo cần đăng nhập, quyền hoặc gói phù hợp
+    else Được phép
+      PLAY->>CAT: INT-04 lấy asset đã publish cho episodeId
+      CAT->>DB: Đọc episode/provider asset mapping
+      DB-->>CAT: Asset reference + qualities thực có
+      CAT-->>PLAY: Playable asset hoặc CONTENT_UNAVAILABLE
+      PLAY->>STORE: INT-05 ký manifest thuộc media origin được kiểm soát
+      STORE-->>PLAY: Signed URL + expiry hoặc lỗi
+      PLAY->>DB: Transaction: playback session + outbox + idempotency result
+      DB-->>PLAY: Commit
+      PLAY-->>GW: Session DTO đã validate
+      GW-->>UI: sessionId + manifestUrl + expiresAt + availableQualities
+      UI->>STORE: GET manifest và các segment media
+      STORE-->>UI: HLS/DASH media theo URL có hạn
+      UI-->>User: Phát nội dung
+      opt Ghi tiến độ (ACT-01)
+        UI->>GW: PUT /activity/progress + event/version
+        GW->>ID: INT-01 validate session
+        ID-->>GW: Verified subjectId
+        GW->>ACT: Progress command gắn subject từ context
+        ACT->>DB: Upsert progress có optimistic version
+        DB-->>ACT: Commit / conflict
+        ACT-->>GW: Progress DTO / CONFLICT
+        GW-->>UI: Kết quả lưu tiến độ
+      end
+      Note over PLAY,BUS: Outbox publisher phát PlaybackSessionStarted sau commit, không chờ analytics để trả playback.
+    end
+  end
+
+  rect rgb(245,240,255)
+    Note over User,ACT: 4. Hoạt động người dùng (ACT-02…ACT-04)
+    opt Thêm / xóa favorite hoặc xem tiến độ
+      User->>UI: Thao tác thư viện cá nhân
+      UI->>GW: PUT/DELETE favorites hoặc GET progress
+      GW->>ID: INT-01 xác minh session
+      ID-->>GW: subjectId tin cậy
+      GW->>ACT: Command/query + verified context
+      ACT->>DB: Ghi/đọc dữ liệu do Activity sở hữu
+      DB-->>ACT: Kết quả
+      ACT-->>GW: DTO / Problem
+      GW-->>UI: Kết quả thao tác
+    end
+  end
+
+  rect rgb(255,238,238)
+    Note over User,PAY: 5. Mua gói và xác nhận thanh toán (BILL-01…BILL-03, INT-06)
+    User->>UI: Chọn gói
+    UI->>GW: GET /billing/plans
+    GW->>BILL: Đọc danh sách gói
+    BILL->>DB: Đọc plans
+    DB-->>BILL: Plans
+    BILL-->>GW: Plans DTO
+    GW-->>UI: Hiển thị giá/gói
+    User->>UI: Xác nhận mua
+    UI->>GW: POST /billing/orders + Idempotency-Key
+    GW->>ID: INT-01 xác minh session
+    ID-->>GW: Verified subjectId
+    GW->>BILL: Tạo order cho subject đã xác minh
+    BILL->>DB: Lưu pending order + idempotency
+    DB-->>BILL: Commit order
+    BILL->>PAY: INT-06 tạo giao dịch với provider
+    PAY->>PROVIDER: Yêu cầu thanh toán
+    PROVIDER-->>PAY: Checkout URL / provider reference
+    PAY-->>BILL: Kết quả đã chuẩn hóa
+    BILL-->>GW: Order + checkout URL
+    GW-->>UI: Điều hướng thanh toán
+    PROVIDER->>GW: Webhook BILL-03 (provider-specific signature)
+    GW->>BILL: Webhook đã xác thực chữ ký + raw receipt
+    BILL->>DB: Deduplicate receipt, cập nhật order/entitlement + outbox atomically
+    DB-->>BILL: Commit hoặc receipt trùng
+    BILL-->>PROVIDER: 2xx sau khi receipt được lưu bền vững
+    Note over BILL,BUS: EntitlementChanged publish qua outbox, webhook retry không cấp quyền lần hai.
+  end
+
+  rect rgb(238,250,250)
+    Note over Admin,CAT: 6. Vận hành catalog (CAT-03, ADM-01, INT-07)
+    Admin->>UI: Yêu cầu đồng bộ hoặc duyệt phim
+    UI->>GW: POST /internal/catalog/imports hoặc PUT publication
+    GW->>ID: Xác minh admin/service identity và scope
+    ID-->>GW: Verified principal + permission
+    GW->>PAD: Yêu cầu lấy/chuẩn hóa dữ liệu provider
+    PAD->>PROVIDER: INT-07 fetch provider catalog
+    PROVIDER-->>PAD: Payload provider
+    PAD-->>GW: Normalized catalog command
+    GW->>CAT: Import + expectedVersion
+    CAT->>DB: Upsert/quarantine hoặc publish có version check
+    DB-->>CAT: Commit / version conflict
+    CAT-->>GW: Import/publish result
+    GW-->>UI: Kết quả quản trị
+  end
+
+  rect rgb(255,245,230)
+    Note over User,RP: 7. Feedback, phỏng vấn và reward (RES-01…RES-05)
+    User->>UI: Gửi feedback về trải nghiệm
+    UI->>GW: POST /research/submissions (sentiment độc lập reward)
+    GW->>ID: INT-01 xác minh session
+    ID-->>GW: Pseudonymous subject + verified context
+    GW->>RP: Submission + consent/version + context
+    RP->>DB: Lưu submission + ResearchSubmissionAccepted outbox
+    DB-->>RP: Commit
+    RP-->>GW: Accepted receipt
+    GW-->>UI: 202 Accepted
+    opt Đủ điều kiện reward theo hành động/eligibility
+      RP->>DB: Ghi reward ledger theo cause idempotent
+      DB-->>RP: Reward granted / duplicate
+      Note over RP,RELAY: RewardGranted.v1 được relay từ outbox sau commit.
+      User->>UI: Xem reward / đổi coupon / hoàn tất interview
+      UI->>GW: GET rewards, redeem coupon hoặc POST interview
+      GW->>RP: Lệnh gắn verified subject + Idempotency-Key
+      RP->>DB: Ghi interview/redemption và kiểm tra unique constraint
+      DB-->>RP: Kết quả
+      RP-->>GW: Reward / redemption DTO
+      GW-->>UI: Trạng thái thao tác
+    end
+    Note over User,RP: Reward dựa trên điều kiện nghiên cứu đã công bố, không phụ thuộc feedback tích cực.
+  end
+
+  rect rgb(240,240,240)
+    Note over ID,CH: 8. Event và analytics (INT-08…INT-10, AN-01, AN-02)
+    RELAY->>DB: Poll outbox rows đã commit (per owner DB)
+    DB-->>RELAY: UserCreated / EntitlementChanged / Playback / Research events
+    RELAY->>BUS: Publish CloudEvents với id/source/correlationid
+    BUS-->>RELAY: Durable publish ACK, đánh dấu outbox delivered
+    RELAY->>DB: Mark published (retry an toàn nếu relay crash)
+    UI->>GW: POST /analytics/events + consent + Idempotency-Key
+    GW->>ID: Xác minh session và analytics scope
+    ID-->>GW: Verified subject / consent context
+    GW->>AN: Event đã validate, không chứa token/PII
+    AN->>DB: Lưu ingestion/dedupe + outbox
+    DB-->>AN: Commit
+    AN->>BUS: Publish AnalyticsEventAccepted
+    BUS-->>AN: Durable ACK
+    AN-->>GW: 202 Accepted (đã nhận durable, chưa khẳng định đã aggregate)
+    GW-->>UI: 202 Accepted
+    BUS->>AN: Consumer nhận event
+    AN->>CH: Insert event với eventID dedupe key
+    CH-->>AN: Insert thành công
+    AN-->>BUS: Consumer ACK sau persistence
+    Admin->>UI: Mở dashboard
+    UI->>GW: GET /analytics/dashboard?window=...
+    GW->>ID: Xác minh admin scope
+    ID-->>GW: Verified analyst identity
+    GW->>AN: Query aggregate đã làm sạch
+    AN->>CH: Đọc cohort/metric trong cửa sổ cho phép
+    CH-->>AN: Aggregates (retentionD1, engagement, funnel)
+    AN-->>GW: Dashboard DTO
+    GW-->>UI: Aggregate data
+  end
+
+  Note over User,CH: Mọi HTTP boundary dùng schema request/response và Problem Details. requestId được truyền nội bộ, không phải credential.
+  Note over User,CH: Sequence mô tả flow sản phẩm đích. Các contract mới ở trạng thái PROPOSED/runtime_enforced=false. Source hiện tại chủ yếu Node.js, MongoDB và RabbitMQ.

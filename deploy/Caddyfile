@@ -1,0 +1,40 @@
+# CineVerse Edge Caddyfile (Zero-Trust Reverse Proxy)
+# Standalone Edge TLS & Ingress termination for CineVerse Microservices
+
+{
+    admin off
+    # auto_https disable_redirects
+}
+
+:80 {
+    # --- Defense-in-Depth Security Headers ---
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+
+    # --- API Gateway Ingress (Direct REST/OpenAPI calls) ---
+    handle_path /api/* {
+        reverse_proxy 127.0.0.1:8090 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- Consumer Web App UI (EJS SSR Frontend) ---
+    handle {
+        reverse_proxy 127.0.0.1:5000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}

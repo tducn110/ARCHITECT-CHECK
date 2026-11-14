@@ -1,0 +1,76 @@
+# CineVerse v2 Service Ownership Matrix (Authoritative Boundaries)
+version: "2.0"
+updated_at: "2026-11-14T05:37:00Z"
+
+services:
+  identity-service:
+    responsibility: "Định danh, xác thực, thông tin tài khoản và quản lý phiên người dùng"
+    authoritative_writer: true
+    database: "cineverse_identity"
+    entities:
+      - users
+      - credentials
+      - roles
+      - sessions
+      - user_profiles
+    rules:
+      - "Sở hữu duy nhất bảng users và activeSessionId"
+      - "Tuyệt đối không lưu trữ hoặc quyết định quyền xem phim VIP (Entitlement)"
+      - "Preferences liên quan đến onboarding/profile ban đầu thuộc Identity"
+
+  catalog-service:
+    responsibility: "Quản lý danh mục phim, tập phim, thể loại và siêu dữ liệu nội dung"
+    authoritative_writer: true
+    database: "cineverse_catalog"
+    entities:
+      - movies
+      - episodes
+      - episode_stream_sources
+      - genres
+    rules:
+      - "Phim có status != 'published' bắt buộc yêu cầu role: admin (SEC-07 & CAT-01)"
+      - "API công khai không được trả stream_url (m3u8, embed) (CAT-04)"
+      - "Nguồn phát chỉ được cung cấp qua internal API cho Playback Service"
+
+  activity-service:
+    responsibility: "Hành vi người dùng: Phim yêu thích, lịch sử xem, tiến độ xem"
+    authoritative_writer: true
+    database: "cineverse_activity"
+    entities:
+      - favorites
+      - watch_histories
+      - watch_progress
+    rules:
+      - "Kiểm tra quyền sở hữu tuyệt đối: User A không bao giờ được đọc/sửa dữ liệu của User B (ACT-01)"
+      - "Phi chuẩn hóa có chủ đích (title, posterUrl) để không query chéo sang Catalog DB"
+
+  payment-service:
+    responsibility: "Giao dịch tài chính, VietQR, Webhook SePay và vòng đời thanh toán"
+    authoritative_writer: true
+    database: "cineverse_payment"
+    entities:
+      - payment_intents
+      - payment_transactions
+      - provider_webhook_receipts
+      - subscriptions
+      - outbox_events
+    rules:
+      - "Sở hữu duy nhất sự thật về tiền và giao dịch"
+      - "Bắt buộc xác thực HMAC-SHA256 trên raw bytes + timestamp <= 300s (SEC-03, SEC-04)"
+      - "Deduplicate bằng khóa UNIQUE provider_transaction_id (SEC-05)"
+      - "Phát event payment.subscription.activated qua Transactional Outbox; không tự cập nhật bảng VIP của service khác"
+
+  playback-service:
+    responsibility: "Cấp quyền xem phim (Entitlement), quản lý phiên phát, ký URL/Cookie CDN"
+    authoritative_writer: true
+    database: "cineverse_playback"
+    entities:
+      - entitlements
+      - playback_sessions
+      - session_events
+      - processed_events
+    rules:
+      - "Sở hữu duy nhất sự thật về quyền xem phim (Entitlement)"
+      - "Tiêu thụ event từ Payment Service qua Inbox pattern để cấp/hủy VIP"
+      - "Giới hạn tối đa 2 thiết bị phát đồng thời đối với tài khoản VIP; đá phiên cũ nhất"
+      - "Phát hành CloudFront Signed Cookie với TTL 15 phút, refresh mỗi 5 phút dựa trên session lease"

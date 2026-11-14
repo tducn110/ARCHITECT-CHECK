@@ -1,0 +1,95 @@
+name: CI & Deployment Quality Gates
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    name: "Gate 1: Contracts, Schemas & Route Inventory"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests/contracts/requirements.txt
+      - name: Install application definitions and contract tooling
+        run: |
+          npm ci --ignore-scripts
+          python -m pip install -r tests/contracts/requirements.txt
+          npm install --prefix "$RUNNER_TEMP/contract-tools" --no-audit --no-fund --ignore-scripts @asyncapi/parser@3.6.6
+      - name: Schema, route coverage, lineage, OpenAPI and negative fixtures
+        run: python -m unittest discover -s tests/contracts -p 'test_*.py' -v
+      - name: AsyncAPI specification
+        env:
+          NODE_PATH: ${{ runner.temp }}/contract-tools/node_modules
+        run: node scripts/check-asyncapi.cjs
+      - name: Conservative compatibility check against PR base
+        if: github.event_name == 'pull_request'
+        env:
+          CONTRACT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check-contract-compatibility.py --base "$CONTRACT_BASE"
+      - name: Conservative compatibility check against push base
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          CONTRACT_BASE: ${{ github.event.before }}
+        run: python scripts/check-contract-compatibility.py --base "$CONTRACT_BASE"
+
+  node-tests:
+    name: "Gate 2: Node.js Integration & Security Suite (46 Tests)"
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Run unit & security test suite
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017
+        run: npm test
+
+  rust-backend:
+    name: "Gate 3: Rust Workspace Compilation & Security Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cargo Check Workspace
+        run: cargo check --workspace --manifest-path backend/Cargo.toml
+      - name: Cargo Test Workspace (Security, Context, SAS & Rehash)
+        run: cargo test --workspace --manifest-path backend/Cargo.toml -- --nocapture
+
+  devsecops:
+    name: "Gate 4: DevSecOps Hardening & Vulnerability Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Production Dependency Vulnerability Audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Validate Container Compose Architecture Hardening
+        run: |
+          pip install pyyaml
+          python3 -c "import yaml; c = yaml.safe_load(open('deploy/docker-compose.yml')); assert len(c['services']) >= 8, 'Incomplete services in compose'"

@@ -190,14 +190,7 @@ test('GET /api/history returns user watch list', async () => {
     assert.equal(result.data[0].movieId, 533535);
 });
 
-test('POST /api/auth/upgrade-vip successfully upgrades user account', async () => {
-    User.findByIdAndUpdate = async (id, update) => ({
-        _id: id,
-        username: 'testuser',
-        email: 'test@cineverse.com',
-        isVip: update.isVip
-    });
-
+test('POST /api/auth/upgrade-vip is rejected (404) per SEC-01 security policy', async () => {
     const res = await fetch(`${base}/api/auth/upgrade-vip`, {
         method: 'POST',
         headers: {
@@ -206,10 +199,9 @@ test('POST /api/auth/upgrade-vip successfully upgrades user account', async () =
         }
     });
 
-    assert.equal(res.status, 200);
+    assert.equal(res.status, 404);
     const data = await res.json();
-    assert.equal(data.success, true);
-    assert.equal(data.isVip, true);
+    assert.equal(data.success, false);
 });
 
 test('VIP movie accessed by numeric TMDB ID correctly enforces VIP for regular users and bypasses for admin', async () => {

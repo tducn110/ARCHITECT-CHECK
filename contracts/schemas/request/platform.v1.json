@@ -1,0 +1,2392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cineverse.invalid/request/platform.v1.json",
+  "$defs": {
+    "ID-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "email",
+            "password",
+            "termsVersion"
+          ],
+          "properties": {
+            "email": {
+              "type": "string",
+              "format": "email",
+              "maxLength": 254
+            },
+            "password": {
+              "type": "string",
+              "minLength": 12,
+              "maxLength": 128
+            },
+            "termsVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract ID-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ID-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "email",
+            "password",
+            "deviceId",
+            "platform"
+          ],
+          "properties": {
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "password": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "deviceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "platform": {
+              "type": "string",
+              "enum": [
+                "web",
+                "native"
+              ]
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract ID-02, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ID-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract ID-03, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "AZ-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subjectId",
+            "action",
+            "resource",
+            "context"
+          ],
+          "properties": {
+            "subjectId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "action": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "resource": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "id"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "context": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sessionId"
+              ],
+              "properties": {
+                "sessionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "policyVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract AZ-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "CAT-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "genre": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract CAT-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "CAT-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "movieId"
+          ],
+          "properties": {
+            "movieId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract CAT-02, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "CAT-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "providerMovieId",
+            "title",
+            "genres",
+            "episodes"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "providerMovieId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "genres": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "maxItems": 10
+            },
+            "episodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "providerEpisodeId",
+                  "name",
+                  "sourceRef"
+                ],
+                "properties": {
+                  "providerEpisodeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "sourceRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              "maxItems": 1000
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract CAT-03, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "PLAY-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "episodeId",
+            "deviceId",
+            "preferredQuality"
+          ],
+          "properties": {
+            "episodeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "deviceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "preferredQuality": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "480p",
+                "720p",
+                "1080p",
+                "2160p"
+              ]
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract PLAY-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ACT-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sessionId",
+            "episodeId",
+            "positionSeconds",
+            "clientEventId",
+            "expectedVersion"
+          ],
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "episodeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "positionSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "clientEventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "expectedVersion": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract ACT-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ACT-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "movieId"
+          ],
+          "properties": {
+            "movieId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract ACT-02, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "BILL-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "platform": {
+              "type": "string",
+              "enum": [
+                "web",
+                "native"
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract BILL-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "BILL-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planId",
+            "paymentMethod",
+            "platform"
+          ],
+          "properties": {
+            "planId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "paymentMethod": {
+              "type": "string",
+              "enum": [
+                "sandbox",
+                "vietqr"
+              ]
+            },
+            "platform": {
+              "type": "string",
+              "enum": [
+                "web",
+                "native"
+              ]
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract BILL-02, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "BILL-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "providerEventId",
+            "providerRef",
+            "orderId",
+            "amountMinor",
+            "currency",
+            "status"
+          ],
+          "properties": {
+            "providerEventId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "providerRef": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "orderId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "amountMinor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "currency": {
+              "const": "VND"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "completed",
+                "failed"
+              ]
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract BILL-03, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "RES-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "surveyId",
+            "answers",
+            "consentVersion"
+          ],
+          "properties": {
+            "surveyId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "answers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "questionId",
+                  "value"
+                ],
+                "properties": {
+                  "questionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "maxItems": 30
+                      }
+                    ]
+                  }
+                }
+              },
+              "maxItems": 100,
+              "minItems": 1
+            },
+            "consentVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract RES-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "RES-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "submissionId",
+            "rewardRuleId"
+          ],
+          "properties": {
+            "submissionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "rewardRuleId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract RES-02, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "AN-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eventId",
+            "eventType",
+            "occurredAt",
+            "properties",
+            "consentVersion"
+          ],
+          "properties": {
+            "eventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "eventType": {
+              "type": "string",
+              "enum": [
+                "page_viewed",
+                "playback_started",
+                "playback_completed",
+                "feedback_submitted"
+              ]
+            },
+            "occurredAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "pattern": "^/[^?#]*$"
+                },
+                "episodeId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "submissionId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "consentVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "eventType": {
+                    "const": "page_viewed"
+                  }
+                },
+                "required": [
+                  "eventType"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "properties": {
+                    "required": [
+                      "page"
+                    ],
+                    "maxProperties": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "eventType": {
+                    "const": "playback_started"
+                  }
+                },
+                "required": [
+                  "eventType"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "properties": {
+                    "required": [
+                      "episodeId"
+                    ],
+                    "maxProperties": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "eventType": {
+                    "const": "playback_completed"
+                  }
+                },
+                "required": [
+                  "eventType"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "properties": {
+                    "required": [
+                      "episodeId"
+                    ],
+                    "maxProperties": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "eventType": {
+                    "const": "feedback_submitted"
+                  }
+                },
+                "required": [
+                  "eventType"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "properties": {
+                    "required": [
+                      "submissionId"
+                    ],
+                    "maxProperties": 1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "description": "PROPOSED contract AN-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ADM-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "movieId"
+          ],
+          "properties": {
+            "movieId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expectedVersion",
+            "publicationStatus"
+          ],
+          "properties": {
+            "expectedVersion": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "publicationStatus": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published",
+                "hidden"
+              ]
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract ADM-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "token",
+            "requestId"
+          ],
+          "properties": {
+            "token": {
+              "type": "string",
+              "minLength": 20
+            },
+            "requestId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract INT-01, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subjectId",
+            "sessionId",
+            "action",
+            "episodeId"
+          ],
+          "properties": {
+            "subjectId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "action": {
+              "const": "playback.start"
+            },
+            "episodeId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract INT-02, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "userId",
+            "contentScope"
+          ],
+          "properties": {
+            "userId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "contentScope": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract INT-03, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "episodeId"
+          ],
+          "properties": {
+            "episodeId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract INT-04, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-05": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sessionId",
+            "sourceRef",
+            "maxExpiresAt"
+          ],
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sourceRef": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "maxExpiresAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract INT-05, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-06": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "orderId",
+            "amountMinor",
+            "currency",
+            "paymentMethod"
+          ],
+          "properties": {
+            "orderId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "amountMinor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "currency": {
+              "const": "VND"
+            },
+            "paymentMethod": {
+              "type": "string",
+              "enum": [
+                "sandbox",
+                "vietqr"
+              ]
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract INT-06, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-07": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "providerMovieId",
+            "rawPayload"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "providerMovieId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "rawPayload": {
+              "type": "object",
+              "maxProperties": 100
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract INT-07, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-08": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "createdAt"
+      ],
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "PROPOSED contract INT-08, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-09": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "scope",
+        "status",
+        "validUntil",
+        "version"
+      ],
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "expired",
+            "revoked"
+          ]
+        },
+        "validUntil": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "PROPOSED contract INT-09, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "INT-10": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "eventType",
+        "subjectRef",
+        "occurredAt",
+        "properties",
+        "consentVersion"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "page_viewed",
+            "playback_started",
+            "playback_completed",
+            "feedback_submitted"
+          ]
+        },
+        "subjectRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "page": {
+              "type": "string",
+              "pattern": "^/[^?#]*$"
+            },
+            "episodeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "submissionId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "consentVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "description": "PROPOSED contract INT-10, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "page_viewed"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "page"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "playback_started"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "episodeId"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "playback_completed"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "episodeId"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eventType": {
+                "const": "feedback_submitted"
+              }
+            },
+            "required": [
+              "eventType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "required": [
+                  "submissionId"
+                ],
+                "maxProperties": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ID-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract ID-04, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ID-05": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "genres",
+            "age"
+          ],
+          "properties": {
+            "genres": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "maxItems": 5,
+              "minItems": 3,
+              "uniqueItems": true
+            },
+            "age": {
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 120
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract ID-05, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ACT-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract ACT-03, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "ACT-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "movieId"
+          ],
+          "properties": {
+            "movieId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract ACT-04, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "RES-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "participantId",
+            "studyId",
+            "consentVersion",
+            "notes",
+            "completedAt"
+          ],
+          "properties": {
+            "participantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "studyId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "consentVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "description": "PROPOSED contract RES-03, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "RES-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Idempotency-Key"
+          ],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "Idempotency-Key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "couponId"
+          ],
+          "properties": {
+            "couponId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract RES-04, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "RES-05": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract RES-05, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    },
+    "AN-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headers",
+        "path",
+        "query",
+        "body"
+      ],
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "X-Request-Id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "to": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "description": "PROPOSED contract AN-02, complete input envelope (headers/path/query/body for HTTP). Not installed in current Express runtime."
+    }
+  }
+}
