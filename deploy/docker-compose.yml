@@ -154,6 +154,32 @@ services:
       timeout: 3s
       retries: 3
 
+  # [RUST USER ACTIVITY MICROSERVICE] Phase 2 Strangler Fig
+  user-activity-service:
+    image: cineverse-user-activity-service:v2
+    container_name: cineverse-user-activity-service
+    restart: unless-stopped
+    environment:
+      PORT: 5003
+      DATABASE_URL: "postgres://activity_admin:activity_secure_password@payment-postgres:5432/cineverse_activity"
+    networks:
+      - core-data-net
+      - core-api-net
+    ports:
+      - "127.0.0.1:5003:5003"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    depends_on:
+      payment-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5003/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   # [BFF GATEWAY] Edge Security, Rate Limiting & Auth Header Sanitization (SEC-01 & SEC-02)
   api-gateway:
     build:
@@ -165,7 +191,7 @@ services:
       PORT: 8090
       IDENTITY_SERVICE_URL: "http://identity-service:5001"
       CATALOG_SERVICE_URL: "http://catalog-service:8081"
-      ACTIVITY_SERVICE_URL: "http://core-service:5002"
+      ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
       PLAYBACK_SERVICE_URL: "http://core-service:5002"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
@@ -183,6 +209,7 @@ services:
       - core-service
       - payment-service
       - catalog-service
+      - user-activity-service
 
   # [CONSUMER WEB APP] EJS Server-Side Rendered Client
   web-app:
