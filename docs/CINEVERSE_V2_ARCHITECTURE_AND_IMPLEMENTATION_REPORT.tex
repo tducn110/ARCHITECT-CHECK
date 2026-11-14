@@ -4,7 +4,7 @@
 \usepackage{fontspec}
 \setmainfont{DejaVu Serif}
 \setsansfont{DejaVu Sans}
-\setmonofont[Scale=0.9]{JetBrainsMono Nerd Font}
+\setmonofont[Scale=0.88]{JetBrainsMono Nerd Font}
 
 % --- THIẾT LẬP TRANG IN & LỀ ---
 \usepackage[top=2.5cm, bottom=2.5cm, left=2.8cm, right=2.5cm, headheight=16pt]{geometry}
@@ -21,6 +21,11 @@
 \usepackage{longtable}
 \usepackage{amsmath,amssymb}
 \usepackage{enumitem}
+\usepackage{url}
+
+% --- TIKZ GRAPHICS ---
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, backgrounds}
 
 % --- ĐỊNH NGHĨA MÀU SẮC CHUẨN DOANH NGHIỆP ---
 \definecolor{primaryNavy}{RGB}{15, 34, 64}
@@ -37,8 +42,8 @@
 % --- TIÊU ĐỀ CHƯƠNG & MỤC ---
 \usepackage{titlesec}
 \titleformat{\chapter}[display]
-  {\normalfont\sffamily\huge\bfseries\color{primaryNavy}}
-  {\chaptertitlename\ \thechapter}{15pt}{\Huge\titlerule[1.5pt]\vspace{8pt}}
+  {\normalfont\sffamily\LARGE\bfseries\color{primaryNavy}}
+  {\chaptertitlename\ \thechapter}{10pt}{\huge\titlerule[1.5pt]\vspace{6pt}}
 \titleformat{\section}
   {\normalfont\sffamily\Large\bfseries\color{secondaryNavy}}
   {\thesection}{1em}{}
@@ -143,7 +148,7 @@
   backgroundcolor=\color{codeBg},
   basicstyle=\ttfamily\small,
   breaklines=true,
-  breakatwhitespace=true,
+  breakatwhitespace=false,
   frame=single,
   rulecolor=\color{codeFrame},
   numbers=left,
@@ -219,15 +224,17 @@
 % =========================================================================
 % TÓM TẮT ĐIỀU HÀNH (EXECUTIVE SUMMARY)
 % =========================================================================
-\chapter*{Tóm Tắt Điều Hành (Executive Summary)}
+\chapter*{Tóm Tắt Điều Hành\\(Executive Summary)}
 \addcontentsline{toc}{chapter}{Tóm Tắt Điều Hành (Executive Summary)}
 
-Dự án hiện đại hóa kiến trúc hệ thống **CineVerse v2** đánh dấu bước chuyển đổi mang tính cách mạng trong toàn bộ hạ tầng kỹ thuật của nền tảng phát video trực tuyến CineVerse. Xuất phát điểm từ một hệ thống nguyên khối (Monolith) viết bằng Node.js/Express với nhiều điểm nghẽn nghiêm trọng về tài nguyên, độ trễ không ổn định và nguy cơ rò rỉ dữ liệu, dự án đã hoàn thành tái kiến trúc thành công 100\% thành hệ sinh thái **5 Microservices độc lập viết bằng ngôn ngữ Rust** (Axum, SQLx, Tokio), kết hợp cùng **Edge API Gateway (Node.js/BFF)** và hệ thống phân quyền, bảo mật nghiêm ngặt theo chuẩn **CIS Docker Benchmark Level 2**.
+Dự án hiện đại hóa kiến trúc hệ thống \textbf{CineVerse v2} đánh dấu bước chuyển đổi mang tính cách mạng trong toàn bộ hạ tầng kỹ thuật của nền tảng phát video trực tuyến CineVerse. Xuất phát điểm từ một hệ thống nguyên khối (Monolith) viết bằng Node.js/Express với nhiều điểm nghẽn nghiêm trọng về tài nguyên, độ trễ không ổn định và nguy cơ rò rỉ dữ liệu, dự án đã hoàn thành tái kiến trúc thành công 100\% thành hệ sinh thái \textbf{5 Microservices độc lập viết bằng ngôn ngữ Rust} (Axum, SQLx, Tokio), kết hợp cùng \textbf{Edge API Gateway (Node.js/BFF)} và hệ thống phân quyền, bảo mật nghiêm ngặt theo chuẩn \textbf{CIS Docker Benchmark Level 2}.
 
-\begin{figure}[h!]
+\begin{table}[h!]
 \centering
-\begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=2pt,title=\textbf{So Sánh Chỉ Số Hệ Thống: Monolith v1 vs Rust Microservices v2}]
-\begin{tabularx}{\textwidth}{Xcc}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=3pt,title=\textbf{So Sánh Chỉ Số Hệ Thống: Monolith v1 vs Rust Microservices v2}]
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Chỉ Số Vận Hành \& Kiến Trúc} & \textbf{CineVerse v1 (Node.js Monolith)} & \textbf{CineVerse v2 (Rust Microservices)} \\
 \midrule
@@ -243,7 +250,7 @@ Khôi phục thảm họa (Disaster Recovery) & Sao lưu thủ công không mã 
 \bottomrule
 \end{tabularx}
 \end{tcolorbox}
-\end{figure}
+\end{table}
 
 Tài liệu kỹ thuật này được biên soạn nhằm ghi nhận toàn diện và chi tiết mọi quyết định kiến trúc, lý do lựa chọn công nghệ, quy trình triển khai 5 Rust microservices, quá trình khai tử (decommission) an toàn khối monolith cũ, thiết lập quy chuẩn DevOps và an ninh thông tin, hệ thống kiểm thử tự động 4 CI Gates và kịch bản khôi phục thảm họa.
 
@@ -259,27 +266,41 @@ Tài liệu kỹ thuật này được biên soạn nhằm ghi nhận toàn di�
 % =========================================================================
 % CHƯƠNG 1: BỐI CẢNH & HẠN CHẾ CỦA MONOLITH CŨ
 % =========================================================================
-\chapter{Bối Cảnh, Động Lực Chuyển Đổi \& Hạn Chế Của Hệ Thống Cũ}
+\chapter[Bối Cảnh, Động Lực Chuyển Đổi và Hạn Chế Monolith Cũ]{Bối Cảnh, Động Lực Chuyển Đổi\\\& Hạn Chế Của Hệ Thống Cũ}
 
 \section{Kiến Trúc Khởi Điểm: Node.js Monolith (CineVerse v1)}
 Hệ thống CineVerse ban đầu được xây dựng theo mô hình Monolith truyền thống bằng Node.js và framework Express.js. Toàn bộ logic nghiệp vụ bao gồm: xác thực người dùng (Authentication), quản lý danh mục phim (Catalog), xử lý thanh toán (Payment/Subscription), theo dõi lịch sử xem (User Activity) và cấp phát luồng phát video (Playback) đều được đóng gói chung trong một tiến trình duy nhất có tên là \texttt{core-service}.
 
 \begin{figure}[h!]
 \centering
-\begin{tcolorbox}[colback=codeBg,colframe=primaryNavy,title=\textbf{Sơ Đồ Rủi Ro Kiến Trúc CineVerse v1 (Monolith)}]
-\begin{center}
-\texttt{[ Client / Frontend ]}\\
-$\Downarrow$ (HTTP Request)\\
-\texttt{[ Single Node.js Process (core-service) ]}\\
-$\Downarrow$ (Chung Event Loop + V8 Garbage Collector)\\
-\begin{tabular}{|c|c|c|c|c|}
-\hline
-Auth Module & Catalog Module & Payment Module & Activity Module & Playback Module \\
-\hline
-\end{tabular}\\
-$\Downarrow$ (Chung kết nối Database)\\
-\texttt{[ Shared Database: cineverse\_core (PostgreSQL / MongoDB) ]}
-\end{center}
+\begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=3pt,title=\textbf{Sơ Đồ Rủi Ro Kiến Trúc CineVerse v1 (Monolith)}]
+\centering
+\begin{tikzpicture}[
+  node distance=0.7cm,
+  font=\sffamily\small,
+  client/.style={rectangle, draw=secondaryNavy, fill=calloutBg, rounded corners=3pt, minimum width=7cm, minimum height=0.75cm, align=center, font=\bfseries\small},
+  monolith/.style={rectangle, draw=warningBorder, fill=warningBg, rounded corners=3pt, minimum width=14cm, minimum height=1.7cm, align=center},
+  mod/.style={rectangle, draw=warningBorder!80!black, fill=white, rounded corners=2pt, minimum width=2.4cm, minimum height=0.65cm, font=\scriptsize\bfseries, align=center},
+  db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray!80!black, fill=codeBg, minimum width=7cm, minimum height=0.9cm, align=center, font=\bfseries\small},
+  flow/.style={-{Stealth[length=2.5mm]}, thick, color=primaryNavy}
+]
+  \node[client] (client) {Client / Browser / Mobile App};
+  
+  \node[monolith, below=0.7cm of client] (mono) {};
+  \node[below=0.1cm of mono.north, font=\small\bfseries\color{primaryNavy}] {Single Node.js Process: \texttt{core-service}};
+  \node[above=0.08cm of mono.south, font=\scriptsize\itshape\color{accentOrange}] {Chung 1 Event Loop, V8 Garbage Collector \& Bộ Nhớ Heap (Single Point of Failure)};
+  
+  \node[mod] at ($(mono.center) + (-4.8, -0.05)$) (m1) {Auth Module};
+  \node[mod] at ($(mono.center) + (-2.4, -0.05)$) (m2) {Catalog Module};
+  \node[mod] at ($(mono.center) + (0, -0.05)$) (m3) {Payment Module};
+  \node[mod] at ($(mono.center) + (2.4, -0.05)$) (m4) {Activity Module};
+  \node[mod] at ($(mono.center) + (4.8, -0.05)$) (m5) {Playback Module};
+  
+  \node[db, below=0.7cm of mono] (db) {Shared Database: \texttt{cineverse\_core} (PostgreSQL / MongoDB)};
+  
+  \draw[flow] (client) -- node[right, font=\scriptsize, text=primaryNavy] {HTTP Requests} (mono);
+  \draw[flow] (mono) -- node[right, font=\scriptsize, text=primaryNavy] {Chung Kết Nối Database (Cross-Module Queries \& Locks)} (db);
+\end{tikzpicture}
 \end{tcolorbox}
 \caption{Mô hình nguyên khối CineVerse v1 với điểm nghẽn tập trung và nguy cơ sập dây chuyền.}
 \label{fig:monolith_architecture}
@@ -290,7 +311,7 @@ Sau một thời gian vận hành thực tế và đối mặt với lưu lượ
 
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Hiện tượng Nghẽn Đơn Luồng (Event Loop Starvation):} Node.js hoạt động dựa trên cơ chế đơn luồng (Single-threaded Event Loop). Khi các tác vụ xử lý chuyên sâu về CPU diễn ra (ví dụ: băm mật khẩu bằng thuật toán mã hóa, tạo chữ ký số JWT, giải mã DRM hoặc xử lý báo cáo dữ liệu lớn), Event Loop bị phong tỏa (freeze). Hậu quả là toàn bộ các request nhẹ khác như duyệt danh mục phim hay xem trạng thái tài khoản đều bị nghẽn lại, đẩy độ trễ p99 lên tới hàng ngàn mili-giây.
-  \item \textbf{Sập Dây Chuyền (Cascading Failures):} Vì toàn bộ các phân hệ nghiệp vụ dùng chung một không gian bộ nhớ (shared heap memory), bất kỳ một lỗi không mong muốn nào tại phân hệ thanh toán (ví dụ: \texttt{UnhandledPromiseRejection} hoặc lỗi phân tích cú pháp JSON từ webhook bên thứ ba) cũng dẫn tới việc tiến trình Node.js bị crash đột ngột. Một sự cố tại tính năng thanh toán sẽ làm sập luôn luồng phát phim của hàng chục ngàn người dùng đang xem trực tuyến.
+  \item \textbf{Sập Dây Chuyền (Cascading Failures):} Vì toàn bộ các phân hệ nghiệp vụ dùng chung một không gian bộ nhớ (shared heap memory), bất kỳ một lỗi không mong muốn nào tại phân hệ thanh toán (ví dụ: \texttt{Unhandled\-Promise\-Rejection} hoặc lỗi phân tích cú pháp JSON từ webhook) cũng dẫn tới việc tiến trình Node.js bị crash đột ngột. Một sự cố tại tính năng thanh toán sẽ làm sập luôn luồng phát phim của hàng chục ngàn người dùng đang xem trực tuyến.
   \item \textbf{Xóa Nhòa Ranh Giới Dữ Liệu (Data Coupling):} Các module trong monolith tự do gọi lệnh truy vấn chéo dữ liệu của nhau thông qua các câu lệnh SQL JOIN phức tạp hoặc can thiệp trực tiếp vào bảng của module khác. Điều này khiến việc thay đổi lược đồ cơ sở dữ liệu (Database Schema Migration) trở thành một cơn ác mộng; một thay đổi nhỏ tại bảng phim ảnh có thể làm gãy hoàn toàn logic ghi nhận lịch sử xem phim.
   \item \textbf{Tiêu Thốn Tài Nguyên \& Bất Ổn Định Bộ Nhớ (Memory Overhead \& GC Pauses):} V8 Engine của Node.js yêu cầu cơ chế thu gom rác (Garbage Collection - GC). Khi lưu lượng tăng cao, các chu kỳ dừng toàn bộ (Stop-the-world GC) diễn ra thường xuyên, gây giật lag luồng video (playback jitter) và tiêu hao hơn $800\text{ MB}$ RAM ngay cả khi hệ thống ở trạng thái rảnh rỗi.
 \end{enumerate}
@@ -307,7 +328,7 @@ Sau một thời gian vận hành thực tế và đối mặt với lưu lượ
 % =========================================================================
 % CHƯƠNG 2: QUYẾT ĐỊNH THIẾT KẾ & ADRS
 % =========================================================================
-\chapter{Quyết Định Thiết Kế Kiến Trúc \& Các ADR (Architecture Decision Records)}
+\chapter[Quyết Định Thiết Kế Kiến Trúc và Các ADR]{Quyết Định Thiết Kế Kiến Trúc\\\& Bản Ghi Quyết Định ADR}
 
 \section{Cơ Sở Lựa Chọn Ngôn Ngữ \& Nền Tảng: Tại Sao Chọn Rust?}
 Trong quá trình đánh giá kiến trúc, 3 ứng cử viên hàng đầu cho việc tái cấu trúc backend đã được đưa lên bàn cân so sánh: Node.js, Go (Golang) và Rust.
@@ -315,19 +336,20 @@ Trong quá trình đánh giá kiến trúc, 3 ứng cử viên hàng đầu cho 
 \begin{table}[h!]
 \centering
 \small
-\begin{tabularx}{\textwidth}{p{3.2cm}XXX}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries\color{primaryNavy}}X}
 \toprule
-\textbf{Tiêu Chí Đánh Giá} & \textbf{Node.js (TypeScript)} & \textbf{Go (Golang)} & \textbf{Rust} \\
+\textbf{Tiêu Chí Đánh Giá} & \textbf{Node.js (TypeScript)} & \textbf{Go (Golang)} & \textbf{Rust (Lựa Chọn CineVerse v2)} \\
 \midrule
-\textbf{Mô hình Quản lý Bộ nhớ} & Garbage Collection (V8) & Tracing Garbage Collection & **Ownership \& Borrow Checker (Compile-time, Zero-GC)** \\
+Mô hình Quản lý Bộ nhớ & Garbage Collection (V8) & Tracing Garbage Collection & \textbf{Ownership \& Borrow Checker (Compile-time, Zero-GC)} \\
 \hline
-\textbf{Độ Trễ (Latency Jitter)} & Cao do GC pauses và nghẽn Event Loop & Thấp nhưng vẫn xuất hiện GC pauses định kỳ & **Cực Thấp \& Ổn Định Tuyệt Đối (Deterministic)** \\
+Độ Trễ Phản Hồi (Latency Jitter) & Cao do GC pauses và nghẽn Event Loop & Thấp nhưng vẫn xuất hiện GC pauses định kỳ & \textbf{Cực Thấp \& Ổn Định Tuyệt Đối (Deterministic)} \\
 \hline
-\textbf{An Toàn Đa Luồng (Thread Safety)} & Đơn luồng (Worker threads phức tạp) & Dễ gặp Data Race tại runtime nếu không khóa mutex chuẩn & **Fearless Concurrency: Trình biên dịch ngăn chặn 100\% Data Race** \\
+An Toàn Đa Luồng (Thread Safety) & Đơn luồng (Worker threads phức tạp) & Dễ gặp Data Race tại runtime nếu không khóa mutex chuẩn & \textbf{Fearless Concurrency: Trình biên dịch ngăn chặn 100\% Data Race} \\
 \hline
-\textbf{Dấu Chân Bộ Nhớ (Memory Footprint)} & Nặng ($100\text{ MB} - 500\text{ MB}$/service) & Trung bình ($30\text{ MB} - 80\text{ MB}$/service) & **Cực Nhẹ ($8\text{ MB} - 15\text{ MB}$/service)** \\
+Dấu Chân Bộ Nhớ (Memory Footprint) & Nặng ($100\text{ MB} - 500\text{ MB}$/service) & Trung bình ($30\text{ MB} - 80\text{ MB}$/service) & \textbf{Cực Nhẹ ($8\text{ MB} - 15\text{ MB}$/service)} \\
 \hline
-\textbf{Kiểm Soát Kiểu Dữ Liệu \& Lỗi} & Runtime exceptions, null/undefined & Trả về \texttt{(res, err)}, dễ bỏ sót check lỗi & **Algebraic Data Types (\texttt{Option}, \texttt{Result}), Bắt buộc xử lý lỗi** \\
+Kiểm Soát Kiểu Dữ Liệu \& Lỗi & Runtime exceptions, null/undefined & Trả về \texttt{(res, err)}, dễ bỏ sót check lỗi & \textbf{Algebraic Types (\texttt{Option}, \texttt{Result}), Bắt buộc xử lý lỗi} \\
 \bottomrule
 \end{tabularx}
 \caption{Bảng so sánh lựa chọn công nghệ cho phân hệ Microservices CineVerse v2.}
@@ -354,7 +376,7 @@ Trong quá trình đánh giá kiến trúc, 3 ứng cử viên hàng đầu cho 
 
 \begin{architecturebox}[ADR-001: Chuyển Đổi Sang Monorepo \& Cargo Workspace Microservices]
 \textbf{Bối cảnh:} Hệ thống cần phân tách thành 5 services chuyên biệt nhưng vẫn phải duy trì tính nhất quán về kiểu dữ liệu (DTO), cơ chế phân phối token và cấu hình chuẩn.\\
-\textbf{Quyết định:} Sử dụng mô hình **1 Git Monorepo** tích hợp **Cargo Workspace**. Cấu trúc thư mục chia tách:
+\textbf{Quyết định:} Sử dụng mô hình \textbf{1 Git Monorepo} tích hợp \textbf{Cargo Workspace}. Cấu trúc thư mục chia tách:
 \begin{itemize}
   \item Các shared libraries: \texttt{crates/cineverse\_context}, \texttt{crates/cineverse\_events}.
   \item Các services độc lập: \texttt{backend/services/identity-service}, \texttt{catalog-service}, \texttt{user-activity-service}, \texttt{payment-service}, \texttt{playback-service}.
@@ -385,41 +407,60 @@ Trong quá trình đánh giá kiến trúc, 3 ứng cử viên hàng đầu cho 
 % =========================================================================
 % CHƯƠNG 3: HIỆN THỰC HÓA 5 MICROSERVICES RUST
 % =========================================================================
-\chapter{Thiết Kế \& Hiện Thực Hóa 5 Microservices Rust}
+\chapter[Thiết Kế và Hiện Thực Hóa 5 Microservices Rust]{Thiết Kế \& Hiện Thực Hóa\\5 Microservices Rust}
 
 \section{Kiến Trúc Tổng Thể Hệ Sinh Thái Microservices}
 Hệ thống CineVerse v2 sau khi hiện thực hóa hoàn chỉnh bao gồm các thành phần vận hành liên kết chặt chẽ:
 
 \begin{figure}[h!]
 \centering
-\begin{tcolorbox}[colback=white,colframe=secondaryNavy,title=\textbf{Sơ Đồ Luồng Truy Cập \& Ranh Giới Mạng CineVerse v2}]
-\begin{center}
-\textbf{[ Internet Client ]}\\
-$\Downarrow$ \small{(HTTPS qua Tailscale Funnel / Cổng 7680)}\\
-\textbf{[ Host Nginx Reverse Proxy ]} \small{-- Terminate SSL, Gắn OWASP Headers}\\
-$\Downarrow$ \small{(Chuyển tiếp cục bộ 127.0.0.1)}\\
-\begin{tabular}{|c|c|}
-\hline
-\textbf{Web App (UI)} & \textbf{API Gateway (BFF)} \\
-Cổng 5000 & Cổng 8090 \\
-\hline
-\end{tabular}\\
-$\Downarrow$ \small{(Đính kèm X-Internal-Context Token)}\\
-\begin{tabular}{|c|c|c|c|c|}
-\hline
-\textbf{Identity} & \textbf{Catalog} & \textbf{Activity} & \textbf{Playback} & \textbf{Payment} \\
-Rust :5001 & Rust :8081 & Rust :5003 & Rust :5004 & Rust (Không mở cổng) \\
-\hline
-\end{tabular}\\
-$\Downarrow$ \small{(Độc lập DML Database Connection Pools)}\\
-\begin{tabular}{|c|c|c|c|c|}
-\hline
-\texttt{cineverse\_identity} & \texttt{cineverse\_catalog} & \texttt{cineverse\_activity} & \texttt{cineverse\_playback} & \texttt{cineverse\_payment} \\
-\hline
-\end{tabular}
-\end{center}
+\begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=3pt,title=\textbf{Sơ Đồ Luồng Truy Cập \& Ranh Giới Mạng CineVerse v2}]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  node distance=0.6cm,
+  client/.style={rectangle, draw=secondaryNavy, fill=calloutBg, rounded corners=3pt, minimum width=8.5cm, minimum height=0.65cm, align=center, font=\bfseries\small},
+  edge/.style={rectangle, draw=secondaryNavy, fill=calloutBg!50!white, rounded corners=3pt, minimum width=11cm, minimum height=0.7cm, align=center, font=\small},
+  bff/.style={rectangle, draw=calloutBorder, fill=calloutBg, rounded corners=3pt, minimum width=11cm, minimum height=0.7cm, align=center, font=\bfseries\small},
+  svc/.style={rectangle, draw=primaryNavy, fill=white, rounded corners=2pt, minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize},
+  db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray!80!black, fill=codeBg, minimum width=2.3cm, minimum height=0.65cm, align=center, font=\tiny\bfseries},
+  flow/.style={-{Stealth[length=2mm]}, thick, color=primaryNavy}
+]
+  \node[client] (client) {Client Browser / PWA / Mobile (Internet / Tailscale Funnel)};
+  \node[edge, below=0.45cm of client] (nginx) {Host Nginx Reverse Proxy (Cổng 7680/80 - SSL \& OWASP Headers)};
+  \node[bff, below=0.45cm of nginx] (gw) {API Gateway BFF (127.0.0.1:8090 - Session Auth \& Ed25519 Token)};
+
+  % 5 Services
+  \node[svc] at (-5.0, -3.2) (s1) {\textbf{Identity Svc}\\Rust :5001};
+  \node[svc] at (-2.5, -3.2) (s2) {\textbf{Catalog Svc}\\Rust :8081};
+  \node[svc] at (0, -3.2) (s3) {\textbf{Activity Svc}\\Rust :5003};
+  \node[svc] at (2.5, -3.2) (s4) {\textbf{Playback Svc}\\Rust :5004};
+  \node[svc] at (5.0, -3.2) (s5) {\textbf{Payment Svc}\\Rust (Internal)};
+
+  % 5 DBs
+  \node[db, below=0.45cm of s1] (db1) {\texttt{cineverse\_}\\\texttt{identity}};
+  \node[db, below=0.45cm of s2] (db2) {\texttt{cineverse\_}\\\texttt{catalog}};
+  \node[db, below=0.45cm of s3] (db3) {\texttt{cineverse\_}\\\texttt{activity}};
+  \node[db, below=0.45cm of s4] (db4) {\texttt{cineverse\_}\\\texttt{playback}};
+  \node[db, below=0.45cm of s5] (db5) {\texttt{cineverse\_}\\\texttt{payment}};
+
+  \draw[flow] (client) -- (nginx);
+  \draw[flow] (nginx) -- (gw);
+  
+  \draw[flow] (gw.south) -- (s1.north);
+  \draw[flow] (gw.south) -- (s2.north);
+  \draw[flow] (gw.south) -- (s3.north);
+  \draw[flow] (gw.south) -- (s4.north);
+  \draw[flow] (gw.south) -- (s5.north);
+
+  \draw[flow] (s1) -- (db1);
+  \draw[flow] (s2) -- (db2);
+  \draw[flow] (s3) -- (db3);
+  \draw[flow] (s4) -- (db4);
+  \draw[flow] (s5) -- (db5);
+\end{tikzpicture}
 \end{tcolorbox}
-\caption{Kiến trúc tổng thể hệ thống CineVerse v2.}
+\caption{Kiến trúc tổng thể hệ thống CineVerse v2: Microservices, Gateway và Database-per-Service.}
 \label{fig:v2_overall_architecture}
 \end{figure}
 
@@ -459,8 +500,8 @@ pub fn verify_context_token(
   \item \textbf{Cổng nội bộ:} \texttt{127.0.0.1:5001}
   \item \textbf{Cơ sở dữ liệu:} \texttt{cineverse\_identity}
   \item \textbf{Chức năng cốt lõi:} Đăng ký, đăng nhập, phát hành Refresh Token và Access Token, quản lý phiên đăng nhập duy nhất (\textit{Single Active Session}).
-  \item \textbf{Thuật toán bảo mật:} Sử dụng thuật toán băm mật khẩu **Argon2id** (đạt chuẩn OWASP Password Storage Guidelines). Khi người dùng đăng nhập thành công với định dạng băm cũ, hệ thống tự động tái băm (\textit{automatic rehash}) và lưu bản cập nhật.
-  \item \textbf{Quản lý phiên:} Bảng \texttt{sessions} lưu trữ \texttt{session\_id}, \texttt{user\_id}, \texttt{device\_info}, \texttt{revoked\_at}. Khi có hành động đăng nhập mới, phiên cũ có thể bị thu hồi ngay lập tức nhằm ngăn chặn chia sẻ tài khoản trái phép.
+  \item \textbf{Thuật toán bảo mật:} Sử dụng thuật toán băm mật khẩu \textbf{Argon2id} (đạt chuẩn OWASP Password Storage Guidelines). Khi người dùng đăng nhập thành công với định dạng băm cũ, hệ thống tự động tái băm (\textit{automatic rehash}) và lưu bản cập nhật.
+  \item \textbf{Quản lý phiên:} Bảng \texttt{sessions} theo dõi: \texttt{session\_id}, \texttt{user\_id}, \texttt{device\_info} và cờ \texttt{revoked\_at}. Khi có đăng nhập mới, phiên cũ có thể bị thu hồi ngay lập tức nhằm ngăn chặn chia sẻ tài khoản trái phép.
 \end{itemize}
 
 \subsection{2. Catalog Service (\texttt{catalog-service})}
@@ -530,10 +571,10 @@ pub async fn verify_sepay_webhook(
 % =========================================================================
 % CHƯƠNG 4: KHAI TỬ MONOLITH CŨ (CORE-SERVICE DECOMMISSION)
 % =========================================================================
-\chapter{Quy Trình Khai Tử Toàn Diện Monolith Cũ (Decommissioning)}
+\chapter[Quy Trình Khai Tử Toàn Diện Monolith Cũ]{Quy Trình Khai Tử Toàn Diện\\Monolith Cũ (Decommissioning)}
 
 \section{Chiến Lược Chuyển Đổi Không Gián Đoạn (Strangler Fig Pattern)}
-Việc loại bỏ hệ thống cũ không thể thực hiện bằng một cú tắt đột ngột (Big Bang Cutover) vì sẽ gây gián đoạn dịch vụ và tiềm ẩn rủi ro mất dữ liệu. Thay vào đó, đội ngũ kỹ thuật đã áp dụng mô hình **Strangler Fig Pattern**:
+Việc loại bỏ hệ thống cũ không thể thực hiện bằng một cú tắt đột ngột (Big Bang Cutover) vì sẽ gây gián đoạn dịch vụ và tiềm ẩn rủi ro mất dữ liệu. Thay vào đó, đội ngũ kỹ thuật đã áp dụng mô hình \textbf{Strangler Fig Pattern}:
 
 \begin{enumerate}
   \item \textbf{Giai đoạn 1:} Xây dựng và triển khai các microservice Rust mới chạy song song với monolith.
@@ -570,7 +611,7 @@ DROP DATABASE cineverse_core;
 \end{enumerate}
 
 \section{Kiểm Chứng Cách Ly Mạng Nội Bộ}
-Sau khi loại bỏ monolith, kịch bản kiểm tra an ninh mạng nội bộ \texttt{scripts/verify\_network\_isolation.sh} được kích hoạt nhằm kiểm chứng rằng không còn bất kỳ cổng hoặc tiến trình mồ côi nào tồn tại:
+Sau khi loại bỏ monolith, kịch bản an ninh \texttt{verify\_network\_isolation.sh} (thư mục \texttt{scripts/}) được kích hoạt nhằm kiểm chứng rằng không còn bất kỳ cổng hoặc tiến trình mồ côi nào tồn tại:
 
 \begin{lstlisting}[language=bash]
 # Ket qua kiem chung thuc te tren Production Cluster:
@@ -585,10 +626,10 @@ Sau khi loại bỏ monolith, kịch bản kiểm tra an ninh mạng nội bộ 
 % =========================================================================
 % CHƯƠNG 5: DEVOPS HARDENING & RBAC
 % =========================================================================
-\chapter{Chuẩn Hóa DevOps, Hardening CIS Docker Level 2 \& PostgreSQL RBAC}
+\chapter[Chuẩn Hóa DevOps, Hardening CIS Level 2 và PostgreSQL RBAC]{Chuẩn Hóa DevOps, Hardening\\CIS Docker Level 2 \& PostgreSQL RBAC}
 
 \section{Quy Chuẩn Hardening CIS Docker Benchmark Level 2}
-Nhằm triệt tiêu tối đa rủi ro thực thi mã từ xa (RCE) hoặc vượt ngục container (Container Escape), toàn bộ 5 Rust microservices và các thành phần phụ trợ đều được áp dụng 5 tầng phòng thủ theo chuẩn **CIS Docker Benchmark Level 2**:
+Nhằm triệt tiêu tối đa rủi ro thực thi mã từ xa (RCE) hoặc vượt ngục container (Container Escape), toàn bộ 5 Rust microservices và các thành phần phụ trợ đều được áp dụng 5 tầng phòng thủ theo chuẩn \textbf{CIS Docker Benchmark Level 2}:
 
 \begin{figure}[h!]
 \centering
@@ -624,25 +665,26 @@ Nhằm triệt tiêu tối đa rủi ro thực thi mã từ xa (RCE) hoặc vư�
   \item \texttt{tmpfs: /tmp:rw,noexec,nosuid,size=64m}: Thư mục duy nhất có quyền ghi là \texttt{/tmp} nhưng được gắn cờ \texttt{noexec} (cấm thực thi nhị phân) và giới hạn dung lượng $64\text{ MB}$ trong RAM để chống tràn ổ cứng (Disk DoS).
 \end{itemize}
 
-\section{Khóa Cổng Ingress \& Nginx Reverse Proxy Với OWASP Security Headers}
-Tất cả các cổng dịch vụ nội bộ tuyệt đối không được gán \texttt{0.0.0.0} mà bắt buộc phải khóa chặt vào **Loopback (\texttt{127.0.0.1})**. Mọi lưu lượng từ ngoài internet đều phải đi qua Nginx Reverse Proxy để được kiểm soát và bổ sung các header an ninh:
+\section[Khóa Cổng Ingress và Nginx Proxy Với OWASP Headers]{Khóa Cổng Ingress \& Nginx Reverse Proxy\\Với OWASP Security Headers}
+Tất cả các cổng dịch vụ nội bộ tuyệt đối không được gán \texttt{0.0.0.0} mà bắt buộc phải khóa chặt vào \textbf{Loopback (\texttt{127.0.0.1})}. Mọi lưu lượng từ ngoài internet đều phải đi qua Nginx Reverse Proxy để được kiểm soát và bổ sung các header an ninh:
 
 \begin{table}[h!]
 \centering
 \small
-\begin{tabularx}{\textwidth}{p{4.5cm}X}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash\bfseries}p{5.2cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{HTTP Security Header} & \textbf{Giá Trị Cấu Hình \& Mục Đích Bảo Vệ} \\
 \midrule
-\texttt{Content-Security-Policy} & \texttt{default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';} $\rightarrow$ Chống tấn công XSS chèn mã độc. \\
+Content-Security-Policy & \texttt{default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';} $\rightarrow$ Chống tấn công XSS chèn mã độc. \\
 \hline
-\texttt{X-Frame-Options} & \texttt{DENY} $\rightarrow$ Ngăn chặn trang web bị nhúng vào iframe trên trang khác (Chống Clickjacking). \\
+X-Frame-Options & \texttt{DENY} $\rightarrow$ Ngăn chặn trang web bị nhúng vào iframe trên trang khác (Chống Clickjacking). \\
 \hline
-\texttt{X-Content-Type-Options} & \texttt{nosniff} $\rightarrow$ Ngăn trình duyệt tự ý đoán định dạng file tải về (MIME sniffing). \\
+X-Content-Type-Options & \texttt{nosniff} $\rightarrow$ Ngăn trình duyệt tự ý đoán định dạng file tải về (MIME sniffing). \\
 \hline
-\texttt{Referrer-Policy} & \texttt{strict-origin-when-cross-origin} $\rightarrow$ Bảo vệ thông tin nhạy cảm trong URL khi chuyển hướng. \\
+Referrer-Policy & \texttt{strict-origin-when-cross-origin} $\rightarrow$ Bảo vệ thông tin nhạy cảm trong URL khi chuyển hướng. \\
 \hline
-\texttt{Strict-Transport-Security} & \texttt{max-age=63072000; includeSubDomains} $\rightarrow$ Ép buộc trình duyệt chỉ liên lạc qua giao thức HTTPS mã hóa (HSTS). \\
+Strict-Transport-Security & \texttt{max-age=63072000; includeSubDomains} $\rightarrow$ Ép buộc trình duyệt chỉ liên lạc qua giao thức HTTPS mã hóa (HSTS). \\
 \bottomrule
 \end{tabularx}
 \caption{Danh mục OWASP Security Headers thiết lập tại Nginx Reverse Proxy.}
@@ -650,24 +692,25 @@ Tất cả các cổng dịch vụ nội bộ tuyệt đối không được gá
 \end{table}
 
 \section{Phân Quyền Cơ Sở Dữ Liệu Phân Tầng: Tách Biệt DDL vs DML (RBAC)}
-Nhằm triệt tiêu nguy cơ một lỗ hổng SQL Injection có thể bị lợi dụng để xóa bảng (\texttt{DROP TABLE}) hoặc thay đổi cấu trúc dữ liệu, hệ thống thiết lập mô hình **Least Privilege RBAC**:
+Nhằm triệt tiêu nguy cơ một lỗ hổng SQL Injection có thể bị lợi dụng để xóa bảng (\texttt{DROP TABLE}) hoặc thay đổi cấu trúc dữ liệu, hệ thống thiết lập mô hình \textbf{Least Privilege RBAC}:
 \begin{itemize}[leftmargin=*]
   \item \textbf{Migration / Admin Role (\texttt{*\_admin}):} Sở hữu schema và bảng dữ liệu. Chỉ được kích hoạt trong pipeline CI/CD khi chạy migration.
-  \item \textbf{Runtime Application Role (\texttt{*\_app}):} Được cấp phát cho connection pool của microservice khi vận hành. **Chỉ sở hữu quyền DML** (\texttt{SELECT}, \texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE}) trên bảng và \texttt{USAGE, SELECT} trên sequence. **Bị cấm hoàn toàn:** \texttt{DROP}, \texttt{ALTER}, \texttt{TRUNCATE}, \texttt{CREATE}.
+  \item \textbf{Runtime Application Role (\texttt{*\_app}):} Được cấp phát cho connection pool của microservice khi vận hành. \textbf{Chỉ sở hữu quyền DML} (\texttt{SELECT}, \texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE}) trên bảng và \texttt{USAGE, SELECT} trên sequence. \textbf{Bị cấm hoàn toàn:} \texttt{DROP}, \texttt{ALTER}, \texttt{TRUNCATE}, \texttt{CREATE}.
 \end{itemize}
 
 \begin{table}[h!]
 \centering
 \small
-\begin{tabularx}{\textwidth}{llll}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.5cm} >{\ttfamily}p{3.8cm} >{\ttfamily}X >{\ttfamily}X}
 \toprule
-\textbf{Microservice} & \textbf{Tên Cơ Sở Dữ Liệu} & \textbf{Migration Owner (DDL)} & \textbf{Runtime User (DML)} \\
+\textbf{Microservice} & \textbf{Tên Cơ Sở Dữ Liệu} & \textbf{Migration Owner} & \textbf{Runtime User} \\
 \midrule
-Catalog Service & \texttt{cineverse\_catalog} & \texttt{catalog\_admin} & \texttt{catalog\_app} \\
-Identity Service & \texttt{cineverse\_identity} & \texttt{identity\_admin} & \texttt{identity\_app} \\
-Activity Service & \texttt{cineverse\_activity} & \texttt{activity\_admin} & \texttt{activity\_app} \\
-Payment Service & \texttt{cineverse\_payment} & \texttt{payment\_admin} & \texttt{payment\_app} \\
-Playback Service & \texttt{cineverse\_playback} & \texttt{playback\_admin} & \texttt{playback\_app} \\
+Catalog Service & cineverse\_catalog & catalog\_admin & catalog\_app \\
+Identity Service & cineverse\_identity & identity\_admin & identity\_app \\
+Activity Service & cineverse\_activity & activity\_admin & activity\_app \\
+Payment Service & cineverse\_payment & payment\_admin & payment\_app \\
+Playback Service & cineverse\_playback & playback\_admin & playback\_app \\
 \bottomrule
 \end{tabularx}
 \caption{Ma trận phân quyền tài khoản cơ sở dữ liệu PostgreSQL RBAC.}
@@ -687,7 +730,7 @@ Nhờ đó, khi lập trình viên thêm bảng mới thông qua \texttt{sqlx mi
 % =========================================================================
 % CHƯƠNG 6: SAO LƯU & KHÔI PHỤC THẢM HỌA
 % =========================================================================
-\chapter{Tự Động Hóa Sao Lưu \& Khôi Phục Thảm Họa (Disaster Recovery)}
+\chapter[Tự Động Hóa Sao Lưu và Khôi Phục Thảm Họa]{Tự Động Hóa Sao Lưu\\\& Khôi Phục Thảm Họa (Disaster Recovery)}
 
 \section{Chiến Lược Sao Lưu Mã Hóa Đầu-Cuối Lên Google Drive}
 Chính sách sao lưu của CineVerse v2 tuân thủ tiêu chuẩn bảo vệ dữ liệu đám mây nghiêm ngặt:
@@ -696,23 +739,30 @@ Chính sách sao lưu của CineVerse v2 tuân thủ tiêu chuẩn bảo vệ d�
   \item \textbf{Sao Lưu Đa Tầng:} Sao lưu độc lập từng database của 5 microservices để phục vụ khôi phục chọn lọc, đồng thời tạo một bản sao lưu toàn bộ cụm cơ sở dữ liệu (\textit{Full Cluster Dump}) để ứng phó với thảm họa cấp máy chủ.
   \item \textbf{Nguyên Tắc Zero Local Retention:} Sau khi tải dữ liệu mã hóa lên Google Drive thành công, toàn bộ các tệp tạm thời trên ổ cứng cục bộ được ghi đè bằng lệnh \texttt{shred} và xóa bỏ ngay lập tức, ngăn ngừa lộ lọt dữ liệu qua tệp rác.
   \item \textbf{Chính Sách Vòng Đời 14 Ngày:} Tự động xóa các bản sao lưu cũ quá 14 ngày trên Google Drive để tối ưu hóa không gian lưu trữ.
-  \item \textbf{Lịch Định Kỳ:} Tự động kích hoạt hàng ngày vào lúc **02:00 sáng**.
+  \item \textbf{Lịch Định Kỳ:} Tự động kích hoạt hàng ngày vào lúc \textbf{02:00 sáng}.
 \end{enumerate}
 
 \begin{figure}[h!]
 \centering
-\begin{tcolorbox}[colback=white,colframe=calloutBorder,title=\textbf{Luồng Xử Lý Kịch Bản Sao Lưu \texttt{backup\_to\_gdrive.sh}}]
-\begin{center}
-\textbf{[ PostgreSQL Database Containers ]}\\
-$\Downarrow$ \small{(pg\_dump / pg\_dumpall $\rightarrow$ gzip)}\\
-\textbf{[ Tệp Nén Tạm Thời: /tmp/cineverse\_backup\_*.sql.gz ]}\\
-$\Downarrow$ \small{(Mã hóa GPG: gpg --symmetric --cipher-algo AES256)}\\
-\textbf{[ Tệp Mã Hóa: *.sql.gz.gpg (Quyền 600) ]}\\
-$\Downarrow$ \small{(Upload an toàn qua rclone)}\\
-\textbf{[ Google Drive: gdrive:Backups/CineVerse/<timestamp>/ ]}\\
-$\Downarrow$ \small{(shred -u \& rm -rf)}\\
-\textbf{[ Xóa Sạch Hoàn Toàn File Tạm Trên Host ]}
-\end{center}
+\begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=3pt,title=\textbf{Quy Trình Tự Động Hóa Sao Lưu \& Mã Hóa Lên Google Drive}]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  font=\sffamily\small,
+  stepnode/.style={rectangle, draw=primaryNavy, fill=calloutBg, rounded corners=3pt, text width=12cm, minimum height=0.68cm, align=center},
+  arrow/.style={-{Stealth[length=2mm]}, thick, color=primaryNavy}
+]
+  \node[stepnode] (s1) {\textbf{1. Trích Xuất Dữ Liệu:} \texttt{pg\_dump} độc lập 5 databases + \texttt{pg\_dumpall} full cluster};
+  \node[stepnode, below=of s1] (s2) {\textbf{2. Nén \& Mã Hóa Đối Xứng:} Nén \texttt{gzip} $\rightarrow$ Mã hóa \texttt{GPG AES-256} với passphrase an toàn};
+  \node[stepnode, below=of s2] (s3) {\textbf{3. Tải Lên Đám Mây:} Đồng bộ qua \texttt{rclone} lên \texttt{gdrive:Backups/CineVerse/<timestamp>/}};
+  \node[stepnode, below=of s3] (s4) {\textbf{4. Xóa Sạch Cục Bộ (Zero Retention):} \texttt{shred -u} ghi đè \& xóa vĩnh viễn tệp tạm trên host};
+  \node[stepnode, below=of s4] (s5) {\textbf{5. Quản Lý Vòng Đời:} Tự động dọn dẹp các bản sao lưu quá 14 ngày trên Google Drive};
+
+  \draw[arrow] (s1) -- (s2);
+  \draw[arrow] (s2) -- (s3);
+  \draw[arrow] (s3) -- (s4);
+  \draw[arrow] (s4) -- (s5);
+\end{tikzpicture}
 \end{tcolorbox}
 \caption{Quy trình mã hóa và sao lưu dữ liệu tự động lên Google Drive.}
 \label{fig:backup_workflow}
@@ -736,7 +786,7 @@ Ví dụ khi bảng phim ảnh của Catalog Service gặp sự cố logic:
 \begin{lstlisting}[language=bash]
 ./scripts/restore_from_gdrive.sh --db cineverse_catalog --timestamp 20261114_081010
 \end{lstlisting}
-\textit{Cơ chế hoạt động:} Script tự động tải bản backup \texttt{cineverse\_catalog\_20261114\_081010.sql.gz.gpg}, giải mã GPG vào thư mục tạm an toàn (\texttt{chmod 700}), yêu cầu xác nhận \texttt{yes/no} từ quản trị viên, nạp dữ liệu sạch vào database và dọn dẹp bộ nhớ tạm.
+\textit{Cơ chế hoạt động:} Script tự động tải bản backup \texttt{cineverse\_catalog\_\allowbreak 20261114\_\allowbreak 081010.sql.gz.gpg}, giải mã GPG vào thư mục tạm an toàn (\texttt{chmod 700}), yêu cầu xác nhận \texttt{yes/no} từ quản trị viên, nạp dữ liệu sạch vào database và dọn dẹp bộ nhớ tạm.
 
 \subsection{3. Khôi Phục Toàn Bộ Hệ Thống Sau Thảm Họa Máy Chủ}
 \begin{lstlisting}[language=bash]
@@ -746,31 +796,31 @@ Ví dụ khi bảng phim ảnh của Catalog Service gặp sự cố logic:
 % =========================================================================
 % CHƯƠNG 7: KIỂM THỬ & ĐẢM BẢO CHẤT LƯỢNG TOÀN TRÌNH
 % =========================================================================
-\chapter{Kiểm Thử, CI/CD Deployment Gates \& Đảm Bảo Chất Lượng}
+\chapter[Kiểm Thử, CI/CD Deployment Gates và Đảm Bảo Chất Lượng]{Kiểm Thử, CI/CD Deployment Gates\\\& Đảm Bảo Chất Lượng Toàn Trình}
 
 \section{Hệ Thống 4 CI Deployment Gates}
 Để đảm bảo mã nguồn và hạ tầng luôn đạt trạng thái sẵn sàng cho môi trường sản xuất (Production-Ready), một hệ thống 4 cổng kiểm soát chất lượng tự động (\texttt{scripts/verify-deploy-gates.sh}) đã được thiết lập:
 
-\begin{figure}[h!]
+\begin{table}[h!]
 \centering
-\begin{tcolorbox}[colback=white,colframe=primaryNavy,title=\textbf{Bốn Cổng Kiểm Soát Chất Lượng Triển Khai (4 CI Deployment Gates)}]
-\begin{tabularx}{\textwidth}{p{2.5cm}p{4.0cm}X}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=3pt,title=\textbf{Bốn Cổng Kiểm Soát Chất Lượng Triển Khai (4 CI Deployment Gates)}]
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.2cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Cổng Kiểm Soát} & \textbf{Công Cụ \& Phạm Vi} & \textbf{Tiêu Chí Đạt Chuẩn (Acceptance Criteria)} \\
 \midrule
-\textbf{Gate 1: Contract} & OpenAPI Linters, Spectral, JSON Schema Validator & 100\% các file OpenAPI specs trong \texttt{contracts/http/} hợp lệ; các route backend phản ánh chính xác schema. \\
+Gate 1: Contract & OpenAPI Linters, Spectral, JSON Schema Validator & 100\% các file OpenAPI specs trong \texttt{contracts/http/} hợp lệ; các route backend phản ánh chính xác schema. \\
 \hline
-\textbf{Gate 2: Quality \& Audits} & \texttt{cargo clippy}, \texttt{cargo fmt}, \texttt{cargo audit}, \texttt{npm audit} & Zero warnings, zero formatting drifts, 0 lỗ hổng bảo mật cấp cao (High/Critical Vulnerabilities). \\
+Gate 2: Quality \& Audits & \texttt{cargo clippy}, \texttt{cargo fmt}, \texttt{cargo audit}, \texttt{npm audit} & Zero warnings, zero formatting drifts, 0 lỗ hổng bảo mật cấp cao (High/Critical Vulnerabilities). \\
 \hline
-\textbf{Gate 3: Integration} & Cargo test suites, MongoDB test container, SQLx offline checks & 100\% unit tests và integration tests vượt qua; database schema migrations hoàn thành không lỗi. \\
+Gate 3: Integration & Cargo test suites, MongoDB test container, SQLx offline checks & 100\% unit tests và integration tests vượt qua; database schema migrations hoàn thành không lỗi. \\
 \hline
-\textbf{Gate 4: Security \& CIS} & Docker Compose config parser, Network isolation validator & Tuân thủ đầy đủ CIS Level 2 (\texttt{read\_only}, \texttt{cap\_drop}, \texttt{user: 10001}); không mở cổng công cộng. \\
+Gate 4: Security \& CIS & Docker Compose config parser, Network isolation validator & Tuân thủ đầy đủ CIS Level 2 (\texttt{read\_only}, \texttt{cap\_drop}, \texttt{user: 10001}); không mở cổng công cộng. \\
 \bottomrule
 \end{tabularx}
 \end{tcolorbox}
-\caption{Hệ thống 4 cổng kiểm soát chất lượng CI/CD.}
-\label{fig:ci_gates}
-\end{figure}
+\end{table}
 
 \section{Kiểm Thử E2E Toàn Trình 5 Bước Nghiệp Vụ}
 Kịch bản tự động hóa \texttt{scripts/verify-e2e-full-flow.sh} thực hiện kiểm thử luồng nghiệp vụ thực tế từ đầu đến cuối thông qua Nginx Reverse Proxy và API Gateway:
@@ -790,13 +840,18 @@ Kịch bản tự động hóa \texttt{scripts/verify-e2e-full-flow.sh} thực h
 \label{fig:e2e_steps}
 \end{figure}
 
-\noindent\textbf{Kết quả chạy thực tế:} 100\% các bước đều vượt qua (10/10 assertions PASS) với tổng thời gian thực thi chỉ **$1.84\text{ giây}$**, chứng minh tính ổn định và tương thích hoàn hảo giữa các phân hệ.
+\noindent\textbf{Kết quả chạy thực tế:} 100\% các bước đều vượt qua (10/10 assertions PASS) với tổng thời gian thực thi chỉ \textbf{$1.84\text{ giây}$}, chứng minh tính ổn định và tương thích hoàn hảo giữa các phân hệ.
 
 \section{Ma Trận Phân Định Phạm Vi: v2 Baseline vs v3 Backlog}
 Để ngăn ngừa tình trạng trôi dạt phạm vi dự án (\textit{Scope Creep}), các hợp đồng giao tiếp đã được phân định ranh giới rõ ràng:
 \begin{itemize}[leftmargin=*]
   \item \textbf{v2 Production Baseline:} Bao gồm trọn vẹn 5 domain nghiệp vụ: \texttt{auth}, \texttt{catalog}, \texttt{activity}, \texttt{payment}, \texttt{playback}.
-  \item \textbf{v3 Backlog Matrix:} Các tài liệu hợp đồng dành cho các tính năng nâng cao trong tương lai như \texttt{contracts/http/analytics.openapi.yaml}, \texttt{authorization.openapi.yaml} (Fine-grained RBAC/ABAC) và \texttt{research.openapi.yaml} (AI Recommendation Engine) đã được gắn thẻ đánh dấu chính thức:
+  \item \textbf{v3 Backlog Matrix:} Các tài liệu hợp đồng dành cho các tính năng nâng cao trong tương lai được gắn thẻ đánh dấu chính thức:
+  \begin{itemize}
+    \item \texttt{contracts/http/analytics.openapi.yaml} (Real-time Analytics)
+    \item \texttt{contracts/http/authorization.openapi.yaml} (Fine-grained RBAC/ABAC)
+    \item \texttt{contracts/http/research.openapi.yaml} (AI Recommendation Engine)
+  \end{itemize}
   \begin{lstlisting}[language=yaml]
 info:
   x-status: V3-BACKLOG
@@ -808,7 +863,7 @@ info:
 % =========================================================================
 % CHƯƠNG 8: CẨM NANG VẬN HÀNH & SỰ CỐ
 % =========================================================================
-\chapter{Cẩm Nang Vận Hành Thường Nhật \& Xử Lý Sự Cố (Runbook)}
+\chapter[Cẩm Nang Vận Hành Thường Nhật và Xử Lý Sự Cố]{Cẩm Nang Vận Hành Thường Nhật\\\& Xử Lý Sự Cố (Runbook)}
 
 \section{Lệnh Vận Hành Thường Nhật}
 \begin{lstlisting}[language=bash]
@@ -831,7 +886,7 @@ docker compose --env-file /etc/cineverse/.env.production -f deploy/docker-compos
 \section{Quy Trình Xoay Vòng Bí Mật (Secret Rotation SOP)}
 \subsection{Xoay Vòng JWT Secret}
 \begin{enumerate}
-  \item Mở file bí mật an toàn trên máy chủ: \texttt{sudo nano /etc/cineverse/.env.production} (yêu cầu quyền \texttt{chmod 600}).
+  \item Mở file cấu hình an toàn trên host: \texttt{sudo nano} \texttt{/etc/cineverse/.env.production} (yêu cầu quyền \texttt{chmod 600}).
   \item Tạo khóa ngẫu nhiên mới: \texttt{openssl rand -hex 32}.
   \item Cập nhật giá trị \texttt{JWT\_SECRET=<khoa\_moi>}.
   \item Khởi động lại API Gateway và Identity Service để áp dụng khóa mới mà không làm gián đoạn các microservices khác.
@@ -845,7 +900,8 @@ docker exec cineverse-payment-db psql -U payment_admin -d postgres -c "ALTER ROL
   \end{lstlisting}
   \item Cập nhật chuỗi kết nối trong \texttt{/etc/cineverse/.env.production}:
   \begin{lstlisting}[language=bash]
-PLAYBACK_DATABASE_URL=postgres://playback_app:<mat_khau_moi>@payment-postgres:5432/cineverse_playback
+PLAYBACK_DATABASE_URL=postgres://playback_app:<mat_khau_moi>\
+  @payment-postgres:5432/cineverse_playback
   \end{lstlisting}
   \item Khởi động lại service: \texttt{docker compose ... restart playback-service}.
 \end{enumerate}
@@ -886,7 +942,7 @@ WHERE state = 'active' AND query_start < NOW() - INTERVAL '30 seconds';
 \chapter*{Kết Luận \& Định Hướng Phát Triển}
 \addcontentsline{toc}{chapter}{Kết Luận \& Định Hướng Phát Triển}
 
-Dự án hiện đại hóa kiến trúc hệ thống **CineVerse v2** đã hoàn thành xuất sắc 100\% các mục tiêu đề ra:
+Dự án hiện đại hóa kiến trúc hệ thống \textbf{CineVerse v2} đã hoàn thành xuất sắc 100\% các mục tiêu đề ra:
 \begin{enumerate}
   \item \textbf{Loại bỏ Hoàn Toàn Điểm Nghẽn:} Thay thế thành công khối monolith Node.js cũ bằng 5 microservices Rust hiệu năng cao, giảm hơn $95\%$ độ trễ p95 và tiết kiệm hơn $90\%$ bộ nhớ RAM.
   \item \textbf{Bảo Mật Cấp Doanh Nghiệp:} Thiết lập chuẩn an ninh CIS Docker Benchmark Level 2, phân quyền RBAC phân tầng chống SQL Injection và đóng chặt toàn bộ Ingress vào loopback.
