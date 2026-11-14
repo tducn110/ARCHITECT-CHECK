@@ -1,0 +1,172 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "CineVerse analytics target contracts",
+    "version": "1.0.0",
+    "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
+  },
+  "x-status": "PROPOSED",
+  "servers": [
+    {
+      "url": "https://api.cineverse.invalid",
+      "description": "Documentation placeholder; not a live deployment."
+    }
+  ],
+  "paths": {
+    "/api/v1/analytics/events": {
+      "post": {
+        "operationId": "IngestEvent",
+        "summary": "AN-01 IngestEvent",
+        "description": "Authenticated participant; typed event-specific properties; reject credentials/raw URLs/free-text feedback; pseudonymous subject server-derived. 202 only after durable JetStream ack; ClickHouse insert later.",
+        "x-flow-id": "AN-01",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See AN-01 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/AN-01"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/AN-01/properties/body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/dashboard": {
+      "get": {
+        "operationId": "ReadDashboard",
+        "summary": "AN-02 ReadDashboard",
+        "description": "Analyst/admin; UTC bounded [from,to) interval; D1 uses returning subjects from first-observed activity cohort, null when denominator zero; aggregate only.",
+        "x-flow-id": "AN-02",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See AN-02 field lineage."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "See AN-02 field lineage."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "See AN-02 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/AN-02"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cineverse_session"
+      },
+      "NativeBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ServiceIdentity": {
+        "type": "mutualTLS"
+      },
+      "ProviderAuthentication": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Provider-Authentication",
+        "description": "Placeholder for chosen provider adapter. Not a claim about SePay header/signature support."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "RFC 9457 Problem Details plus platform code/requestId",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "../schemas/response/platform.v1.json#/$defs/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@cineverse/auth-sdk",
+  "version": "1.0.0",
+  "description": "CineVerse Platform Auth & Session Lifecycle SDK",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "jsonwebtoken": "^9.0.2"
+  }
+}

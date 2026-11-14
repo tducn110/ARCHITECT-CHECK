@@ -1,0 +1,8 @@
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY target/release/catalog-service /app/catalog-service
+RUN chmod +x /app/catalog-service
+ENV PORT=8081
+EXPOSE 8081
+CMD ["/app/catalog-service"]

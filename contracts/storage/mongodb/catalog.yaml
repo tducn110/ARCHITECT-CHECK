@@ -1,0 +1,43 @@
+status: PROPOSED
+owner: catalog
+note: Logical field dictionary and constraints; not a MongoDB createCollection script. Native Mongo BSON validation differs from Draft 2020-12 API schemas.
+collections:
+  movies:
+    fields:
+      _id: {type: string, source: Catalog-issued stable opaque ID, required: true}
+      legacyObjectId: {type: ObjectId, source: migration mapping, required: false}
+      title: {type: string, source: validated import or admin, required: true}
+      genres: {type: array<string>, source: normalized genre vocabulary, required: true}
+      publicationStatus: {type: string, enum: [draft, published, hidden], required: true}
+      isPremium: {type: bool, source: admin policy, required: true}
+      version: {type: int64, source: owner optimistic revision, required: true}
+      createdAt: {type: date, source: server clock, required: true}
+    indexes: [{keys: {_id: 1}, unique: true}, {keys: {publicationStatus: 1, createdAt: -1}}]
+  episodes:
+    fields:
+      episodeId: {type: UUID string, source: Catalog, required: true}
+      movieId: {type: string, source: movies._id logical reference, required: true}
+      episodeNumber: {type: int32, minimum: 1, required: true}
+      name: {type: string, source: normalized provider/admin, required: true}
+      sourceRef: {type: string, source: private storage/provider adapter, required: true}
+      availableQualities: {type: array<string>, source: verified media metadata, required: true}
+      available: {type: bool, source: owner availability policy, required: true}
+    indexes: [{keys: {episodeId: 1}, unique: true}, {keys: {movieId: 1, episodeNumber: 1}, unique: true}]
+  provider_mappings:
+    fields:
+      provider: {type: string, required: true}
+      providerMovieId: {type: string, required: true}
+      providerEpisodeId: {type: string, required: false}
+      movieId: {type: string, required: true}
+      episodeId: {type: UUID string, required: false}
+    indexes: [{keys: {provider: 1, providerMovieId: 1, providerEpisodeId: 1}, unique: true}]
+  ingestion_jobs:
+    fields: {jobId: UUID string, status: created|updated|quarantined, providerRef: string, errorCode: 'string?'}
+  quarantine:
+    fields: {quarantineId: UUID string, provider: string, errorCode: string, payloadHash: string, encryptedPayloadRef: string}
+  audit:
+    fields: {auditId: UUID string, actorId: UUID string, movieId: string, action: string, expectedVersion: int64, resultingVersion: int64, occurredAt: date}
+  idempotency_keys:
+    fields: {subjectScope: string, operation: string, key: string, payloadHash: string, result: document, expiresAt: date}
+    indexes: [{keys: {subjectScope: 1, operation: 1, key: 1}, unique: true}]
+atomicity: Publication revision and audit need a transaction-capable Mongo deployment or durable atomic outbox equivalent; a single-node unsupported transaction setup is not sufficient evidence.

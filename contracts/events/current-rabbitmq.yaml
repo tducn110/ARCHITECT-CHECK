@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE_OBSERVED",
+  "source": "services/identity-service/src/events/paymentConsumer.js",
+  "transport": "RabbitMQ",
+  "exchange": "cineverse.events",
+  "queue": "identity.subscription.queue",
+  "routing_key": "payment.subscription.*",
+  "accepted_shape": {
+    "eventType": "payment.subscription.activated",
+    "payload": {
+      "userId": "Mongo ObjectId string",
+      "durationDays": "number",
+      "planName": "string"
+    }
+  },
+  "validation": "JSON.parse and eventType equality only; no JSON Schema validation",
+  "ack": "ack after user.save; also ack unknown event or absent user",
+  "failure": "nack(requeue=false); no DLX configured on queue in consumer",
+  "retry": "reconnect after 5000ms on connection error/close; no processing retry",
+  "idempotency": "NOT_IMPLEMENTED; same event re-adds durationDays",
+  "publisher": "payment-service absent in repository",
+  "expected_contract_source": "docs/architecture/EVENTS.md",
+  "compatibility": "Target CloudEvents / NATS is versioned migration, not wire-compatible."
+}

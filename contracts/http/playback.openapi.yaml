@@ -1,0 +1,170 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "CineVerse playback target contracts",
+    "version": "1.0.0",
+    "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
+  },
+  "x-status": "PROPOSED",
+  "servers": [
+    {
+      "url": "https://api.cineverse.invalid",
+      "description": "Documentation placeholder; not a live deployment."
+    }
+  ],
+  "paths": {
+    "/api/v1/playback/sessions": {
+      "post": {
+        "operationId": "CreatePlaybackSession",
+        "summary": "PLAY-01 CreatePlaybackSession",
+        "description": "Validate active session, authorization, entitlement, published playable asset. Sign URL before commit or persist pending+failed states. Output expiry <= URL and entitlement expiry; requested quality may fall back.",
+        "x-flow-id": "PLAY-01",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See PLAY-01 field lineage."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Durable subject+operation key. Same payload replays result; changed payload is 409."
+          }
+        ],
+        "security": [
+          {
+            "WebCookie": []
+          },
+          {
+            "NativeBearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/PLAY-01"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/PLAY-01/properties/body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/storage/manifests": {
+      "post": {
+        "operationId": "SignManifest",
+        "summary": "INT-05 SignManifest",
+        "description": "Only sign assets owned/licensed by platform; external HLS/iframe cannot become access-controlled merely by signing a wrapper URL; fail CONTENT_UNAVAILABLE if signing unsupported.",
+        "x-flow-id": "INT-05",
+        "x-status": "PROPOSED",
+        "x-runtime-enforced": false,
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "See INT-05 field lineage."
+          }
+        ],
+        "security": [
+          {
+            "ServiceIdentity": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result (see business rules; broker ack != consumer completion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/response/platform.v1.json#/$defs/INT-05"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/request/platform.v1.json#/$defs/INT-05/properties/body"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cineverse_session"
+      },
+      "NativeBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ServiceIdentity": {
+        "type": "mutualTLS"
+      },
+      "ProviderAuthentication": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Provider-Authentication",
+        "description": "Placeholder for chosen provider adapter. Not a claim about SePay header/signature support."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "RFC 9457 Problem Details plus platform code/requestId",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "../schemas/response/platform.v1.json#/$defs/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,12 @@ const JWT_SECRET = process.env.JWT_SECRET || 'cineverse-v2-dev-secret-key-change
 
 exports.authenticate = (required = true) => {
     return (req, res, next) => {
+        // SEC-02: Luôn tẩy sạch các header định danh do client gửi lên nhằm chống header spoofing / giả mạo quyền
+        delete req.headers['x-user-id'];
+        delete req.headers['x-user-role'];
+        delete req.headers['x-session-id'];
+        req.user = null;
+
         let token = null;
 
         if (req.cookies && req.cookies.cineverse_token) {

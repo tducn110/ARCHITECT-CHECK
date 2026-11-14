@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cineverse.invalid/context/verified.v1.json",
+  "description": "PROPOSED verified user context. Minted after active-session validation, carried only over authenticated internal transport. Never accepted as raw client x-user headers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subjectId", "sessionId", "scopes", "requestId"],
+  "properties": {
+    "subjectId": {"type": "string", "format": "uuid"},
+    "sessionId": {"type": "string", "format": "uuid"},
+    "scopes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "requestId": {"type": "string", "format": "uuid"}
+  }
+}

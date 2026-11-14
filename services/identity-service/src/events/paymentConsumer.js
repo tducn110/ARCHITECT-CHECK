@@ -1,5 +1,5 @@
 const amqp = require('amqplib');
-const User = require('../models/userModel');
+const { pool } = require('../config/db');
 
 const RABBITMQ_URL = process.env.RABBITMQ_URL || 'amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672';
 const EXCHANGE_NAME = 'cineverse.events';
@@ -27,16 +27,19 @@ async function startPaymentConsumer() {
                 if (event.eventType === 'payment.subscription.activated') {
                     const { userId, durationDays, planName } = event.payload;
 
-                    const user = await User.findById(userId);
-                    if (user) {
+                    const userRes = await pool.query('SELECT id, is_vip, vip_expires_at, username FROM users WHERE id = $1', [userId]);
+                    if (userRes.rows.length > 0) {
+                        const user = userRes.rows[0];
                         const now = new Date();
-                        const currentExpire = user.vipExpiresAt && user.vipExpiresAt > now ? user.vipExpiresAt : now;
+                        const currentExpire = user.vip_expires_at && new Date(user.vip_expires_at) > now
+                            ? new Date(user.vip_expires_at)
+                            : now;
                         const newExpire = new Date(currentExpire.getTime() + durationDays * 24 * 60 * 60 * 1000);
 
-                        user.isVip = true;
-                        user.vipExpiresAt = newExpire;
-                        user.vipPlan = planName;
-                        await user.save();
+                        await pool.query(
+                            'UPDATE users SET is_vip = TRUE, vip_expires_at = $1, vip_plan = $2, updated_at = NOW() WHERE id = $3',
+                            [newExpire, planName, userId]
+                        );
                         console.log(`[Identity Service] Đã nâng cấp VIP thành công cho User: ${user.username} đến ${newExpire.toISOString()}`);
                     }
                 }
@@ -44,7 +47,6 @@ async function startPaymentConsumer() {
                 channel.ack(msg);
             } catch (err) {
                 console.error('[Identity Service] Lỗi khi xử lý message RabbitMQ:', err.message);
-                // Từ chối và không requeue nếu JSON hỏng để tránh loop
                 channel.nack(msg, false, false);
             }
         });

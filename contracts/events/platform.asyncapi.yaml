@@ -1,0 +1,243 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "CineVerse target event contracts",
+    "version": "1.0.0"
+  },
+  "defaultContentType": "application/cloudevents+json",
+  "x-status": "PROPOSED",
+  "x-deployment": "NATS JetStream proposed; source currently uses RabbitMQ custom envelope. No automatic dual-publish or broker migration.",
+  "channels": {
+    "UserCreated": {
+      "address": "movie.identity.user.created.v1",
+      "messages": {
+        "UserCreated": {
+          "$ref": "#/components/messages/UserCreated"
+        }
+      },
+      "x-data-owner": "identity",
+      "x-durability": "NATS JetStream stream with explicit consumer ack; core NATS publish alone is insufficient."
+    },
+    "EntitlementChanged": {
+      "address": "movie.billing.entitlement.changed.v1",
+      "messages": {
+        "EntitlementChanged": {
+          "$ref": "#/components/messages/EntitlementChanged"
+        }
+      },
+      "x-data-owner": "billing",
+      "x-durability": "NATS JetStream stream with explicit consumer ack; core NATS publish alone is insufficient."
+    },
+    "PlaybackSessionStarted": {
+      "address": "movie.playback.session.started.v1",
+      "messages": {
+        "PlaybackSessionStarted": {
+          "$ref": "#/components/messages/PlaybackSessionStarted"
+        }
+      },
+      "x-data-owner": "playback",
+      "x-durability": "NATS JetStream stream with explicit consumer ack; core NATS publish alone is insufficient."
+    },
+    "ResearchSubmissionAccepted": {
+      "address": "movie.research.submission.accepted.v1",
+      "messages": {
+        "ResearchSubmissionAccepted": {
+          "$ref": "#/components/messages/ResearchSubmissionAccepted"
+        }
+      },
+      "x-data-owner": "research",
+      "x-durability": "NATS JetStream stream with explicit consumer ack; core NATS publish alone is insufficient."
+    },
+    "RewardGranted": {
+      "address": "movie.research.reward.granted.v1",
+      "messages": {
+        "RewardGranted": {
+          "$ref": "#/components/messages/RewardGranted"
+        }
+      },
+      "x-data-owner": "research",
+      "x-durability": "NATS JetStream stream with explicit consumer ack; core NATS publish alone is insufficient."
+    },
+    "InterviewCompleted": {
+      "address": "movie.research.interview.completed.v1",
+      "messages": {
+        "InterviewCompleted": {
+          "$ref": "#/components/messages/InterviewCompleted"
+        }
+      },
+      "x-data-owner": "research",
+      "x-durability": "NATS JetStream stream with explicit consumer ack; core NATS publish alone is insufficient."
+    },
+    "AnalyticsEventAccepted": {
+      "address": "movie.analytics.event.accepted.v1",
+      "messages": {
+        "AnalyticsEventAccepted": {
+          "$ref": "#/components/messages/AnalyticsEventAccepted"
+        }
+      },
+      "x-data-owner": "analytics",
+      "x-durability": "NATS JetStream stream with explicit consumer ack; core NATS publish alone is insufficient."
+    }
+  },
+  "operations": {
+    "publishUserCreated": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/UserCreated"
+      },
+      "x-owner": "identity"
+    },
+    "publishEntitlementChanged": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/EntitlementChanged"
+      },
+      "x-owner": "billing"
+    },
+    "publishPlaybackSessionStarted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/PlaybackSessionStarted"
+      },
+      "x-owner": "playback"
+    },
+    "publishResearchSubmissionAccepted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/ResearchSubmissionAccepted"
+      },
+      "x-owner": "research"
+    },
+    "publishRewardGranted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/RewardGranted"
+      },
+      "x-owner": "research"
+    },
+    "publishInterviewCompleted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/InterviewCompleted"
+      },
+      "x-owner": "research"
+    },
+    "publishAnalyticsEventAccepted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/AnalyticsEventAccepted"
+      },
+      "x-owner": "analytics"
+    },
+    "consumeAnalytics": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/AnalyticsEventAccepted"
+      },
+      "x-owner": "analytics-consumer",
+      "x-flow-id": "INT-10"
+    }
+  },
+  "components": {
+    "messages": {
+      "UserCreated": {
+        "name": "UserCreated.v1",
+        "title": "UserCreated",
+        "contentType": "application/cloudevents+json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../schemas/events/UserCreated.v1.json"
+          }
+        },
+        "correlationId": {
+          "location": "$message.payload#/correlationid"
+        }
+      },
+      "EntitlementChanged": {
+        "name": "EntitlementChanged.v1",
+        "title": "EntitlementChanged",
+        "contentType": "application/cloudevents+json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../schemas/events/EntitlementChanged.v1.json"
+          }
+        },
+        "correlationId": {
+          "location": "$message.payload#/correlationid"
+        }
+      },
+      "PlaybackSessionStarted": {
+        "name": "PlaybackSessionStarted.v1",
+        "title": "PlaybackSessionStarted",
+        "contentType": "application/cloudevents+json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../schemas/events/PlaybackSessionStarted.v1.json"
+          }
+        },
+        "correlationId": {
+          "location": "$message.payload#/correlationid"
+        }
+      },
+      "ResearchSubmissionAccepted": {
+        "name": "ResearchSubmissionAccepted.v1",
+        "title": "ResearchSubmissionAccepted",
+        "contentType": "application/cloudevents+json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../schemas/events/ResearchSubmissionAccepted.v1.json"
+          }
+        },
+        "correlationId": {
+          "location": "$message.payload#/correlationid"
+        }
+      },
+      "RewardGranted": {
+        "name": "RewardGranted.v1",
+        "title": "RewardGranted",
+        "contentType": "application/cloudevents+json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../schemas/events/RewardGranted.v1.json"
+          }
+        },
+        "correlationId": {
+          "location": "$message.payload#/correlationid"
+        }
+      },
+      "InterviewCompleted": {
+        "name": "InterviewCompleted.v1",
+        "title": "InterviewCompleted",
+        "contentType": "application/cloudevents+json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../schemas/events/InterviewCompleted.v1.json"
+          }
+        },
+        "correlationId": {
+          "location": "$message.payload#/correlationid"
+        }
+      },
+      "AnalyticsEventAccepted": {
+        "name": "AnalyticsEventAccepted.v1",
+        "title": "AnalyticsEventAccepted",
+        "contentType": "application/cloudevents+json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../schemas/events/AnalyticsEventAccepted.v1.json"
+          }
+        },
+        "correlationId": {
+          "location": "$message.payload#/correlationid"
+        }
+      }
+    }
+  }
+}

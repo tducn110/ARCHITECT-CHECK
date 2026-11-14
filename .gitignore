@@ -9,5 +9,22 @@ My-note.md
 
 # Dependencies
 node_modules/
+**/node_modules/
+package-lock.json.bak
+
+# Rust build target
+target/
+**/target/
+
+# Python contract tooling cache
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Public uploads & backups
 public/uploads/admin/
 _backup_supabase_admin/
+
+# OS metadata
+.DS_Store
+Thumbs.db

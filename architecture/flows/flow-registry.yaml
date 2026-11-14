@@ -1,0 +1,2348 @@
+{
+  "registry_version": 1,
+  "classification": "PROPOSED",
+  "baseline_commit": "587e77ecfc456e260f1f24e1c1e29c7f0a405873",
+  "flows": [
+    {
+      "flow_id": "ID-01",
+      "module": "identity",
+      "function": "Register",
+      "trigger": "POST /api/v1/identity/users",
+      "start_location": "Web/Native/Admin",
+      "end_location": "identity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ID-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ID-01",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/email",
+        "/body/password",
+        "/body/termsVersion"
+      ],
+      "validation_rules": [
+        "Normalize email; unique email; hash password; user + credentials + UserCreated outbox in one transaction.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "identity",
+      "persistence_target": [
+        "identity.users",
+        "identity.credentials",
+        "identity.outbox_events"
+      ],
+      "side_effects": [
+        "UserCreated.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "public",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ID-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/identity/users",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ID-02",
+      "module": "identity",
+      "function": "Login",
+      "trigger": "POST /api/v1/identity/sessions",
+      "start_location": "Web/Native/Admin",
+      "end_location": "identity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ID-02",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ID-02",
+      "required_fields": [
+        "/body/email",
+        "/body/password",
+        "/body/deviceId",
+        "/body/platform"
+      ],
+      "validation_rules": [
+        "Verify hash and active account; revoke previous session; web sets HttpOnly Secure cookie without JSON accessToken; native returns bearer token.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "identity",
+      "persistence_target": [
+        "identity.sessions"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "public",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ID-02]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/identity/sessions",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ID-03",
+      "module": "identity",
+      "function": "Logout",
+      "trigger": "DELETE /api/v1/identity/sessions/current",
+      "start_location": "Web/Native/Admin",
+      "end_location": "identity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ID-03",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ID-03",
+      "required_fields": [],
+      "validation_rules": [
+        "Revoke authenticated session atomically; repeated logout returns revoked=true.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "identity",
+      "persistence_target": [
+        "identity.sessions"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "explicit desired state; replay safe"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ID-03]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "delete",
+        "path": "/api/v1/identity/sessions/current",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "AZ-01",
+      "module": "authorization",
+      "function": "CheckAccess",
+      "trigger": "POST /internal/v1/authorization/decisions",
+      "start_location": "playback",
+      "end_location": "authorization",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/AZ-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/AZ-01",
+      "required_fields": [
+        "/body/subjectId",
+        "/body/action",
+        "/body/resource",
+        "/body/resource/type",
+        "/body/resource/id",
+        "/body/context",
+        "/body/context/sessionId"
+      ],
+      "validation_rules": [
+        "Trusted caller identity + resource scope; deny by default; timeout is not allow.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "authorization",
+      "persistence_target": [
+        "authorization.Principal",
+        "authorization.Role",
+        "authorization.Resource",
+        "authorization.relationships"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:playback",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[AZ-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/authorization/decisions",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "CAT-01",
+      "module": "catalog",
+      "function": "ListMovies",
+      "trigger": "GET /api/v1/catalog/movies",
+      "start_location": "Web/Native/Admin",
+      "end_location": "catalog",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/CAT-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/CAT-01",
+      "required_fields": [],
+      "validation_rules": [
+        "Published and available only; bounded literal search; opaque stable cursor; no source URL in public DTO.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "catalog",
+      "persistence_target": [
+        "catalog.movies"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "public",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[CAT-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/api/v1/catalog/movies",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "CAT-02",
+      "module": "catalog",
+      "function": "GetMovie",
+      "trigger": "GET /api/v1/catalog/movies/{movieId}",
+      "start_location": "Web/Native/Admin",
+      "end_location": "catalog",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/CAT-02",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/CAT-02",
+      "required_fields": [
+        "/path/movieId"
+      ],
+      "validation_rules": [
+        "Hidden/deleted returns 404 to public; episode descriptors exclude sourceRef and manifest URLs.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "catalog",
+      "persistence_target": [
+        "catalog.movies",
+        "catalog.episodes"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "public",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[CAT-02]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/api/v1/catalog/movies/{movieId}",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "CAT-03",
+      "module": "catalog",
+      "function": "ImportMovie",
+      "trigger": "POST /internal/v1/catalog/imports",
+      "start_location": "provider-adapter",
+      "end_location": "catalog",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/CAT-03",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/CAT-03",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/provider",
+        "/body/providerMovieId",
+        "/body/title",
+        "/body/genres",
+        "/body/episodes",
+        "/body/episodes/*/providerEpisodeId",
+        "/body/episodes/*/name",
+        "/body/episodes/*/sourceRef"
+      ],
+      "validation_rules": [
+        "Validate normalized adapter payload; stable provider mappings; malformed provider data quarantined; no fabricated fields.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "catalog",
+      "persistence_target": [
+        "catalog.movies",
+        "catalog.episodes",
+        "catalog.provider_mappings"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:provider-adapter",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[CAT-03]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/catalog/imports",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "PLAY-01",
+      "module": "playback",
+      "function": "CreatePlaybackSession",
+      "trigger": "POST /api/v1/playback/sessions",
+      "start_location": "Web/Native/Admin",
+      "end_location": "playback",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/PLAY-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/PLAY-01",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/episodeId",
+        "/body/deviceId",
+        "/body/preferredQuality"
+      ],
+      "validation_rules": [
+        "Validate active session, authorization, entitlement, published playable asset. Sign URL before commit or persist pending+failed states. Output expiry <= URL and entitlement expiry; requested quality may fall back.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "playback",
+      "persistence_target": [
+        "playback.playback_sessions",
+        "playback.outbox_events"
+      ],
+      "side_effects": [
+        "PlaybackSessionStarted.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "SUBSCRIPTION_REQUIRED",
+          "CONTENT_UNAVAILABLE"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 8000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[PLAY-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/playback/sessions",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ACT-01",
+      "module": "activity",
+      "function": "SaveProgress",
+      "trigger": "PUT /api/v1/activity/progress",
+      "start_location": "Web/Native/Admin",
+      "end_location": "activity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ACT-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ACT-01",
+      "required_fields": [
+        "/body/sessionId",
+        "/body/episodeId",
+        "/body/positionSeconds",
+        "/body/clientEventId",
+        "/body/expectedVersion"
+      ],
+      "validation_rules": [
+        "Validate ownership of playback session and duration; reject stale version with 409; same clientEventId + payload replays result; conflicting payload 409.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "activity",
+      "persistence_target": [
+        "activity.watch_progress",
+        "activity.processed_events"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "clientEventId + expectedVersion"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ACT-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "put",
+        "path": "/api/v1/activity/progress",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ACT-02",
+      "module": "activity",
+      "function": "AddFavorite",
+      "trigger": "PUT /api/v1/activity/favorites/{movieId}",
+      "start_location": "Web/Native/Admin",
+      "end_location": "activity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ACT-02",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ACT-02",
+      "required_fields": [
+        "/path/movieId"
+      ],
+      "validation_rules": [
+        "Unique(subject,movie); idempotent PUT; subject from trusted auth context.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "activity",
+      "persistence_target": [
+        "activity.favorites"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "explicit desired state; replay safe"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ACT-02]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "put",
+        "path": "/api/v1/activity/favorites/{movieId}",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "BILL-01",
+      "module": "billing",
+      "function": "ListPlans",
+      "trigger": "GET /api/v1/billing/plans",
+      "start_location": "Web/Native/Admin",
+      "end_location": "billing",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/BILL-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/BILL-01",
+      "required_fields": [],
+      "validation_rules": [
+        "Active plans only; integer VND amountMinor has exponent 0; price determined on server.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "billing",
+      "persistence_target": [
+        "billing.plans"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "public",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[BILL-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/api/v1/billing/plans",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "BILL-02",
+      "module": "billing",
+      "function": "CreatePayment",
+      "trigger": "POST /api/v1/billing/orders",
+      "start_location": "Web/Native/Admin",
+      "end_location": "billing",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/BILL-02",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/BILL-02",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/planId",
+        "/body/paymentMethod",
+        "/body/platform"
+      ],
+      "validation_rules": [
+        "Snapshot server price and currency; key scoped to subject+operation; same key different payload=409. Sandbox creates no real charge.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "billing",
+      "persistence_target": [
+        "billing.orders",
+        "billing.idempotency_keys"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[BILL-02]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/billing/orders",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "BILL-03",
+      "module": "billing",
+      "function": "ReceivePaymentWebhook",
+      "trigger": "POST /webhooks/v1/payments/{provider}",
+      "start_location": "Web/Native/Admin",
+      "end_location": "billing",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/BILL-03",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/BILL-03",
+      "required_fields": [
+        "/path/provider",
+        "/body/providerEventId",
+        "/body/providerRef",
+        "/body/orderId",
+        "/body/amountMinor",
+        "/body/currency",
+        "/body/status"
+      ],
+      "validation_rules": [
+        "Provider adapter verifies raw bytes using provider's documented authentication; internal normalized payload only after verification. Transaction + unique(provider,eventId); acknowledgement after durable commit, not consumer completion.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "billing",
+      "persistence_target": [
+        "billing.webhook_receipts",
+        "billing.payments",
+        "billing.entitlements",
+        "billing.outbox_events"
+      ],
+      "side_effects": [
+        "EntitlementChanged.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "provider-authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[BILL-03]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/webhooks/v1/payments/{provider}",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "RES-01",
+      "module": "research",
+      "function": "SubmitFeedback",
+      "trigger": "POST /api/v1/research/submissions",
+      "start_location": "Web/Native/Admin",
+      "end_location": "research",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/RES-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/RES-01",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/surveyId",
+        "/body/answers",
+        "/body/answers/*/questionId",
+        "/body/answers/*/value",
+        "/body/consentVersion"
+      ],
+      "validation_rules": [
+        "Survey questions and answer types must match active survey version; participant consent; reward eligibility independent of positive/negative sentiment.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "research",
+      "persistence_target": [
+        "research.survey_responses",
+        "research.response_answers",
+        "research.outbox_events"
+      ],
+      "side_effects": [
+        "ResearchSubmissionAccepted.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[RES-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/research/submissions",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "RES-02",
+      "module": "research",
+      "function": "GrantReward",
+      "trigger": "POST /internal/v1/research/rewards",
+      "start_location": "reward-processor",
+      "end_location": "research",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/RES-02",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/RES-02",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/submissionId",
+        "/body/rewardRuleId"
+      ],
+      "validation_rules": [
+        "Trusted worker loads participant from cause; unique(user,rule,cause); registration, interview, contribution, bug and beta have evidence-backed rules. Never grade positive feedback.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "research",
+      "persistence_target": [
+        "research.reward_ledger",
+        "research.coupons",
+        "research.outbox_events"
+      ],
+      "side_effects": [
+        "RewardGranted.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:reward-processor",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[RES-02]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/research/rewards",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "AN-01",
+      "module": "analytics",
+      "function": "IngestEvent",
+      "trigger": "POST /api/v1/analytics/events",
+      "start_location": "Web/Native/Admin",
+      "end_location": "analytics",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/AN-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/AN-01",
+      "required_fields": [
+        "/body/eventId",
+        "/body/eventType",
+        "/body/occurredAt",
+        "/body/properties",
+        "/body/consentVersion"
+      ],
+      "validation_rules": [
+        "Authenticated participant; typed event-specific properties; reject credentials/raw URLs/free-text feedback; pseudonymous subject server-derived. 202 only after durable JetStream ack; ClickHouse insert later.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "analytics",
+      "persistence_target": [
+        "analytics.events (after consumer commit)"
+      ],
+      "side_effects": [
+        "AnalyticsEventAccepted.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[AN-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/analytics/events",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ADM-01",
+      "module": "catalog",
+      "function": "PublishMovie",
+      "trigger": "PUT /api/v1/catalog/admin/movies/{movieId}/publication",
+      "start_location": "Web/Native/Admin",
+      "end_location": "catalog",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ADM-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ADM-01",
+      "required_fields": [
+        "/path/movieId",
+        "/body/expectedVersion",
+        "/body/publicationStatus"
+      ],
+      "validation_rules": [
+        "Optimistic version predicate; explicit desired status, never toggle; audited admin actor; published episodes must be playable.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "catalog",
+      "persistence_target": [
+        "catalog.movies",
+        "catalog.audit"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "admin",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "explicit desired state; replay safe"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ADM-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "put",
+        "path": "/api/v1/catalog/admin/movies/{movieId}/publication",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "INT-01",
+      "module": "identity",
+      "function": "ValidateSession",
+      "trigger": "POST /internal/v1/identity/session-validation",
+      "start_location": "gateway",
+      "end_location": "identity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-01",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-01",
+      "required_fields": [
+        "/body/token",
+        "/body/requestId"
+      ],
+      "validation_rules": [
+        "Validate signature, algorithm, issuer, audience, expiry, active session and revocation on every protected call or bounded cache policy.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "identity",
+      "persistence_target": [
+        "identity.sessions",
+        "identity.users"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:gateway",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-01]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/identity/session-validation",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "INT-02",
+      "module": "authorization",
+      "function": "CheckPlaybackAccess",
+      "trigger": "POST /internal/v1/authorization/playback-decisions",
+      "start_location": "playback",
+      "end_location": "authorization",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-02",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-02",
+      "required_fields": [
+        "/body/subjectId",
+        "/body/sessionId",
+        "/body/action",
+        "/body/episodeId"
+      ],
+      "validation_rules": [
+        "Verified subject; deny if policy unavailable; no client-supplied role headers.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "authorization",
+      "persistence_target": [
+        "authorization.relationships"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:playback",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-02]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/authorization/playback-decisions",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "INT-03",
+      "module": "billing",
+      "function": "CheckEntitlement",
+      "trigger": "POST /internal/v1/billing/entitlement-decisions",
+      "start_location": "playback",
+      "end_location": "billing",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-03",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-03",
+      "required_fields": [
+        "/body/userId",
+        "/body/contentScope"
+      ],
+      "validation_rules": [
+        "Billing owns premium entitlements. Free tier allowed explicitly, unavailable entitlement data denies premium.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "billing",
+      "persistence_target": [
+        "billing.entitlements"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:playback",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-03]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/billing/entitlement-decisions",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "INT-04",
+      "module": "catalog",
+      "function": "GetPlayableAsset",
+      "trigger": "GET /internal/v1/catalog/episodes/{episodeId}/asset",
+      "start_location": "playback",
+      "end_location": "catalog",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-04",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-04",
+      "required_fields": [
+        "/path/episodeId"
+      ],
+      "validation_rules": [
+        "Playback service identity only; published availability required; sourceRef opaque storage/provider reference.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "catalog",
+      "persistence_target": [
+        "catalog.episodes",
+        "catalog.movies"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:playback",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-04]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/internal/v1/catalog/episodes/{episodeId}/asset",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "INT-05",
+      "module": "playback",
+      "function": "SignManifest",
+      "trigger": "POST /internal/v1/storage/manifests",
+      "start_location": "playback",
+      "end_location": "playback",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-05",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-05",
+      "required_fields": [
+        "/body/sessionId",
+        "/body/sourceRef",
+        "/body/maxExpiresAt"
+      ],
+      "validation_rules": [
+        "Only sign assets owned/licensed by platform; external HLS/iframe cannot become access-controlled merely by signing a wrapper URL; fail CONTENT_UNAVAILABLE if signing unsupported.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "playback",
+      "persistence_target": [
+        "playback.playback_sessions (indirect)"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:playback",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-05]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/storage/manifests",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "INT-06",
+      "module": "billing",
+      "function": "InitiateProviderPayment",
+      "trigger": "POST /internal/v1/payment-adapter/transactions",
+      "start_location": "billing",
+      "end_location": "billing",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-06",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-06",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/orderId",
+        "/body/amountMinor",
+        "/body/currency",
+        "/body/paymentMethod"
+      ],
+      "validation_rules": [
+        "Server-owned amount; provider idempotency; timeout requires status reconciliation before resubmission.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "billing",
+      "persistence_target": [
+        "billing.orders"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:billing",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-06]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/payment-adapter/transactions",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "INT-07",
+      "module": "catalog",
+      "function": "NormalizeProviderMovie",
+      "trigger": "POST /internal/v1/provider-adapter/normalize",
+      "start_location": "ingestion-worker",
+      "end_location": "catalog",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-07",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-07",
+      "required_fields": [
+        "/body/provider",
+        "/body/providerMovieId",
+        "/body/rawPayload"
+      ],
+      "validation_rules": [
+        "Validate external payload at adapter; raw payload never forwarded into domain or logs; missing required fields produce quarantine report.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "catalog",
+      "persistence_target": [
+        "catalog.quarantine (invalid payload)"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:ingestion-worker",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "no blind POST retry; reconcile result"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-07]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/internal/v1/provider-adapter/normalize",
+        "internal": true
+      }
+    },
+    {
+      "flow_id": "INT-08",
+      "module": "identity",
+      "function": "PublishUserCreated",
+      "trigger": "message movie.identity.user.created.v1",
+      "start_location": "identity",
+      "end_location": "identity",
+      "transport": "NATS JetStream (target)",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-08",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-08",
+      "required_fields": [
+        "/userId",
+        "/createdAt"
+      ],
+      "validation_rules": [
+        "Publish committed outbox as CloudEvent; ack means durable broker receipt only.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "identity",
+      "persistence_target": [
+        "identity.outbox_events"
+      ],
+      "side_effects": [
+        "UserCreated.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:identity",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 5,
+        "timeout_ms": 2000,
+        "idempotency": "CloudEvent source+id, unchanged on outbox retry",
+        "on_exhausted": "retain outbox; alert; no business success claim"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-08]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": null
+    },
+    {
+      "flow_id": "INT-09",
+      "module": "billing",
+      "function": "PublishEntitlementChanged",
+      "trigger": "message movie.billing.entitlement.changed.v1",
+      "start_location": "billing",
+      "end_location": "billing",
+      "transport": "NATS JetStream (target)",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-09",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-09",
+      "required_fields": [
+        "/userId",
+        "/scope",
+        "/status",
+        "/validUntil",
+        "/version"
+      ],
+      "validation_rules": [
+        "Monotonic entitlement version; no additive duration replay; broker acknowledgement is not playback cache update.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "billing",
+      "persistence_target": [
+        "billing.outbox_events"
+      ],
+      "side_effects": [
+        "EntitlementChanged.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:billing",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 5,
+        "timeout_ms": 2000,
+        "idempotency": "CloudEvent source+id, unchanged on outbox retry",
+        "on_exhausted": "retain outbox; alert; no business success claim"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-09]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": null
+    },
+    {
+      "flow_id": "INT-10",
+      "module": "analytics",
+      "function": "ConsumeAnalyticsEvent",
+      "trigger": "message movie.analytics.event.accepted.v1",
+      "start_location": "analytics-consumer",
+      "end_location": "analytics",
+      "transport": "NATS JetStream (target)",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/INT-10",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/INT-10",
+      "required_fields": [
+        "/eventId",
+        "/eventType",
+        "/subjectRef",
+        "/occurredAt",
+        "/properties",
+        "/consentVersion"
+      ],
+      "validation_rules": [
+        "Dedupe by eventId with logical query dedupe; ack after successful insert; redelivery may physically duplicate ClickHouse rows. Do not claim exactly-once. Preserve consentVersion and the event-specific properties whitelist.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "analytics",
+      "persistence_target": [
+        "analytics.events"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "service:analytics-consumer",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 5,
+        "timeout_ms": 10000,
+        "idempotency": "eventId; insert ack then consumer ack",
+        "on_exhausted": "durable dead-letter stream; inspect and replay same eventId"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[INT-10]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": null
+    },
+    {
+      "flow_id": "ID-04",
+      "module": "identity",
+      "function": "GetCurrentUser",
+      "trigger": "GET /api/v1/identity/me",
+      "start_location": "Web/Native/Admin",
+      "end_location": "identity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ID-04",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ID-04",
+      "required_fields": [],
+      "validation_rules": [
+        "Self only; exclude password hash and token/session secrets.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "identity",
+      "persistence_target": [
+        "identity.users"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ID-04]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/api/v1/identity/me",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ID-05",
+      "module": "activity",
+      "function": "SavePreferences",
+      "trigger": "PUT /api/v1/activity/preferences",
+      "start_location": "Web/Native/Admin",
+      "end_location": "activity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ID-05",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ID-05",
+      "required_fields": [
+        "/body/genres",
+        "/body/age"
+      ],
+      "validation_rules": [
+        "Activity is target owner; use validated genre vocabulary; migrate Identity copy then remove duplicate writer.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "activity",
+      "persistence_target": [
+        "activity.preferences"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "explicit desired state; replay safe"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ID-05]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "put",
+        "path": "/api/v1/activity/preferences",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ACT-03",
+      "module": "activity",
+      "function": "ListProgress",
+      "trigger": "GET /api/v1/activity/progress",
+      "start_location": "Web/Native/Admin",
+      "end_location": "activity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ACT-03",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ACT-03",
+      "required_fields": [],
+      "validation_rules": [
+        "Read authenticated participant only; deterministic cursor.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "activity",
+      "persistence_target": [
+        "activity.watch_progress"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ACT-03]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/api/v1/activity/progress",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "ACT-04",
+      "module": "activity",
+      "function": "RemoveFavorite",
+      "trigger": "DELETE /api/v1/activity/favorites/{movieId}",
+      "start_location": "Web/Native/Admin",
+      "end_location": "activity",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/ACT-04",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/ACT-04",
+      "required_fields": [
+        "/path/movieId"
+      ],
+      "validation_rules": [
+        "Self only; repeated DELETE returns removed=true.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "activity",
+      "persistence_target": [
+        "activity.favorites"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "explicit desired state; replay safe"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[ACT-04]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "delete",
+        "path": "/api/v1/activity/favorites/{movieId}",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "RES-03",
+      "module": "research",
+      "function": "RecordInterview",
+      "trigger": "POST /api/v1/research/interviews",
+      "start_location": "Web/Native/Admin",
+      "end_location": "research",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/RES-03",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/RES-03",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/body/participantId",
+        "/body/studyId",
+        "/body/consentVersion",
+        "/body/notes",
+        "/body/completedAt"
+      ],
+      "validation_rules": [
+        "Researcher role; participant consent; notes excluded from analytics; participant may request deletion.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "research",
+      "persistence_target": [
+        "research.interviews",
+        "research.outbox_events"
+      ],
+      "side_effects": [
+        "InterviewCompleted.v1"
+      ],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "researcher",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[RES-03]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/research/interviews",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "RES-04",
+      "module": "research",
+      "function": "RedeemCoupon",
+      "trigger": "POST /api/v1/research/coupons/{couponId}/redemptions",
+      "start_location": "Web/Native/Admin",
+      "end_location": "research",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/RES-04",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/RES-04",
+      "required_fields": [
+        "/headers/Idempotency-Key",
+        "/path/couponId"
+      ],
+      "validation_rules": [
+        "Coupon belongs to caller; atomic issued->redeemed if not expired; no external charge; billing credit integration deferred.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "research",
+      "persistence_target": [
+        "research.coupons",
+        "research.coupon_redemptions"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "timeout_ms": 5000,
+        "idempotency": "key scoped to verified subject+operation; payload hash conflicts 409; durable stored result for 24h minimum"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[RES-04]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "post",
+        "path": "/api/v1/research/coupons/{couponId}/redemptions",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "RES-05",
+      "module": "research",
+      "function": "ListMyRewards",
+      "trigger": "GET /api/v1/research/rewards",
+      "start_location": "Web/Native/Admin",
+      "end_location": "research",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/RES-05",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/RES-05",
+      "required_fields": [],
+      "validation_rules": [
+        "Return own ledger only; reward is not evidence of positive product outcome.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "research",
+      "persistence_target": [
+        "research.reward_ledger",
+        "research.coupons"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "authenticated",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[RES-05]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/api/v1/research/rewards",
+        "internal": false
+      }
+    },
+    {
+      "flow_id": "AN-02",
+      "module": "analytics",
+      "function": "ReadDashboard",
+      "trigger": "GET /api/v1/analytics/dashboard",
+      "start_location": "Web/Native/Admin",
+      "end_location": "analytics",
+      "transport": "HTTP/JSON over authenticated transport",
+      "schema_in": "contracts/schemas/request/platform.v1.json#/$defs/AN-02",
+      "schema_out": "contracts/schemas/response/platform.v1.json#/$defs/AN-02",
+      "required_fields": [
+        "/query/from",
+        "/query/to"
+      ],
+      "validation_rules": [
+        "Analyst/admin; UTC bounded [from,to) interval; D1 uses returning subjects from first-observed activity cohort, null when denominator zero; aggregate only.",
+        "Draft 2020-12 structure + format assertion at ingress, domain rules in owner, response validation before serialization."
+      ],
+      "data_owner": "analytics",
+      "persistence_target": [
+        "analytics.events"
+      ],
+      "side_effects": [],
+      "error_contract": {
+        "schema": "contracts/schemas/response/platform.v1.json#/$defs/Problem",
+        "codes": [
+          "INVALID_INPUT",
+          "UNAUTHENTICATED",
+          "ACCESS_DENIED",
+          "CONFLICT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "authorization": "analyst",
+      "version": "1.0.0",
+      "trace_id": {
+        "header": "X-Request-Id",
+        "origin": "Gateway creates UUID if absent; untrusted client ID never authorizes access.",
+        "propagation": "Same correlation ID in internal calls and CloudEvent correlationid; no passwords, bearer tokens or source URLs in logs."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "timeout_ms": 5000,
+        "idempotency": "read-only; jitter backoff 100/300ms"
+      },
+      "test_reference": [
+        "tests/contracts/test_contracts.py::test_all_flow_examples_and_required_fields[AN-02]"
+      ],
+      "implementation_test": {
+        "status": "NOT_IMPLEMENTED",
+        "required": [
+          "handler request/response",
+          "authorization negative",
+          "storage constraint",
+          "provider/consumer where applicable"
+        ]
+      },
+      "status": "PROPOSED",
+      "runtime_enforced": false,
+      "http": {
+        "method": "get",
+        "path": "/api/v1/analytics/dashboard",
+        "internal": false
+      }
+    }
+  ]
+}

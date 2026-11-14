@@ -1,0 +1,98 @@
+//! # Catalog Service Entrypoint
+//!
+//! Composition Root / Dependency Injection for CineVerse Catalog Service.
+
+mod application;
+mod domain;
+mod infrastructure;
+mod interfaces;
+
+use application::CatalogServiceState;
+use infrastructure::PostgresMovieRepository;
+use sqlx::postgres::PgPoolOptions;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::Duration;
+use tower_http::cors::{Any, CorsLayer};
+use tower_http::trace::TraceLayer;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // 1. Initialize Telemetry
+    cineverse_telemetry::init_telemetry("catalog-service");
+
+    // 2. Load Configuration
+    let database_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| {
+        "postgres://cineverse_catalog:catalog_secret@localhost:5432/cineverse_catalog".to_string()
+    });
+    let port: u16 = std::env::var("PORT")
+        .unwrap_or_else(|_| "8081".to_string())
+        .parse()
+        .unwrap_or(8081);
+
+    // 3. Setup PostgreSQL Connection Pool (Adhering to Pool Budgeting)
+    tracing::info!("Connecting to PostgreSQL database...");
+    let pool = PgPoolOptions::new()
+        .max_connections(30)
+        .min_connections(5)
+        .acquire_timeout(Duration::from_secs(5))
+        .idle_timeout(Duration::from_secs(60))
+        .connect(&database_url)
+        .await?;
+
+    tracing::info!("Database connection pool established successfully");
+
+    // 4. Assemble Hexagonal Architecture (Composition Root)
+    let repo = Arc::new(PostgresMovieRepository::new(pool));
+    let state = CatalogServiceState::new(repo);
+
+    // 5. Setup HTTP Router with Tower Middleware
+    let cors = CorsLayer::new()
+        .allow_origin(Any)
+        .allow_methods(Any)
+        .allow_headers(Any);
+
+    let app = interfaces::router(state)
+        .layer(TraceLayer::new_for_http())
+        .layer(cors);
+
+    // 6. Start Axum Server with Graceful Shutdown
+    let addr = SocketAddr::from(([0, 0, 0, 0], port));
+    tracing::info!(listen_addr = %addr, "Starting CineVerse Catalog Service");
+
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
+
+    tracing::info!("Catalog Service shutdown complete");
+    Ok(())
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        tokio::signal::ctrl_c()
+            .await
+            .expect("Failed to listen for Ctrl+C signal");
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+            .expect("Failed to listen for SIGTERM signal")
+            .recv()
+            .await;
+    };
+
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        _ = ctrl_c => {
+            tracing::info!("Received Ctrl+C signal, initiating graceful shutdown");
+        },
+        _ = terminate => {
+            tracing::info!("Received SIGTERM signal, initiating graceful shutdown");
+        },
+    }
+}

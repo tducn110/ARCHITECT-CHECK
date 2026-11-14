@@ -1,27 +1,4 @@
 services:
-  mongodb:
-    image: mongo:7.0
-    container_name: cineverse-mongodb
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: cineverse_dev_password
-      MONGO_INITDB_DATABASE: cineverse
-    volumes:
-      - mongo-data:/data/db
-      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
-    networks:
-      - core-data-net
-    deploy:
-      resources:
-        limits:
-          memory: 1024M
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   payment-postgres:
     image: postgres:16-alpine
     container_name: cineverse-payment-db
@@ -34,6 +11,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
     networks:
       - payment-data-net
+      - core-data-net
     deploy:
       resources:
         limits:
@@ -67,6 +45,7 @@ services:
       timeout: 5s
       retries: 5
 
+  # [ISOLATED SECURITY] Identity & Authentication Microservice
   identity-service:
     build:
       context: ../services/identity-service
@@ -75,7 +54,7 @@ services:
     restart: unless-stopped
     environment:
       PORT: 5001
-      MONGODB_URI: "mongodb://identity_user:identity_secure_password@mongodb:27017/cineverse_identity?authSource=cineverse_identity"
+      DATABASE_URL: "postgres://identity_admin:identity_secure_password@payment-postgres:5432/cineverse_identity"
       RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
     networks:
@@ -87,51 +66,94 @@ services:
         limits:
           memory: 256M
     depends_on:
-      mongodb:
+      payment-postgres:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
 
-  catalog-service:
+  # [ISOLATED SECURITY] Financial, VietQR & SePay Webhook Payment Microservice
+  payment-service:
     build:
-      context: ../services/catalog-service
+      context: ../services/payment-service
       dockerfile: Dockerfile
-    container_name: cineverse-catalog-service
+    container_name: cineverse-payment-service
     restart: unless-stopped
     environment:
-      PORT: 5002
-      MONGODB_URI: "mongodb://catalog_user:catalog_secure_password@mongodb:27017/cineverse_catalog?authSource=cineverse_catalog"
+      PORT: 5005
+      DATABASE_URL: "postgres://payment_admin:payment_secure_password@payment-postgres:5432/cineverse_payment"
+      RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
+      SEPAY_WEBHOOK_SECRET: "sepay_test_secret_key"
+      BANK_ID: "MBBank"
+      BANK_ACCOUNT: "0987654321"
+      BANK_ACCOUNT_NAME: "CINEVERSE VIP"
     networks:
-      - core-data-net
-      - core-api-net
-    deploy:
-      resources:
-        limits:
-          memory: 384M
-    depends_on:
-      mongodb:
-        condition: service_healthy
-
-  user-activity-service:
-    build:
-      context: ../services/user-activity-service
-      dockerfile: Dockerfile
-    container_name: cineverse-activity-service
-    restart: unless-stopped
-    environment:
-      PORT: 5003
-      MONGODB_URI: "mongodb://activity_user:activity_secure_password@mongodb:27017/cineverse_activity?authSource=cineverse_activity"
-    networks:
-      - core-data-net
-      - core-api-net
+      - payment-data-net
+      - payment-api-net
+      - event-net
     deploy:
       resources:
         limits:
           memory: 256M
     depends_on:
-      mongodb:
+      payment-postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
+  # [CONSOLIDATED CORE] Movie Catalog, Activity (Favorites/History) & Playback Authorization
+  core-service:
+    build:
+      context: ../services/core-service
+      dockerfile: Dockerfile
+    container_name: cineverse-core-service
+    restart: unless-stopped
+    environment:
+      PORT: 5002
+      DATABASE_URL: "postgres://core_admin:core_secure_password@payment-postgres:5432/cineverse_core"
+      RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
+      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+    networks:
+      - core-data-net
+      - core-api-net
+      - event-net
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    depends_on:
+      payment-postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+
+  # [RUST CATALOG MICROSERVICE] Pilot Strangler Fig Phase 0
+  catalog-service:
+    image: cineverse-catalog-service:v2
+    container_name: cineverse-catalog-service
+    restart: unless-stopped
+    environment:
+      PORT: 8081
+      DATABASE_URL: "postgres://catalog_admin:catalog_secure_password@payment-postgres:5432/cineverse_catalog"
+    networks:
+      - core-data-net
+      - core-api-net
+    ports:
+      - "127.0.0.1:8081:8081"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    depends_on:
+      payment-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8081/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # [BFF GATEWAY] Edge Security, Rate Limiting & Auth Header Sanitization (SEC-01 & SEC-02)
   api-gateway:
     build:
       context: ../services/api-gateway
@@ -141,23 +163,48 @@ services:
     environment:
       PORT: 8090
       IDENTITY_SERVICE_URL: "http://identity-service:5001"
-      CATALOG_SERVICE_URL: "http://catalog-service:5002"
-      ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
+      CATALOG_SERVICE_URL: "http://catalog-service:8081"
+      ACTIVITY_SERVICE_URL: "http://core-service:5002"
+      PLAYBACK_SERVICE_URL: "http://core-service:5002"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
     networks:
       - core-api-net
       - payment-api-net
     ports:
-      - "127.0.0.1:8090:8090"
+      - "0.0.0.0:8090:8090"
     deploy:
       resources:
         limits:
           memory: 192M
     depends_on:
       - identity-service
+      - core-service
+      - payment-service
       - catalog-service
-      - user-activity-service
+
+  # [CONSUMER WEB APP] EJS Server-Side Rendered Client
+  web-app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: cineverse-web-app
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      GATEWAY_URL: "http://api-gateway:8090"
+      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+    networks:
+      - core-api-net
+    ports:
+      - "0.0.0.0:5000:5000"
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    depends_on:
+      - api-gateway
 
 networks:
   core-api-net:
@@ -181,8 +228,6 @@ networks:
     internal: true
 
 volumes:
-  mongo-data:
-    name: cineverse-mongo-data
   postgres-data:
     name: cineverse-postgres-data
   rabbitmq-data:

@@ -34,11 +34,40 @@ app.all(['/api/auth/upgrade-vip', '/api/payment/simulate-success'], (req, res) =
     });
 });
 
-// Helper forward headers cho proxy
+// Helper trích xuất Real Client IP (hỗ trợ Cloudflare, Nginx Reverse Proxy, direct IP)
+function extractClientIp(req) {
+    const cfIp = req.headers['cf-connecting-ip'];
+    const xForwardedFor = req.headers['x-forwarded-for'];
+    const xRealIp = req.headers['x-real-ip'];
+
+    if (cfIp) return cfIp.trim();
+    if (xForwardedFor) {
+        return xForwardedFor.split(',')[0].trim();
+    }
+    if (xRealIp) return xRealIp.trim();
+    return req.ip || req.socket?.remoteAddress || '127.0.0.1';
+}
+
+// Helper forward headers cho proxy - SEC-02 & IP Tracking:
+// Chỉ đính kèm identity header khi Gateway đã xác thực, luôn forward real IP và User-Agent
 function attachContextHeaders(proxyReq, req) {
-    if (req.headers['x-user-id']) proxyReq.setHeader('x-user-id', req.headers['x-user-id']);
-    if (req.headers['x-user-role']) proxyReq.setHeader('x-user-role', req.headers['x-user-role']);
-    if (req.headers['x-session-id']) proxyReq.setHeader('x-session-id', req.headers['x-session-id']);
+    proxyReq.removeHeader('x-user-id');
+    proxyReq.removeHeader('x-user-role');
+    proxyReq.removeHeader('x-session-id');
+
+    const clientIp = extractClientIp(req);
+    const userAgent = req.headers['user-agent'] || 'unknown';
+
+    proxyReq.setHeader('x-client-ip', clientIp);
+    proxyReq.setHeader('x-client-user-agent', userAgent);
+
+    if (req.user && req.user.id) {
+        proxyReq.setHeader('x-user-id', String(req.user.id));
+        proxyReq.setHeader('x-user-role', req.user.role || 'user');
+        if (req.user.sessionId) {
+            proxyReq.setHeader('x-session-id', req.user.sessionId);
+        }
+    }
     fixRequestBody(proxyReq, req);
 }
 
@@ -87,18 +116,28 @@ app.use('/api/preferences', authenticate(true), createProxyMiddleware({
     on: { proxyReq: attachContextHeaders }
 }));
 
-// 4. Payment Service Routes
-app.use('/api/payment', authenticate(false), createProxyMiddleware({
-    target: PAYMENT_SERVICE_URL,
+// 4. Playback Service Routes (G4)
+app.use('/api/playback', authenticate(false), createProxyMiddleware({
+    target: PLAYBACK_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
     changeOrigin: true,
     on: { proxyReq: attachContextHeaders }
 }));
 
-// 5. Webhook Ingress (SePay)
+// 5. Payment Service Routes (G5)
+app.use('/api/payment', authenticate(false), createProxyMiddleware({
+    target: PAYMENT_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+    changeOrigin: true,
+    on: { proxyReq: attachContextHeaders }
+}));
+
+// 6. Webhook Ingress (SePay)
 app.use('/webhooks/sepay', createProxyMiddleware({
     target: PAYMENT_SERVICE_URL,
+    pathRewrite: (path, req) => req.originalUrl,
     changeOrigin: true,
-    on: { proxyReq: fixRequestBody }
+    on: { proxyReq: attachContextHeaders }
 }));
 
 // Fallback 404 cho API chưa route

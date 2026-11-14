@@ -1,0 +1,91 @@
+registry_version: 1
+baseline_commit: 587e77ecfc456e260f1f24e1c1e29c7f0a405873
+language_target: Rust
+language_status: PROPOSED_NOT_IMPLEMENTED
+current:
+  legacy:
+    path: app.js
+    entrypoint: server.js
+    role: EJS web product, identity, catalog, player page, billing, activity and admin in one process
+    database: cineverse
+    source_status: SOURCE_OBSERVED
+  gateway:
+    path: services/api-gateway/src/server.js
+    role: JWT signature verification, proxy routing, selected bypass endpoint blocks
+    source_status: SOURCE_OBSERVED
+  identity:
+    path: services/identity-service/src/server.js
+    database: cineverse_identity
+    source_status: SOURCE_OBSERVED
+  catalog:
+    path: services/catalog-service/src/server.js
+    database: cineverse_catalog
+    source_status: SOURCE_OBSERVED
+  activity:
+    path: services/user-activity-service/src/server.js
+    database: cineverse_activity
+    source_status: SOURCE_OBSERVED
+target:
+  identity:
+    responsibility: Account, credentials, sessions, consent terms and verified authentication context
+    storage: PostgreSQL
+    excludes: Preferences and premium entitlement authority
+    extraction_order: 2
+  authorization:
+    responsibility: Subject-action-resource decisions, roles and policy version
+    storage: Neo4j
+    demo_strategy: Keep a module interface with deny-by-default role policy; deploy graph store when relationship policies are exercised
+    extraction_order: deferred
+  catalog:
+    responsibility: Movie and episode identities, publication, normalized provider metadata, private asset references
+    storage: MongoDB
+    extraction_order: 1
+  playback:
+    responsibility: Playback sessions, access orchestration and expiring playable URLs
+    storage: PostgreSQL
+    cache: Redis optional; never the source of entitlement truth
+    excludes: Billing entitlement writes and client-side-only paywall enforcement
+    extraction_order: 3
+  billing:
+    responsibility: Plans, orders, verified payments, subscriptions and premium entitlements
+    storage: PostgreSQL
+    excludes: Research coupon ledger
+    extraction_order: 4
+  activity:
+    responsibility: Watch progress, favorites and onboarding preferences
+    storage: PostgreSQL
+    extraction_order: 1
+  research:
+    responsibility: Studies, consent, survey responses, interviews, reward rules, ledger, coupons and redemptions
+    storage: PostgreSQL
+    excludes: Reward conditioned on positive feedback
+    extraction_order: 5
+  analytics:
+    responsibility: Consented typed events, pseudonymous aggregates, usage/cohort dashboard
+    storage: ClickHouse
+    excludes: Raw passwords, tokens, provider URLs and interview/feedback free text
+    extraction_order: 5
+  gateway:
+    responsibility: Public API allowlist, verified authentication context, rate limits, correlation IDs, timeout/error mapping
+    storage: none
+    extraction_order: 6
+  provider-adapter:
+    responsibility: Validate vendor wire payload, map to internal DTO or quarantine
+    storage: none
+  payment-adapter:
+    responsibility: Provider-specific raw request authentication and normalized payment facts
+    storage: none
+  storage-adapter:
+    responsibility: Sign controlled assets with expiry; reject unsupported external sources
+    storage: object storage
+deployment_note: These are logical modules and contracts; this file does not require one new process/container per module for the first Rust demo.
+client_boundaries:
+  web:
+    current: EJS and public/js; same-origin fetch and cookie authentication
+    target: Secure HttpOnly cookie; CSRF + Origin validation for state changes; JSON DTO consumer
+  native:
+    current: No native app implementation found
+    target: Bearer token in Authorization header; OS secure token storage; same versioned domain DTOs
+  admin:
+    current: EJS admin routes within legacy process
+    target: Explicit privileged endpoints with policy decision and audit; never privileged because caller sends x-user-role

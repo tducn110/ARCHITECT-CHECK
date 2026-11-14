@@ -1,13 +1,29 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
+const bffService = require('../services/bffService');
 
 const COOKIE_NAME = 'cineverse_token';
 
-const COOKIE_OPTIONS = {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 ngày
+/**
+ * Helper xác định Cookie Options tuân thủ Contract Security (SEC-02, RFC 6265bis)
+ * - Trong môi trường HTTPS / Production có SSL Reverse Proxy: Bắt buộc `secure: true`
+ * - Cho phép ghi đè thông qua biến môi trường COOKIE_SECURE (nếu set 'true' hoặc 'false')
+ * - Nếu là HTTP thuần (không có TLS), hạ cờ `secure: false` để tránh trình duyệt drop cookie theo RFC 6265bis
+ */
+const getCookieOptions = (req) => {
+    const isHttps = req ? (req.secure || req.headers['x-forwarded-proto'] === 'https') : false;
+    let secure = isHttps;
+
+    if (process.env.COOKIE_SECURE !== undefined) {
+        secure = process.env.COOKIE_SECURE === 'true';
+    }
+
+    return {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure,
+        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 ngày
+    };
 };
 
 const getJwtSecret = () => {
@@ -33,14 +49,26 @@ const checkUser = async (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, getJwtSecret());
-        const user = await User.findById(decoded.id).select('-password');
+        let user = null;
+
+        // 1. Kiểm tra qua Identity Service thông qua Gateway
+        try {
+            const bffRes = await bffService.getCurrentUser(req);
+            if (bffRes && bffRes.success && bffRes.user) {
+                user = bffRes.user;
+                user._id = user.id;
+            }
+        } catch (_) {}
+
+        // Fallback kiểm tra local model (cho test v1)
+        if (!user) {
+            try {
+                user = await User.findById(decoded.id).select('-password');
+            } catch (_) {}
+        }
 
         if (!user || user.isBlocked) {
-            res.clearCookie(COOKIE_NAME, {
-                httpOnly: true,
-                sameSite: 'lax',
-                secure: process.env.NODE_ENV === 'production'
-            });
+            res.clearCookie(COOKIE_NAME, getCookieOptions(req));
             req.user = null;
             res.locals.user = null;
             return next();
@@ -51,14 +79,12 @@ const checkUser = async (req, res, next) => {
 
         const isTokenSessionValid = typeof tokenSessionId === 'string' && tokenSessionId.length > 0;
         const isDbSessionActive = typeof currentSessionId === 'string' && currentSessionId.length > 0;
+        // Bắt buộc tuân thủ Single Active Session Invariant (SEC-02):
+        // Token session ID bắt buộc phải trùng khớp với session ID đang hoạt động trong DB
         const isSessionValid = isTokenSessionValid && isDbSessionActive && tokenSessionId === currentSessionId;
 
         if (!isSessionValid) {
-            res.clearCookie(COOKIE_NAME, {
-                httpOnly: true,
-                sameSite: 'lax',
-                secure: process.env.NODE_ENV === 'production'
-            });
+            res.clearCookie(COOKIE_NAME, getCookieOptions(req));
             req.user = null;
             res.locals.user = null;
 
@@ -71,7 +97,11 @@ const checkUser = async (req, res, next) => {
 
         if (user.isVip && user.vipExpiresAt && new Date() > user.vipExpiresAt) {
             user.isVip = false;
-            await User.findByIdAndUpdate(user._id, { isVip: false });
+            try {
+                if (User && require('mongoose').connection.readyState === 1) {
+                    await User.findByIdAndUpdate(user._id || user.id, { isVip: false });
+                }
+            } catch (_) {}
         }
 
         req.sessionId = tokenSessionId;
@@ -79,11 +109,7 @@ const checkUser = async (req, res, next) => {
         res.locals.user = user;
     } catch (_err) {
         // Token hết hạn hoặc không hợp lệ -> xóa cookie
-        res.clearCookie(COOKIE_NAME, {
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production'
-        });
+        res.clearCookie(COOKIE_NAME, getCookieOptions(req));
         req.user = null;
         res.locals.user = null;
     }
@@ -188,7 +214,8 @@ const requireAdmin = (req, res, next) => {
 
 module.exports = {
     COOKIE_NAME,
-    COOKIE_OPTIONS,
+    COOKIE_OPTIONS: getCookieOptions(),
+    getCookieOptions,
     getJwtSecret,
     checkUser,
     requireAuth,

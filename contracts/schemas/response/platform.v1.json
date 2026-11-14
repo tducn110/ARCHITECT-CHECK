@@ -1,0 +1,1295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cineverse.invalid/response/platform.v1.json",
+  "$defs": {
+    "ID-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "status",
+        "createdAt"
+      ],
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "PROPOSED ID-01 output. Excludes persistence-only fields and secrets."
+    },
+    "ID-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionId",
+        "expiresAt",
+        "authentication"
+      ],
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "authentication": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "transport"
+          ],
+          "properties": {
+            "transport": {
+              "type": "string",
+              "enum": [
+                "cookie",
+                "bearer"
+              ]
+            },
+            "accessToken": {
+              "type": "string",
+              "minLength": 20
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "transport": {
+                    "const": "cookie"
+                  }
+                },
+                "required": [
+                  "transport"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "accessToken"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "transport": {
+                    "const": "bearer"
+                  }
+                },
+                "required": [
+                  "transport"
+                ]
+              },
+              "then": {
+                "required": [
+                  "accessToken"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "description": "PROPOSED ID-02 output. Excludes persistence-only fields and secrets."
+    },
+    "ID-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revoked"
+      ],
+      "properties": {
+        "revoked": {
+          "const": true
+        }
+      },
+      "description": "PROPOSED ID-03 output. Excludes persistence-only fields and secrets."
+    },
+    "AZ-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "reasonCode",
+        "policyVersion"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "reasonCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "description": "PROPOSED AZ-01 output. Excludes persistence-only fields and secrets."
+    },
+    "CAT-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "nextCursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "movieId",
+              "title",
+              "genres",
+              "publicationStatus",
+              "isPremium",
+              "episodes"
+            ],
+            "properties": {
+              "movieId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "genres": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "maxItems": 10
+              },
+              "publicationStatus": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "published",
+                  "hidden"
+                ]
+              },
+              "isPremium": {
+                "type": "boolean"
+              },
+              "episodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "episodeId",
+                    "movieId",
+                    "name",
+                    "episodeNumber",
+                    "available"
+                  ],
+                  "properties": {
+                    "episodeId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "movieId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "episodeNumber": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "available": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "maxItems": 1000
+              }
+            }
+          },
+          "maxItems": 50
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "PROPOSED CAT-01 output. Excludes persistence-only fields and secrets."
+    },
+    "CAT-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "movie",
+        "availability"
+      ],
+      "properties": {
+        "movie": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "movieId",
+            "title",
+            "genres",
+            "publicationStatus",
+            "isPremium",
+            "episodes"
+          ],
+          "properties": {
+            "movieId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "genres": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "maxItems": 10
+            },
+            "publicationStatus": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published",
+                "hidden"
+              ]
+            },
+            "isPremium": {
+              "type": "boolean"
+            },
+            "episodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "episodeId",
+                  "movieId",
+                  "name",
+                  "episodeNumber",
+                  "available"
+                ],
+                "properties": {
+                  "episodeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "movieId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "episodeNumber": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "available": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "maxItems": 1000
+            }
+          }
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        }
+      },
+      "description": "PROPOSED CAT-02 output. Excludes persistence-only fields and secrets."
+    },
+    "CAT-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "movieId",
+        "ingestionStatus"
+      ],
+      "properties": {
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+        },
+        "ingestionStatus": {
+          "type": "string",
+          "enum": [
+            "created",
+            "updated",
+            "quarantined"
+          ]
+        }
+      },
+      "description": "PROPOSED CAT-03 output. Excludes persistence-only fields and secrets."
+    },
+    "PLAY-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionId",
+        "manifestUrl",
+        "expiresAt",
+        "availableQualities"
+      ],
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "manifestUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "availableQualities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "480p",
+              "720p",
+              "1080p",
+              "2160p"
+            ]
+          },
+          "maxItems": 4,
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "description": "PROPOSED PLAY-01 output. Excludes persistence-only fields and secrets."
+    },
+    "ACT-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "positionSeconds",
+        "updatedAt",
+        "version"
+      ],
+      "properties": {
+        "positionSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "PROPOSED ACT-01 output. Excludes persistence-only fields and secrets."
+    },
+    "ACT-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "movieId",
+        "createdAt"
+      ],
+      "properties": {
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "PROPOSED ACT-02 output. Excludes persistence-only fields and secrets."
+    },
+    "BILL-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plans",
+        "currency"
+      ],
+      "properties": {
+        "plans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "planId",
+              "name",
+              "amountMinor",
+              "currency",
+              "durationDays"
+            ],
+            "properties": {
+              "planId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "amountMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "const": "VND"
+              },
+              "durationDays": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "maxItems": 50
+        },
+        "currency": {
+          "const": "VND"
+        }
+      },
+      "description": "PROPOSED BILL-01 output. Excludes persistence-only fields and secrets."
+    },
+    "BILL-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orderId",
+        "status"
+      ],
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "completed",
+            "failed"
+          ]
+        },
+        "checkoutUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      },
+      "description": "PROPOSED BILL-02 output. Excludes persistence-only fields and secrets."
+    },
+    "BILL-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "received"
+      ],
+      "properties": {
+        "received": {
+          "const": true
+        }
+      },
+      "description": "PROPOSED BILL-03 output. Excludes persistence-only fields and secrets."
+    },
+    "RES-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submissionId",
+        "status"
+      ],
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "submitted",
+            "pending_review"
+          ]
+        }
+      },
+      "description": "PROPOSED RES-01 output. Excludes persistence-only fields and secrets."
+    },
+    "RES-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rewardEntryId",
+        "status"
+      ],
+      "properties": {
+        "rewardEntryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "granted",
+            "already_granted",
+            "ineligible"
+          ]
+        }
+      },
+      "description": "PROPOSED RES-02 output. Excludes persistence-only fields and secrets."
+    },
+    "AN-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "eventId"
+      ],
+      "properties": {
+        "accepted": {
+          "const": true
+        },
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "description": "PROPOSED AN-01 output. Excludes persistence-only fields and secrets."
+    },
+    "ADM-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "movieId",
+        "status",
+        "version"
+      ],
+      "properties": {
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published",
+            "hidden"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "PROPOSED ADM-01 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectId",
+        "sessionId",
+        "scopes"
+      ],
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 100
+        }
+      },
+      "description": "PROPOSED INT-01 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "reasonCode",
+        "policyVersion"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "reasonCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "description": "PROPOSED INT-02 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "validUntil",
+        "reasonCode"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "validUntil": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "description": "PROPOSED INT-03 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "episodeId",
+        "movieId",
+        "sourceRef",
+        "availableQualities",
+        "published"
+      ],
+      "properties": {
+        "episodeId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Opaque Catalog ID; existing ObjectId/string preserved. TMDB ID is a separate provider identifier."
+        },
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "availableQualities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "480p",
+              "720p",
+              "1080p",
+              "2160p"
+            ]
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "published": {
+          "type": "boolean"
+        }
+      },
+      "description": "PROPOSED INT-04 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-05": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestUrl",
+        "expiresAt"
+      ],
+      "properties": {
+        "manifestUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "PROPOSED INT-05 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-06": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerRef",
+        "checkoutUrl"
+      ],
+      "properties": {
+        "providerRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checkoutUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      },
+      "description": "PROPOSED INT-06 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-07": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "providerMovieId",
+        "title",
+        "genres",
+        "episodes"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "providerMovieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "genres": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 10
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "providerEpisodeId",
+              "name",
+              "sourceRef"
+            ],
+            "properties": {
+              "providerEpisodeId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "sourceRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "maxItems": 1000
+        }
+      },
+      "description": "PROPOSED INT-07 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-08": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "sequence",
+        "duplicate"
+      ],
+      "properties": {
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "duplicate": {
+          "type": "boolean"
+        }
+      },
+      "description": "PROPOSED INT-08 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-09": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "sequence",
+        "duplicate"
+      ],
+      "properties": {
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "duplicate": {
+          "type": "boolean"
+        }
+      },
+      "description": "PROPOSED INT-09 output. Excludes persistence-only fields and secrets."
+    },
+    "INT-10": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "persisted",
+        "consumerAck"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "persisted": {
+          "const": true
+        },
+        "consumerAck": {
+          "const": true
+        }
+      },
+      "description": "PROPOSED INT-10 output. Excludes persistence-only fields and secrets."
+    },
+    "ID-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "email",
+        "status"
+      ],
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending"
+          ]
+        }
+      },
+      "description": "PROPOSED ID-04 output. Excludes persistence-only fields and secrets."
+    },
+    "ID-05": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "genres",
+        "age",
+        "updatedAt"
+      ],
+      "properties": {
+        "genres": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 5,
+          "minItems": 3,
+          "uniqueItems": true
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "PROPOSED ID-05 output. Excludes persistence-only fields and secrets."
+    },
+    "ACT-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "nextCursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "episodeId",
+              "positionSeconds",
+              "updatedAt",
+              "version"
+            ],
+            "properties": {
+              "episodeId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "positionSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "maxItems": 50
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "PROPOSED ACT-03 output. Excludes persistence-only fields and secrets."
+    },
+    "ACT-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "removed"
+      ],
+      "properties": {
+        "removed": {
+          "const": true
+        }
+      },
+      "description": "PROPOSED ACT-04 output. Excludes persistence-only fields and secrets."
+    },
+    "RES-03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interviewId",
+        "status"
+      ],
+      "properties": {
+        "interviewId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed"
+          ]
+        }
+      },
+      "description": "PROPOSED RES-03 output. Excludes persistence-only fields and secrets."
+    },
+    "RES-04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "redemptionId",
+        "status"
+      ],
+      "properties": {
+        "redemptionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "redeemed",
+            "already_redeemed"
+          ]
+        }
+      },
+      "description": "PROPOSED RES-04 output. Excludes persistence-only fields and secrets."
+    },
+    "RES-05": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entries"
+      ],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rewardEntryId",
+              "rewardType",
+              "couponId",
+              "status"
+            ],
+            "properties": {
+              "rewardEntryId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rewardType": {
+                "type": "string",
+                "enum": [
+                  "registration",
+                  "interview",
+                  "contribution",
+                  "bug_report",
+                  "beta_testing"
+                ]
+              },
+              "couponId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "issued",
+                  "redeemed",
+                  "expired"
+                ]
+              }
+            }
+          },
+          "maxItems": 100
+        }
+      },
+      "description": "PROPOSED RES-05 output. Excludes persistence-only fields and secrets."
+    },
+    "AN-02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asOf",
+        "metrics"
+      ],
+      "properties": {
+        "asOf": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "activeUsers",
+            "playbackStarts",
+            "feedbackSubmissions",
+            "retentionD1"
+          ],
+          "properties": {
+            "activeUsers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "playbackStarts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "feedbackSubmissions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retentionD1": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "description": "PROPOSED AN-02 output. Excludes persistence-only fields and secrets."
+    },
+    "Problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "status",
+        "detail",
+        "instance",
+        "code",
+        "requestId"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "instance": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_INPUT",
+            "UNAUTHENTICATED",
+            "ACCESS_DENIED",
+            "SUBSCRIPTION_REQUIRED",
+            "CONTENT_UNAVAILABLE",
+            "CONFLICT",
+            "PROVIDER_UNAVAILABLE",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    }
+  }
+}
