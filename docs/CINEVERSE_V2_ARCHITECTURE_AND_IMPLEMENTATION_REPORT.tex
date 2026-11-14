@@ -325,30 +325,30 @@ Hệ thống CineVerse ban đầu được xây dựng theo mô hình Monolith t
 \begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=3pt,title=\textbf{Sơ Đồ Rủi Ro Kiến Trúc CineVerse v1 (Monolith)}]
 \centering
 \begin{tikzpicture}[
-  node distance=0.52cm,
-  font=\sffamily\small,
-  client/.style={rectangle, draw=secondaryNavy, fill=calloutBg, rounded corners=3pt, minimum width=6.2cm, minimum height=0.62cm, align=center, font=\bfseries\small},
-  monolith/.style={rectangle, draw=warningBorder, fill=warningBg, rounded corners=3pt, minimum width=13cm, minimum height=1.45cm, align=center},
-  mod/.style={rectangle, draw=warningBorder!80!black, fill=white, rounded corners=2pt, minimum width=2.15cm, minimum height=0.58cm, font=\scriptsize\bfseries, align=center},
-  db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray!80!black, fill=codeBg, minimum width=6.2cm, minimum height=0.75cm, align=center, font=\bfseries\small},
+  font=\sffamily,
+  client/.style={rectangle, draw=secondaryNavy, fill=calloutBg, rounded corners=3pt, minimum width=7.2cm, minimum height=0.65cm, align=center, font=\bfseries\small},
+  monolith/.style={rectangle, draw=warningBorder, fill=warningBg, rounded corners=4pt, minimum width=13.6cm, minimum height=2.35cm},
+  mod/.style={rectangle, draw=warningBorder!80!black, fill=white, rounded corners=2pt, minimum width=2.2cm, minimum height=0.7cm, font=\scriptsize, align=center},
+  db/.style={cylinder, shape border rotate=90, aspect=0.22, draw=gray!80!black, fill=codeBg, minimum width=7.8cm, minimum height=0.85cm, align=center, font=\bfseries\small},
   flow/.style={-{Stealth[length=2.2mm]}, thick, color=primaryNavy}
 ]
   \node[client] (client) {Client / Browser / Mobile App};
   
-  \node[monolith, below=0.52cm of client] (mono) {};
-  \node[below=0.08cm of mono.north, font=\small\bfseries\color{primaryNavy}] {Single Node.js Process: \texttt{core-service}};
-  \node[above=0.06cm of mono.south, font=\scriptsize\itshape\color{accentOrange}] {Chung 1 Event Loop, V8 Garbage Collector \& Bộ Nhớ Heap (Single Point of Failure)};
+  \node[monolith, below=0.8cm of client] (mono) {};
+  \node[below=0.18cm of mono.north, font=\small\bfseries\color{primaryNavy}] {Single Node.js Process: \texttt{core-service}};
   
-  \node[mod] at ($(mono.center) + (-4.5, -0.05)$) (m1) {Auth Module};
-  \node[mod] at ($(mono.center) + (-2.25, -0.05)$) (m2) {Catalog Module};
-  \node[mod] at ($(mono.center) + (0, -0.05)$) (m3) {Payment Module};
-  \node[mod] at ($(mono.center) + (2.25, -0.05)$) (m4) {Activity Module};
-  \node[mod] at ($(mono.center) + (4.5, -0.05)$) (m5) {Playback Module};
+  \node[mod] at ($(mono.center) + (-4.8, 0)$) (m1) {\textbf{Auth}\\[-1pt]\tiny Module};
+  \node[mod] at ($(mono.center) + (-2.4, 0)$) (m2) {\textbf{Catalog}\\[-1pt]\tiny Module};
+  \node[mod] at ($(mono.center) + (0, 0)$) (m3) {\textbf{Payment}\\[-1pt]\tiny Module};
+  \node[mod] at ($(mono.center) + (2.4, 0)$) (m4) {\textbf{Activity}\\[-1pt]\tiny Module};
+  \node[mod] at ($(mono.center) + (4.8, 0)$) (m5) {\textbf{Playback}\\[-1pt]\tiny Module};
   
-  \node[db, below=0.52cm of mono] (db) {Shared Database: \texttt{cineverse\_core} (PostgreSQL / MongoDB)};
+  \node[above=0.15cm of mono.south, font=\scriptsize\itshape\color{accentOrange}] {Chung 1 Event Loop, V8 Garbage Collector \& Bộ Nhớ Heap (Single Point of Failure)};
   
-  \draw[flow] (client) -- node[right, font=\scriptsize, text=primaryNavy] {HTTP Requests} (mono);
-  \draw[flow] (mono) -- node[right, font=\scriptsize, text=primaryNavy] {Chung Kết Nối Database (Cross-Module Queries \& Locks)} (db);
+  \node[db, below=0.95cm of mono] (db) {Shared Database: \texttt{cineverse\_core} (PostgreSQL / MongoDB)};
+  
+  \draw[flow] (client) -- node[right=4pt, font=\scriptsize, text=primaryNavy] {HTTP Requests} (mono);
+  \draw[flow] (mono) -- node[right=6pt, font=\scriptsize, align=left, text=primaryNavy] {Chung kết nối Database\\(Cross-module queries \& locks)} (db);
 \end{tikzpicture}
 \end{tcolorbox}
 \caption{Mô hình nguyên khối CineVerse v1 với điểm nghẽn tập trung và nguy cơ sập dây chuyền.}
@@ -476,40 +476,40 @@ Hệ thống CineVerse v2 sau khi hiện thực hóa hoàn chỉnh bao gồm cá
 \centering
 \begin{tikzpicture}[
   font=\sffamily\small,
-  node distance=0.55cm,
   client/.style={rectangle, draw=secondaryNavy, fill=calloutBg, rounded corners=3pt, minimum width=8.5cm, minimum height=0.65cm, align=center, font=\bfseries\small},
-  edge/.style={rectangle, draw=secondaryNavy, fill=calloutBg!50!white, rounded corners=3pt, minimum width=11cm, minimum height=0.65cm, align=center, font=\small},
-  bff/.style={rectangle, draw=calloutBorder, fill=calloutBg, rounded corners=3pt, minimum width=11cm, minimum height=0.65cm, align=center, font=\bfseries\small},
-  svc/.style={rectangle, draw=primaryNavy, fill=white, rounded corners=2pt, minimum width=2.4cm, minimum height=0.75cm, align=center, font=\scriptsize},
-  db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray!80!black, fill=codeBg, minimum width=2.3cm, minimum height=0.65cm, align=center, font=\tiny\bfseries},
+  edge/.style={rectangle, draw=secondaryNavy, fill=calloutBg!50!white, rounded corners=3pt, minimum width=12cm, minimum height=0.65cm, align=center, font=\small},
+  bff/.style={rectangle, draw=calloutBorder, fill=calloutBg, rounded corners=3pt, minimum width=12cm, minimum height=0.65cm, align=center, font=\bfseries\small},
+  svc/.style={rectangle, draw=primaryNavy, fill=white, rounded corners=2pt, minimum width=2.2cm, minimum height=0.75cm, align=center, font=\scriptsize},
+  db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray!80!black, fill=codeBg, minimum width=2.2cm, minimum height=0.85cm, align=center, font=\tiny\bfseries},
   flow/.style={-{Stealth[length=2mm]}, thick, color=primaryNavy}
 ]
   \node[client] (client) {Client Browser / PWA / Mobile (Internet / Tailscale Funnel)};
-  \node[edge, below=0.4cm of client] (nginx) {Host Nginx Reverse Proxy (Cổng 7680/80 - SSL \& OWASP Headers)};
-  \node[bff, below=0.4cm of nginx] (gw) {API Gateway BFF (127.0.0.1:8090 - Session Auth \& Ed25519 Token)};
+  \node[edge, below=0.45cm of client] (nginx) {Host Nginx Reverse Proxy (Cổng 7680/80 - SSL \& OWASP Headers)};
+  \node[bff, below=0.45cm of nginx] (gw) {API Gateway BFF (127.0.0.1:8090 - Session Auth \& Ed25519 Token)};
 
-  % 5 Services
-  \node[svc] at (-5.0, -3.0) (s1) {\textbf{Identity Svc}\\Rust :5001};
-  \node[svc] at (-2.5, -3.0) (s2) {\textbf{Catalog Svc}\\Rust :8081};
-  \node[svc] at (0, -3.0) (s3) {\textbf{Activity Svc}\\Rust :5003};
-  \node[svc] at (2.5, -3.0) (s4) {\textbf{Playback Svc}\\Rust :5004};
-  \node[svc] at (5.0, -3.0) (s5) {\textbf{Payment Svc}\\Rust (Internal)};
+  % 5 Services placed below gw with clean spacing
+  \node[svc, below=0.85cm of gw.south, xshift=-4.8cm] (s1) {\textbf{Identity Svc}\\Rust :5001};
+  \node[svc, below=0.85cm of gw.south, xshift=-2.4cm] (s2) {\textbf{Catalog Svc}\\Rust :8081};
+  \node[svc, below=0.85cm of gw.south]                (s3) {\textbf{Activity Svc}\\Rust :5003};
+  \node[svc, below=0.85cm of gw.south, xshift=2.4cm]  (s4) {\textbf{Playback Svc}\\Rust :5004};
+  \node[svc, below=0.85cm of gw.south, xshift=4.8cm]  (s5) {\textbf{Payment Svc}\\Rust (Internal)};
 
   % 5 DBs
-  \node[db, below=0.4cm of s1] (db1) {\texttt{cineverse\_}\\\texttt{identity}};
-  \node[db, below=0.4cm of s2] (db2) {\texttt{cineverse\_}\\\texttt{catalog}};
-  \node[db, below=0.4cm of s3] (db3) {\texttt{cineverse\_}\\\texttt{activity}};
-  \node[db, below=0.4cm of s4] (db4) {\texttt{cineverse\_}\\\texttt{playback}};
-  \node[db, below=0.4cm of s5] (db5) {\texttt{cineverse\_}\\\texttt{payment}};
+  \node[db, below=0.45cm of s1] (db1) {\texttt{cineverse\_}\\[-1pt]\texttt{identity}};
+  \node[db, below=0.45cm of s2] (db2) {\texttt{cineverse\_}\\[-1pt]\texttt{catalog}};
+  \node[db, below=0.45cm of s3] (db3) {\texttt{cineverse\_}\\[-1pt]\texttt{activity}};
+  \node[db, below=0.45cm of s4] (db4) {\texttt{cineverse\_}\\[-1pt]\texttt{playback}};
+  \node[db, below=0.45cm of s5] (db5) {\texttt{cineverse\_}\\[-1pt]\texttt{payment}};
 
   \draw[flow] (client) -- (nginx);
   \draw[flow] (nginx) -- (gw);
   
-  \draw[flow] (gw.south) -- (s1.north);
-  \draw[flow] (gw.south) -- (s2.north);
-  \draw[flow] (gw.south) -- (s3.north);
-  \draw[flow] (gw.south) -- (s4.north);
-  \draw[flow] (gw.south) -- (s5.north);
+  % Clean parallel vertical arrows from gw.south directly down to each service
+  \draw[flow] (gw.south -| s1.north) -- (s1.north);
+  \draw[flow] (gw.south -| s2.north) -- (s2.north);
+  \draw[flow] (gw.south -| s3.north) -- (s3.north);
+  \draw[flow] (gw.south -| s4.north) -- (s4.north);
+  \draw[flow] (gw.south -| s5.north) -- (s5.north);
 
   \draw[flow] (s1) -- (db1);
   \draw[flow] (s2) -- (db2);
@@ -802,16 +802,16 @@ Chính sách sao lưu của CineVerse v2 tuân thủ tiêu chuẩn bảo vệ d�
 \begin{tcolorbox}[colback=white,colframe=primaryNavy,arc=3pt,title=\textbf{Quy Trình Tự Động Hóa Sao Lưu \& Mã Hóa Lên Google Drive}]
 \centering
 \begin{tikzpicture}[
-  node distance=0.35cm,
+  node distance=0.42cm,
   font=\sffamily\small,
-  stepnode/.style={rectangle, draw=primaryNavy, fill=calloutBg, rounded corners=3pt, text width=12cm, minimum height=0.62cm, align=center},
-  arrow/.style={-{Stealth[length=2mm]}, thick, color=primaryNavy}
+  stepnode/.style={rectangle, draw=primaryNavy, fill=calloutBg, rounded corners=3pt, text width=12.5cm, minimum height=0.68cm, align=center},
+  arrow/.style={-{Stealth[length=2.2mm]}, thick, color=primaryNavy}
 ]
   \node[stepnode] (s1) {\textbf{1. Trích Xuất Dữ Liệu:} \texttt{pg\_dump} độc lập 5 databases + \texttt{pg\_dumpall} full cluster};
-  \node[stepnode, below=of s1] (s2) {\textbf{2. Nén \& Mã Hóa Đối Xứng:} Nén \texttt{gzip} $\rightarrow$ Mã hóa \texttt{GPG AES-256} với passphrase an toàn};
-  \node[stepnode, below=of s2] (s3) {\textbf{3. Tải Lên Đám Mây:} Đồng bộ qua \texttt{rclone} lên \texttt{gdrive:Backups/CineVerse/<timestamp>/}};
-  \node[stepnode, below=of s3] (s4) {\textbf{4. Xóa Sạch Cục Bộ (Zero Retention):} \texttt{shred -u} ghi đè \& xóa vĩnh viễn tệp tạm trên host};
-  \node[stepnode, below=of s4] (s5) {\textbf{5. Quản Lý Vòng Đời:} Tự động dọn dẹp các bản sao lưu quá 14 ngày trên Google Drive};
+  \node[stepnode, below=0.42cm of s1] (s2) {\textbf{2. Nén \& Mã Hóa Đối Xứng:} Nén \texttt{gzip} $\rightarrow$ Mã hóa \texttt{GPG AES-256} với passphrase an toàn};
+  \node[stepnode, below=0.42cm of s2] (s3) {\textbf{3. Tải Lên Đám Mây:} Đồng bộ qua \texttt{rclone} lên \texttt{gdrive:Backups/CineVerse/<timestamp>/}};
+  \node[stepnode, below=0.42cm of s3] (s4) {\textbf{4. Xóa Sạch Cục Bộ (Zero Retention):} \texttt{shred -u} ghi đè \& xóa vĩnh viễn tệp tạm trên host};
+  \node[stepnode, below=0.42cm of s4] (s5) {\textbf{5. Quản Lý Vòng Đời:} Tự động dọn dẹp các bản sao lưu quá 14 ngày trên Google Drive};
 
   \draw[arrow] (s1) -- (s2);
   \draw[arrow] (s2) -- (s3);
@@ -961,6 +961,7 @@ docker compose -f deploy/docker-compose.yml restart playback-service
   \end{lstlisting}
 \end{enumerate}
 
+\clearpage
 \section{Xử Lý Các Sự Cố Điển Hình (Troubleshooting)}
 
 \begin{securityalert}[Sự Cố 1: Lỗi Cạn Kiệt Connection Pool Cơ Sở Dữ Liệu]
