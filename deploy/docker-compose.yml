@@ -245,7 +245,6 @@ services:
           memory: 192M
     depends_on:
       - identity-service
-      - core-service
       - payment-service
       - catalog-service
       - user-activity-service
