@@ -11,11 +11,11 @@
     "routes/movieRoutes.js": "815549712cc480b5c620efaae427b4c97936b244fc0a33d345b6e5cdf1c11fde",
     "routes/paymentRoutes.js": "f8d500e03744ab06cb646b98a85f3e0cc07d362eb55b02e6225e390d8945aad0",
     "routes/watchHistoryRoutes.js": "0c617270b48f7816a62d1438dcecd0de78fe2cc9a09cce3fe43ed9b12043b6c2",
-    "services/api-gateway/src/server.js": "f3ad03fc3816b45ecc304c28cd68e49dbdb21c7d057ed6111e4a6e2d29d14360",
+    "services/api-gateway/src/server.js": "d12b8ea60cc8fe8d30f10f995b1c7001df614be071550eb07b89a08e4a0288c2",
     "services/catalog-service/src/routes/catalogRoutes.js": "52e902fe79bfd038710adaf2f8a81d5c57f014938e32fd4e76427e1f363388f0",
     "services/catalog-service/src/server.js": "184a2da846710ea9cd75bb288665577a087ff2fe6b2f55dda01d22b104c94ca1",
     "services/identity-service/src/routes/identityRoutes.js": "e916c2ea8728116607ebfeb6bb60a1d5b988578c70c025bc8ec37ca710b7ec57",
-    "services/identity-service/src/server.js": "ffdc16624ac9a859e402ce9618347f85b2c03535ad056bc8ea1abfd951a50b93",
+    "services/identity-service/src/server.js": "68431b8f74504513ca8570d92fe2750458379b1050adc7001418f6cd474366c0",
     "services/user-activity-service/src/routes/activityRoutes.js": "c3d6380733d639dc1dfea0363b0e8f04787c56a051b46d78e9c22a996964122e",
     "services/user-activity-service/src/server.js": "14496233c17a85a38fc0108396956837868f69af6351e5ebc9f9bfd8a672490e",
     "public/js/admin.js": "b4913e69a6fab9c9ae5dd574f5a0354559a39c69e33083cc1313b7a0cff5eadd",
@@ -77,22 +77,23 @@
     "services/user-activity-service/src/models/watchHistoryModel.js": "9f6bad20be1aaf237b2af7cb7dd86ea9f0664ebb4de83bfb505db7b0812f5612",
     "controllers/adminController.js": "b8fb56628f6eedf9a4c7d393ea14695b975809177cbcacc5528472c71210d15a",
     "controllers/assistantController.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "controllers/authController.js": "9fd03eb3243cb0e985ccfdd4ca7601b3e92b9129fcda49d076c62f91b1d73369",
-    "controllers/favoriteController.js": "85fb20ff6b0030e35c224b5fab04d1ed51d178b173f88db4872ac0b1bcfc8e1f",
+    "controllers/authController.js": "c52848a1095dab59908c0aa6c3bf10573b7b906b3be6070aa5827cdd92bac50c",
+    "controllers/favoriteController.js": "04a5fa4f8e4dba8f243f6944bff4c9a46485191629fd8543ee9f03d8f2c1f3ac",
     "controllers/libraryController.js": "984274acc59c11e98eebe8ec0fa799b5b25c0dd00c91274a547822d61dd9ba86",
-    "controllers/movieController.js": "386cfebd262dc7934582fcab62c11c6156f1ce7305198833d4776b45aa916591",
-    "controllers/paymentController.js": "f197f7eb0a54786034c6089a156d5d9aa3e4a792634249722bbcf2fd7c9fadf8",
-    "controllers/watchHistoryController.js": "eecc926fb7ecb499b5c4d68f56eee8d3d19f43195d58ea3870a6a6fa74e82ba7",
+    "controllers/movieController.js": "34578e894524a63e2e2f792ed6117d38cf6d895358c3925dc8c6a03dcb7ffffc",
+    "controllers/paymentController.js": "a61142a55fe411120b90f3bf021d41688d487266c9a30c9d1e3bd111662b578f",
+    "controllers/watchHistoryController.js": "037bbef9a69d80b9750125a138894b77b36648662f1672dc04340e5238e00035",
     "config/db.js": "bf21ac80696075fa9dd3bf4980e02bb62a2de9c8dd0b28906619a68e3003607e",
     "config/supabase.js": "54175d56e9ddfb44edf77a1240f91731bfd4c6af4573fd44c35125f03577c42e",
     "middlewares/adminMiddleware.js": "d01866582f00c48557a86c3ab4d1da8bfc55b9d0178b94b67eb7e82d9511c7e6",
-    "middlewares/authMiddleware.js": "9ef1e36d512a4518d95fd759fa3ddc55101243187bbd885570ff887b2070dd0b",
+    "middlewares/authMiddleware.js": "772688d964a23fa0f306a4d3f8ed36cf366d9b9952a4231f5af4efea6bd24b7b",
     "middlewares/errorHandler.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "middlewares/validateMiddleware.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "services/api-gateway/src/middleware/authMiddleware.js": "48037b60723b298fd9b71258e23ad6a5261e885749f9bb8a0c89516f718c9258",
+    "services/api-gateway/src/middleware/authMiddleware.js": "372cdb14184e6235ec91a7e17e5a4ca0f98e686ff8cac83a8a2fb5c5cea92c11",
     "services/catalog-service/src/controllers/catalogController.js": "abf4b5992280c8038201d41d32ea82b5eed70ee48674a22a743dbba320caadc5",
-    "services/identity-service/src/controllers/identityController.js": "2a6081082088ab021e75db739cf4fa20a864462e09b696b392ed5f35233f675c",
-    "services/identity-service/src/events/paymentConsumer.js": "16df317196827f575373c78f8a0bf27c6511e842f5c96d471a3e9177819f20b9",
+    "services/identity-service/src/config/db.js": "3760b81836cc8c8d33a74517773f3bb7ae86236447ef02fff7d41de447a32a4f",
+    "services/identity-service/src/controllers/identityController.js": "726a0899d42cd0b98543e5b00542c2898c6c0497083c6af7690d7030ef21976b",
+    "services/identity-service/src/events/paymentConsumer.js": "d1f0194181100417f9506faa63a192a6297ea833e4ed26b636a183bddf961a9c",
     "services/user-activity-service/src/controllers/activityController.js": "f449428c0681fb4980f2be004aabb907ae551b4abda6ba3c63372c2d68c1bf15",
     "scripts/crawlMovies.js": "468d314f8a73d76edc75f148c894f25d75eb1866222340d1803d6eaf1f37fa3c",
     "scripts/crawlTopRatedTMDB.js": "564fa1bae6b5386998bcfad6ddd8061d0c502bdfcb968cc0db8d9b1f850254ba",
@@ -101,8 +102,9 @@
     "scripts/seedUsers.js": "9004a0dd31e8b4ef8522b878f2d3b801b2884d7aef8db400b344fbbeca93fe56",
     "scripts/syncTop10TMDB.js": "b08b518ba3c8dc5f054849c73a1a4d3691c3651eab5a64b6a1cb4a19f70659f1",
     "scripts/tagVipMovies.js": "3a473a4075f2f5f31971d4f17950c9949a88fad0be0acdfe4428cf886e267f17",
+    "scripts/test_cross_language_context.js": "2529bc22a53f7336a6424e03c24d44797127823efedd05a5076ee7bf2686de74",
     "server.js": "ba1855307b00a5f85cc810740c8e58ae89452b6eb66ed78a0cf9b9a978694234",
-    "deploy/docker-compose.yml": "923b875c0af8c46ac6945ee01e3d3272b86d7fca151a63442b557cf6277b6dfe",
+    "deploy/docker-compose.yml": "8278970e664082725da8fc2ec152ca59cf6db1ecd16e45d64c14e5bea305dd3b",
     "deploy/init-mongo.js": "f691ed37bf8e915395d722dfbfa0347b46618fd23aae95904dd4436284509435"
   },
   "routes": [
@@ -1601,14 +1603,14 @@
     {
       "route_id": "CURRENT-b97d768a0b84",
       "file": "services/identity-service/src/server.js",
-      "line": 17,
+      "line": 16,
       "router": "app",
       "method": "GET",
       "paths": [
         "/health"
       ],
       "handlers": [
-        "(req, res) => {\n    const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';\n    res.json({\n        service: 'identity-service',\n        status: dbState === 'connected' ? 'healthy' : 'degraded',\n        database: dbState\n    });\n}"
+        "async (req, res) => {\n    try {\n        await pool.query('SELECT 1');\n        res.json({\n            service: 'identity-service',\n            status: 'healthy',\n            database: 'postgresql_connected'\n        });\n    } catch (err) {\n        res.status(500).json({\n            service: 'identity-service',\n            status: 'degraded',\n            database: 'disconnected',\n            error: err.message\n        });\n    }\n}"
       ],
       "deployment": "identity-service",
       "effective_paths": [
@@ -1824,7 +1826,7 @@
   "proxies": [
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 46,
+      "line": 75,
       "paths": [
         "/api/auth"
       ],
@@ -1837,7 +1839,7 @@
     },
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 54,
+      "line": 83,
       "paths": [
         "/api/admin/movies"
       ],
@@ -1851,7 +1853,7 @@
     },
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 61,
+      "line": 90,
       "paths": [
         "/api/movies"
       ],
@@ -1864,7 +1866,7 @@
     },
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 69,
+      "line": 98,
       "paths": [
         "/api/favorites"
       ],
@@ -1877,7 +1879,7 @@
     },
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 76,
+      "line": 105,
       "paths": [
         "/api/history"
       ],
@@ -1890,7 +1892,7 @@
     },
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 83,
+      "line": 112,
       "paths": [
         "/api/preferences"
       ],
@@ -1903,25 +1905,25 @@
     },
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 91,
+      "line": 128,
       "paths": [
         "/api/payment"
       ],
       "middleware": [
         "authenticate(false)",
-        "createProxyMiddleware({\n    target: PAYMENT_SERVICE_URL,\n    changeOrigin: true,\n    on: { proxyReq: attachContextHeaders }\n})"
+        "createProxyMiddleware({\n    target: PAYMENT_SERVICE_URL,\n    pathRewrite: (path, req) => req.originalUrl.replace(/^\\/api/, ''),\n    changeOrigin: true,\n    on: { proxyReq: attachContextHeaders }\n})"
       ],
       "status": "SOURCE_OBSERVED",
       "runtime_verified": false
     },
     {
       "file": "services/api-gateway/src/server.js",
-      "line": 98,
+      "line": 136,
       "paths": [
         "/webhooks/sepay"
       ],
       "middleware": [
-        "createProxyMiddleware({\n    target: PAYMENT_SERVICE_URL,\n    changeOrigin: true,\n    on: { proxyReq: fixRequestBody }\n})"
+        "createProxyMiddleware({\n    target: PAYMENT_SERVICE_URL,\n    pathRewrite: (path, req) => req.originalUrl,\n    changeOrigin: true,\n    on: { proxyReq: attachContextHeaders }\n})"
       ],
       "status": "SOURCE_OBSERVED",
       "runtime_verified": false
@@ -2187,7 +2189,7 @@
     "controllers/authController.js#getLoginPage": {
       "file": "controllers/authController.js",
       "symbol": "getLoginPage",
-      "line": 49,
+      "line": 44,
       "observed_input_fields": [
         "query.reason",
         "query.redirect"
@@ -2208,7 +2210,7 @@
     "controllers/authController.js#postLogin": {
       "file": "controllers/authController.js",
       "symbol": "postLogin",
-      "line": 72,
+      "line": 67,
       "observed_input_fields": [
         "body.password",
         "body.redirect",
@@ -2225,6 +2227,22 @@
         {
           "kind": "render",
           "expression": "res.status(400).render('pages/login', {\n                title: 'Đăng Nhập - CineVerse',\n                error: errorMsg,\n                redirect: redirectUrl,\n                usernameOrEmail: usernameOrEmail || ''\n            })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.json({\n                        success: true,\n                        message: bffRes.message || 'Đăng nhập thành công.',\n                        user: bffRes.user\n                    })"
+        },
+        {
+          "kind": "redirect",
+          "expression": "res.redirect(bffRes.redirectTo || redirectUrl)"
+        },
+        {
+          "kind": "json",
+          "expression": "res.status(401).json({ success: false, message: failMsg })"
+        },
+        {
+          "kind": "render",
+          "expression": "res.status(401).render('pages/login', {\n                    title: 'Đăng Nhập - CineVerse',\n                    error: failMsg,\n                    redirect: redirectUrl,\n                    usernameOrEmail\n                })"
         },
         {
           "kind": "json",
@@ -2268,7 +2286,7 @@
     "controllers/authController.js#getRegisterPage": {
       "file": "controllers/authController.js",
       "symbol": "getRegisterPage",
-      "line": 165,
+      "line": 191,
       "observed_input_fields": [
         "query.redirect"
       ],
@@ -2288,7 +2306,7 @@
     "controllers/authController.js#postRegister": {
       "file": "controllers/authController.js",
       "symbol": "postRegister",
-      "line": 183,
+      "line": 209,
       "observed_input_fields": [
         "body.confirmPassword",
         "body.email",
@@ -2300,6 +2318,14 @@
         "query.redirect"
       ],
       "observed_outputs": [
+        {
+          "kind": "json",
+          "expression": "res.status(201).json({\n                        success: true,\n                        message: bffRes.message || 'Đăng ký tài khoản thành công.',\n                        user: bffRes.user,\n                        redirectTo: onboardingUrl\n                    })"
+        },
+        {
+          "kind": "redirect",
+          "expression": "res.redirect(onboardingUrl)"
+        },
         {
           "kind": "json",
           "expression": "res.status(201).json({\n                success: true,\n                message: 'Đăng ký tài khoản thành công.',\n                user: {\n                    id: newUser._id,\n                    username: newUser.username,\n                    email: newUser.email,\n                    preferences: newUser.preferences || [],\n                    age: newUser.age ?? null\n                },\n                redirectTo: onboardingUrl\n            })"
@@ -2326,7 +2352,7 @@
     "controllers/authController.js#logout": {
       "file": "controllers/authController.js",
       "symbol": "logout",
-      "line": 279,
+      "line": 329,
       "observed_input_fields": [
         "headers.accept",
         "originalUrl.startsWith",
@@ -2350,7 +2376,7 @@
     "controllers/authController.js#getCurrentUser": {
       "file": "controllers/authController.js",
       "symbol": "getCurrentUser",
-      "line": 309,
+      "line": 359,
       "observed_input_fields": [
         "user._id",
         "user.age",
@@ -2380,60 +2406,35 @@
     "controllers/authController.js#upgradeVip": {
       "file": "controllers/authController.js",
       "symbol": "upgradeVip",
-      "line": 339,
-      "observed_input_fields": [
-        "user._id"
-      ],
+      "line": 388,
+      "observed_input_fields": [],
       "observed_outputs": [
         {
           "kind": "json",
-          "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập để nâng cấp gói VIP.'\n            })"
-        },
-        {
-          "kind": "json",
-          "expression": "res.json({\n            success: true,\n            isVip: true,\n            message: '🎉 Chúc mừng bạn đã nâng cấp thành công gói VIP CineVerse! Thưởng thức phim không giới hạn.',\n            user: {\n                id: user._id,\n                username: user.username,\n                email: user.email,\n                isVip: user.isVip,\n                preferences: user.preferences || [],\n                age: user.age ?? null\n            }\n        })"
-        },
-        {
-          "kind": "json",
-          "expression": "res.status(500).json({\n            success: false,\n            message: 'Lỗi máy chủ khi nâng cấp VIP.'\n        })"
+          "expression": "res.status(404).json({\n        success: false,\n        message: 'Endpoint nâng cấp VIP trực tiếp đã bị gỡ bỏ theo chính sách bảo mật SEC-01.'\n    })"
         }
       ],
-      "observed_state_calls": [
-        "User.findByIdAndUpdate"
-      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "controllers/authController.js#toggleVip": {
       "file": "controllers/authController.js",
       "symbol": "toggleVip",
-      "line": 381,
-      "observed_input_fields": [
-        "user._id",
-        "user.isVip"
-      ],
+      "line": 398,
+      "observed_input_fields": [],
       "observed_outputs": [
         {
           "kind": "json",
-          "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập.'\n            })"
-        },
-        {
-          "kind": "json",
-          "expression": "res.json({\n            success: true,\n            isVip: user.isVip,\n            message: user.isVip ? 'Đã kích hoạt VIP.' : 'Đã chuyển về tài khoản Thường.'\n        })"
-        },
-        {
-          "kind": "json",
-          "expression": "res.status(500).json({ success: false, message: 'Lỗi server.' })"
+          "expression": "res.status(404).json({\n        success: false,\n        message: 'Endpoint toggle VIP đã bị gỡ bỏ theo chính sách bảo mật SEC-01.'\n    })"
         }
       ],
-      "observed_state_calls": [
-        "User.findByIdAndUpdate"
-      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "controllers/authController.js#getOnboardingPage": {
       "file": "controllers/authController.js",
       "symbol": "getOnboardingPage",
-      "line": 413,
+      "line": 409,
       "observed_input_fields": [
         "query.redirect",
         "user.age",
@@ -2455,7 +2456,7 @@
     "controllers/authController.js#postOnboarding": {
       "file": "controllers/authController.js",
       "symbol": "postOnboarding",
-      "line": 435,
+      "line": 431,
       "observed_input_fields": [
         "body.age",
         "body.genres",
@@ -2466,6 +2467,7 @@
         "query.redirect",
         "user._id",
         "user.age",
+        "user.id",
         "user.preferences"
       ],
       "observed_outputs": [
@@ -2518,7 +2520,7 @@
     "controllers/favoriteController.js#getFavoritesPage": {
       "file": "controllers/favoriteController.js",
       "symbol": "getFavoritesPage",
-      "line": 8,
+      "line": 9,
       "observed_input_fields": [
         "user._id"
       ],
@@ -2541,11 +2543,15 @@
     "controllers/favoriteController.js#getFavoriteIds": {
       "file": "controllers/favoriteController.js",
       "symbol": "getFavoriteIds",
-      "line": 36,
+      "line": 61,
       "observed_input_fields": [
         "user._id"
       ],
       "observed_outputs": [
+        {
+          "kind": "json",
+          "expression": "res.json({ success: true, ids })"
+        },
         {
           "kind": "json",
           "expression": "res.json({ success: true, ids })"
@@ -2563,7 +2569,7 @@
     "controllers/favoriteController.js#getAllFavoritesApi": {
       "file": "controllers/favoriteController.js",
       "symbol": "getAllFavoritesApi",
-      "line": 52,
+      "line": 87,
       "observed_input_fields": [
         "user._id"
       ],
@@ -2585,7 +2591,7 @@
     "controllers/favoriteController.js#toggleFavorite": {
       "file": "controllers/favoriteController.js",
       "symbol": "toggleFavorite",
-      "line": 67,
+      "line": 102,
       "observed_input_fields": [
         "body.movieId",
         "body.overview",
@@ -2623,7 +2629,7 @@
     "controllers/favoriteController.js#addFavorite": {
       "file": "controllers/favoriteController.js",
       "symbol": "addFavorite",
-      "line": 117,
+      "line": 152,
       "observed_input_fields": [
         "body.movieId",
         "body.overview",
@@ -2656,7 +2662,7 @@
     "controllers/favoriteController.js#removeFavorite": {
       "file": "controllers/favoriteController.js",
       "symbol": "removeFavorite",
-      "line": 157,
+      "line": 192,
       "observed_input_fields": [
         "params.movieId",
         "user._id"
@@ -2748,7 +2754,7 @@
     "controllers/movieController.js#getMovieList": {
       "file": "controllers/movieController.js",
       "symbol": "getMovieList",
-      "line": 18,
+      "line": 19,
       "observed_input_fields": [
         "query.genre",
         "query.page"
@@ -2781,7 +2787,7 @@
     "controllers/movieController.js#search": {
       "file": "controllers/movieController.js",
       "symbol": "search",
-      "line": 109,
+      "line": 127,
       "observed_input_fields": [],
       "observed_outputs": [
         {
@@ -2810,7 +2816,7 @@
     "controllers/movieController.js#searchSuggestions": {
       "file": "controllers/movieController.js",
       "symbol": "searchSuggestions",
-      "line": 175,
+      "line": 193,
       "observed_input_fields": [],
       "observed_outputs": [
         {
@@ -2843,7 +2849,7 @@
     "controllers/movieController.js#getPopular": {
       "file": "controllers/movieController.js",
       "symbol": "getPopular",
-      "line": 216,
+      "line": 234,
       "observed_input_fields": [
         "user._id"
       ],
@@ -2867,7 +2873,7 @@
     "controllers/movieController.js#getMovieDetail": {
       "file": "controllers/movieController.js",
       "symbol": "getMovieDetail",
-      "line": 408,
+      "line": 439,
       "observed_input_fields": [
         "params.id",
         "params.movieId",
@@ -2896,10 +2902,34 @@
       ],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
+    "controllers/movieController.js#incrementView": {
+      "file": "controllers/movieController.js",
+      "symbol": "incrementView",
+      "line": 692,
+      "observed_input_fields": [
+        "params.id"
+      ],
+      "observed_outputs": [
+        {
+          "kind": "json",
+          "expression": "res.status(400).json({ success: false, message: 'Thiếu movieId.' })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.json(bffRes || { success: true })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.status(500).json({ success: false, message: error.message })"
+        }
+      ],
+      "observed_state_calls": [],
+      "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
+    },
     "controllers/paymentController.js#getPricingPage": {
       "file": "controllers/paymentController.js",
       "symbol": "getPricingPage",
-      "line": 21,
+      "line": 22,
       "observed_input_fields": [],
       "observed_outputs": [
         {
@@ -2920,9 +2950,13 @@
     "controllers/paymentController.js#getActivePlans": {
       "file": "controllers/paymentController.js",
       "symbol": "getActivePlans",
-      "line": 44,
+      "line": 57,
       "observed_input_fields": [],
       "observed_outputs": [
+        {
+          "kind": "json",
+          "expression": "res.json({ success: true, plans: bffPlans })"
+        },
         {
           "kind": "json",
           "expression": "res.json({ success: true, plans })"
@@ -2941,7 +2975,7 @@
     "controllers/paymentController.js#createOrder": {
       "file": "controllers/paymentController.js",
       "symbol": "createOrder",
-      "line": 58,
+      "line": 80,
       "observed_input_fields": [
         "body.paymentMethod",
         "body.planCode",
@@ -2958,6 +2992,18 @@
         },
         {
           "kind": "json",
+          "expression": "res.status(201).json(bffRes)"
+        },
+        {
+          "kind": "json",
+          "expression": "res.status(status).json(bffRes)"
+        },
+        {
+          "kind": "json",
+          "expression": "res.status(bffErr.response.status || 400).json(bffErr.response.data)"
+        },
+        {
+          "kind": "json",
           "expression": "res.status(404).json({ success: false, message: 'Gói cước không tồn tại hoặc đã tạm dừng.' })"
         },
         {
@@ -2971,14 +3017,15 @@
       ],
       "observed_state_calls": [
         "Order.create",
-        "VipPlan.findOne"
+        "VipPlan.findOne",
+        "bffService.createPaymentOrder"
       ],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "controllers/paymentController.js#checkOrderStatus": {
       "file": "controllers/paymentController.js",
       "symbol": "checkOrderStatus",
-      "line": 128,
+      "line": 170,
       "observed_input_fields": [
         "params.orderCode"
       ],
@@ -2986,6 +3033,10 @@
         {
           "kind": "json",
           "expression": "res.status(400).json({ success: false, message: 'Thiếu mã đơn hàng.' })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.json(bffStatus)"
         },
         {
           "kind": "json",
@@ -3009,7 +3060,7 @@
     "controllers/paymentController.js#sepayWebhook": {
       "file": "controllers/paymentController.js",
       "symbol": "sepayWebhook",
-      "line": 162,
+      "line": 214,
       "observed_input_fields": [
         "body.content",
         "body.id",
@@ -3059,7 +3110,7 @@
     "controllers/paymentController.js#simulateSuccess": {
       "file": "controllers/paymentController.js",
       "symbol": "simulateSuccess",
-      "line": 234,
+      "line": 286,
       "observed_input_fields": [
         "body.orderCode"
       ],
@@ -3104,7 +3155,7 @@
     "controllers/watchHistoryController.js#saveHistory": {
       "file": "controllers/watchHistoryController.js",
       "symbol": "saveHistory",
-      "line": 7,
+      "line": 8,
       "observed_input_fields": [
         "body.currentTime",
         "body.duration",
@@ -3125,6 +3176,10 @@
         },
         {
           "kind": "json",
+          "expression": "res.json({\n                        success: true,\n                        message: 'Đã lưu lịch sử xem thành công.',\n                        data: activityRes.history || activityRes.data\n                    })"
+        },
+        {
+          "kind": "json",
           "expression": "res.json({\n            success: true,\n            message: 'Đã lưu lịch sử xem thành công.',\n            data: history\n        })"
         },
         {
@@ -3133,14 +3188,15 @@
         }
       ],
       "observed_state_calls": [
-        "WatchHistory.findOneAndUpdate"
+        "WatchHistory.findOneAndUpdate",
+        "bffService.saveWatchProgress"
       ],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "controllers/watchHistoryController.js#getHistoryList": {
       "file": "controllers/watchHistoryController.js",
       "symbol": "getHistoryList",
-      "line": 68,
+      "line": 93,
       "observed_input_fields": [
         "query.limit",
         "user._id"
@@ -3149,6 +3205,10 @@
         {
           "kind": "json",
           "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập để xem lịch sử.'\n            })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.json({\n                        success: true,\n                        count: bffHistory.length,\n                        data: bffHistory\n                    })"
         },
         {
           "kind": "json",
@@ -3167,7 +3227,7 @@
     "controllers/watchHistoryController.js#getMovieHistory": {
       "file": "controllers/watchHistoryController.js",
       "symbol": "getMovieHistory",
-      "line": 102,
+      "line": 142,
       "observed_input_fields": [
         "params.movieId",
         "user._id"
@@ -3183,6 +3243,10 @@
         },
         {
           "kind": "json",
+          "expression": "res.json({\n                            success: true,\n                            data: match\n                        })"
+        },
+        {
+          "kind": "json",
           "expression": "res.json({\n            success: true,\n            data: history || null\n        })"
         },
         {
@@ -3191,14 +3255,15 @@
         }
       ],
       "observed_state_calls": [
-        "WatchHistory.findOne"
+        "WatchHistory.findOne",
+        "bffHistory.find"
       ],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "controllers/watchHistoryController.js#deleteHistoryItem": {
       "file": "controllers/watchHistoryController.js",
       "symbol": "deleteHistoryItem",
-      "line": 143,
+      "line": 200,
       "observed_input_fields": [
         "params.movieId",
         "user._id"
@@ -3456,7 +3521,7 @@
     "services/identity-service/src/controllers/identityController.js#register": {
       "file": "services/identity-service/src/controllers/identityController.js",
       "symbol": "register",
-      "line": 26,
+      "line": 82,
       "observed_input_fields": [
         "body.email",
         "body.password",
@@ -3465,36 +3530,41 @@
       "observed_outputs": [
         {
           "kind": "json",
+          "expression": "res.status(429).json({\n                    success: false,\n                    message: 'IP của bạn đã đăng ký quá nhiều tài khoản. Vui lòng thử lại sau 1 giờ.'\n                })"
+        },
+        {
+          "kind": "json",
           "expression": "res.status(400).json({ success: false, message: 'Vui lòng điền đầy đủ thông tin.' })"
         },
         {
           "kind": "json",
-          "expression": "res.status(400).json({\n                success: false,\n                message: existingUser.email === email.toLowerCase().trim()\n                    ? 'Email này đã được sử dụng.'\n                    : 'Tên người dùng này đã tồn tại.'\n            })"
+          "expression": "res.status(400).json({\n                success: false,\n                message: existing.email === cleanEmail\n                    ? 'Email này đã được sử dụng.'\n                    : 'Tên người dùng này đã tồn tại.'\n            })"
         },
         {
           "kind": "json",
-          "expression": "res.status(201).json({\n            success: true,\n            message: 'Đăng ký thành công.',\n            token,\n            redirectTo: '/onboarding',\n            user: {\n                id: newUser._id,\n                username: newUser.username,\n                email: newUser.email,\n                role: newUser.role,\n                isVip: newUser.isVip,\n                preferences: newUser.preferences,\n                age: newUser.age\n            }\n        })"
+          "expression": "res.status(201).json({\n            success: true,\n            message: 'Đăng ký thành công.',\n            token,\n            redirectTo: '/onboarding',\n            user: formatUser(newUser)\n        })"
         },
         {
           "kind": "json",
           "expression": "res.status(500).json({ success: false, message: error.message })"
         }
       ],
-      "observed_state_calls": [
-        "User.create",
-        "User.findOne"
-      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "services/identity-service/src/controllers/identityController.js#login": {
       "file": "services/identity-service/src/controllers/identityController.js",
       "symbol": "login",
-      "line": 77,
+      "line": 170,
       "observed_input_fields": [
         "body.identifier",
         "body.password"
       ],
       "observed_outputs": [
+        {
+          "kind": "json",
+          "expression": "res.status(429).json({\n                    success: false,\n                    message: 'IP của bạn đã thực hiện quá nhiều lần đăng nhập không thành công. Vui lòng chờ 15 phút trước khi thử lại.'\n                })"
+        },
         {
           "kind": "json",
           "expression": "res.status(400).json({ success: false, message: 'Vui lòng nhập tài khoản và mật khẩu.' })"
@@ -3513,23 +3583,20 @@
         },
         {
           "kind": "json",
-          "expression": "res.json({\n            success: true,\n            message: 'Đăng nhập thành công.',\n            token,\n            redirectTo,\n            user: {\n                id: user._id,\n                username: user.username,\n                email: user.email,\n                role: user.role,\n                isVip: user.isVip,\n                vipExpiresAt: user.vipExpiresAt,\n                preferences: user.preferences,\n                age: user.age\n            }\n        })"
+          "expression": "res.json({\n            success: true,\n            message: 'Đăng nhập thành công.',\n            token,\n            redirectTo,\n            user: formatUser(user)\n        })"
         },
         {
           "kind": "json",
           "expression": "res.status(500).json({ success: false, message: error.message })"
         }
       ],
-      "observed_state_calls": [
-        "User.findOne",
-        "user.save"
-      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "services/identity-service/src/controllers/identityController.js#logout": {
       "file": "services/identity-service/src/controllers/identityController.js",
       "symbol": "logout",
-      "line": 134,
+      "line": 285,
       "observed_input_fields": [
         "headers.x-user-id",
         "user.id"
@@ -3544,15 +3611,13 @@
           "expression": "res.status(500).json({ success: false, message: error.message })"
         }
       ],
-      "observed_state_calls": [
-        "User.findByIdAndUpdate"
-      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "services/identity-service/src/controllers/identityController.js#getCurrentUser": {
       "file": "services/identity-service/src/controllers/identityController.js",
       "symbol": "getCurrentUser",
-      "line": 147,
+      "line": 308,
       "observed_input_fields": [
         "headers.x-user-id",
         "user.id"
@@ -3568,26 +3633,24 @@
         },
         {
           "kind": "json",
-          "expression": "res.json({\n            success: true,\n            user: {\n                id: user._id,\n                username: user.username,\n                email: user.email,\n                role: user.role,\n                isVip: user.isVip,\n                vipExpiresAt: user.vipExpiresAt,\n                vipPlan: user.vipPlan,\n                preferences: user.preferences,\n                age: user.age\n            }\n        })"
+          "expression": "res.json({\n            success: true,\n            user: formatUser(user)\n        })"
         },
         {
           "kind": "json",
           "expression": "res.status(500).json({ success: false, message: error.message })"
         }
       ],
-      "observed_state_calls": [
-        "User.findById",
-        "user.save"
-      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "services/identity-service/src/controllers/identityController.js#postOnboarding": {
       "file": "services/identity-service/src/controllers/identityController.js",
       "symbol": "postOnboarding",
-      "line": 186,
+      "line": 340,
       "observed_input_fields": [
         "body.age",
         "body.genres",
+        "body.preferences",
         "headers.x-user-id",
         "user.id"
       ],
@@ -3606,26 +3669,24 @@
         },
         {
           "kind": "json",
-          "expression": "res.status(400).json({ success: false, message: 'Độ tuổi không hợp lệ (từ 6 đến 120).' })"
+          "expression": "res.status(400).json({ success: false, message: 'Độ tuổi không hợp lệ (từ 1 đến 120).' })"
         },
         {
           "kind": "json",
-          "expression": "res.json({\n            success: true,\n            message: 'Lưu sở thích thành công.',\n            preferences: updatedUser.preferences,\n            age: updatedUser.age,\n            redirectTo: '/'\n        })"
+          "expression": "res.json({\n            success: true,\n            message: 'Lưu sở thích thành công.',\n            preferences: updateRes.rows.length > 0 ? updateRes.rows[0].preferences : uniqueGenres,\n            age: updateRes.rows.length > 0 ? updateRes.rows[0].age : parsedAge,\n            redirectTo: '/'\n        })"
         },
         {
           "kind": "json",
           "expression": "res.status(500).json({ success: false, message: error.message })"
         }
       ],
-      "observed_state_calls": [
-        "User.findByIdAndUpdate"
-      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "services/identity-service/src/controllers/identityController.js#validateSession": {
       "file": "services/identity-service/src/controllers/identityController.js",
       "symbol": "validateSession",
-      "line": 233,
+      "line": 395,
       "observed_input_fields": [
         "body.token"
       ],
@@ -3644,16 +3705,40 @@
         },
         {
           "kind": "json",
-          "expression": "res.json({\n            valid: true,\n            user: {\n                id: user._id.toString(),\n                role: user.role,\n                isVip: user.isVip,\n                username: user.username\n            }\n        })"
+          "expression": "res.json({\n            valid: true,\n            user: {\n                id: user.id.toString(),\n                role: user.role,\n                isVip: Boolean(user.is_vip),\n                username: user.username\n            }\n        })"
         },
         {
           "kind": "json",
           "expression": "res.status(401).json({ valid: false, message: error.message })"
         }
       ],
-      "observed_state_calls": [
-        "User.findById"
+      "observed_state_calls": [],
+      "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
+    },
+    "services/identity-service/src/controllers/identityController.js#getAuditLogs": {
+      "file": "services/identity-service/src/controllers/identityController.js",
+      "symbol": "getAuditLogs",
+      "line": 431,
+      "observed_input_fields": [
+        "headers.x-user-role",
+        "query.limit",
+        "query.page"
       ],
+      "observed_outputs": [
+        {
+          "kind": "json",
+          "expression": "res.status(403).json({ success: false, message: 'Yêu cầu quyền admin.' })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.json({\n            success: true,\n            total,\n            page,\n            limit,\n            logs: result.rows\n        })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.status(500).json({ success: false, message: error.message })"
+        }
+      ],
+      "observed_state_calls": [],
       "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
     },
     "services/user-activity-service/src/controllers/activityController.js#getFavorites": {

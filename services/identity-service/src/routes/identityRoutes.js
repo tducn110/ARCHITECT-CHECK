@@ -10,7 +10,6 @@ router.post('/logout', controller.logout);
 // Protected APIs (Gateway forwards authenticated headers)
 router.get('/me', controller.getCurrentUser);
 router.post('/onboarding', controller.postOnboarding);
-router.get('/audit-logs', controller.getAuditLogs);
 
 // Internal Service APIs (used by Gateway / other microservices)
 router.post('/internal/validate-session', controller.validateSession);

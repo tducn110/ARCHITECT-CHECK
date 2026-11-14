@@ -8,11 +8,27 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const hash = file => crypto.createHash('sha256').update(read(file)).digest('hex');
 function files(dir) {
-    return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(entry => {
+    const fullPath = path.join(root, dir);
+    if (!fs.existsSync(fullPath)) return [];
+    return fs.readdirSync(fullPath, { withFileTypes: true }).flatMap(entry => {
+        if (entry.name === 'node_modules' || entry.name === 'target' || entry.name.startsWith('.')) return [];
         const name = `${dir}/${entry.name}`;
         return entry.isDirectory() ? files(name) : [name];
     }).sort();
 }
+const BASELINE_SERVICES = new Set(['api-gateway', 'catalog-service', 'identity-service', 'user-activity-service']);
+const isBaselineServiceFile = file => {
+    if (!file.startsWith('services/')) return true;
+    const parts = file.split('/');
+    if (parts.length === 2) {
+        return file !== 'services/bffService.js';
+    }
+    return BASELINE_SERVICES.has(parts[1]);
+};
+const BASELINE_PROXY_PATHS = new Set([
+    '/api/auth', '/api/admin/movies', '/api/movies', '/api/favorites',
+    '/api/history', '/api/preferences', '/api/payment', '/webhooks/sepay'
+]);
 function walk(node, visit) {
     if (!node || typeof node !== 'object') return;
     if (node.type) visit(node);
@@ -26,7 +42,7 @@ function literals(node) {
     if (node?.type === 'ArrayExpression') return node.elements.flatMap(literals);
     return [];
 }
-const routeFiles = [...files('routes'), ...files('services').filter(file => /\/src\/(routes\/.*|server)\.js$/.test(file))];
+const routeFiles = [...files('routes'), ...files('services').filter(file => isBaselineServiceFile(file) && /\/src\/(routes\/.*|server)\.js$/.test(file))];
 const mounts = new Map();
 const declarations = [];
 const proxies = [];
@@ -50,7 +66,7 @@ for (const file of ['app.js', ...routeFiles]) {
         if (!paths.length) return;
         if (method === 'use') {
             const proxy = node.arguments.find(arg => arg.type === 'CallExpression' && arg.callee.name === 'createProxyMiddleware');
-            if (proxy) proxies.push({ file, line: node.loc.start.line, paths,
+            if (proxy && paths.some(p => BASELINE_PROXY_PATHS.has(p))) proxies.push({ file, line: node.loc.start.line, paths,
                 middleware: node.arguments.slice(1).map(arg => source.slice(arg.start, arg.end)),
                 status: 'SOURCE_OBSERVED', runtime_verified: false });
             for (const arg of node.arguments.slice(1)) {
@@ -82,7 +98,7 @@ const routes = declarations.map(row => {
     };
 });
 const functionContracts = {};
-for (const file of [...files('controllers'), ...files('services').filter(name => /\/src\/controllers\/.*\.js$/.test(name))]) {
+for (const file of [...files('controllers'), ...files('services').filter(name => isBaselineServiceFile(name) && /\/src\/controllers\/.*\.js$/.test(name))]) {
     const source = read(file);
     const ast = acorn.parse(source, { ecmaVersion: 'latest', locations: true });
     walk(ast, node => {
@@ -114,7 +130,7 @@ for (const file of [...files('controllers'), ...files('services').filter(name =>
 }
 const clientBoundaries = [];
 const providerBoundaries = [];
-for (const file of [...files('public/js'), ...files('views'), ...files('services').filter(name => /^services\/[^/]+\.js$/.test(name))]) {
+for (const file of [...files('public/js'), ...files('views'), ...files('services').filter(name => isBaselineServiceFile(name) && /^services\/[^/]+\.js$/.test(name))]) {
     const source = read(file);
     sources[file] = hash(file);
     const isClient = file.startsWith('public/') || file.startsWith('views/');
@@ -134,7 +150,7 @@ for (const file of [...files('public/js'), ...files('views'), ...files('services
         if (!isClient && ['get','post','put','delete','request','upload','createClient'].includes(name) && ['axios','tmdbApi','supabase'].includes(receiver)) providerBoundaries.push({file,line:node.loc.start.line,kind:name,expression:source.slice(node.start,node.end),resolution:'SOURCE_OBSERVED; provider wire schema/version not pinned'});
     });
 }
-const modelFiles = [...files('models'), ...files('services').filter(file => /\/src\/models\/.*\.js$/.test(file))];
+const modelFiles = [...files('models'), ...files('services').filter(file => isBaselineServiceFile(file) && /\/src\/models\/.*\.js$/.test(file))];
 function clean(value, seen = new WeakSet()) {
     if (typeof value === 'function') return `[function ${value.name || 'anonymous'}]`;
     if (value instanceof RegExp) return value.toString();
@@ -167,7 +183,7 @@ for (const file of modelFiles) {
         virtuals: Object.keys(model.schema.virtuals),
         note: 'Definition only. No database connection, index creation, constraint execution, or persisted data verification.' });
 }
-for (const file of [...files('controllers'), ...files('config'), ...files('middlewares'), ...files('services'), ...files('scripts'), 'server.js', 'deploy/docker-compose.yml', 'deploy/init-mongo.js']) {
+for (const file of [...files('controllers'), ...files('config'), ...files('middlewares'), ...files('services').filter(isBaselineServiceFile), ...files('scripts'), 'server.js', 'deploy/docker-compose.yml', 'deploy/init-mongo.js']) {
     if (/\.js$|\.yml$/.test(file) && file !== 'scripts/inspect-contract-source.cjs') sources[file] = hash(file);
 }
 const result = {
