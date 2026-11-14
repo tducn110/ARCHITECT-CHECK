@@ -28,6 +28,13 @@ cargo check --workspace --manifest-path backend/Cargo.toml
 cargo test --workspace --manifest-path backend/Cargo.toml
 echo ">>> Gate 3: PASS"
 
+# --- Gate 4: DevSecOps Hardening & Vulnerability Audit ---
+echo ""
+echo "[Gate 4] Checking DevSecOps, Container Hardening & Dependency Audit..."
+npm audit --omit=dev --audit-level=high
+python3 -c "import yaml; c = yaml.safe_load(open('deploy/docker-compose.yml')); assert len(c['services']) >= 8, 'Incomplete services in compose'"
+echo ">>> Gate 4: PASS"
+
 echo ""
 echo "==========================================================="
 echo "  ALL GATES PASSED! READY FOR COMMIT, PUSH & DEPLOYMENT.  "

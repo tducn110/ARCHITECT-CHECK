@@ -4,8 +4,8 @@ services:
     container_name: cineverse-payment-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: payment_admin
-      POSTGRES_PASSWORD: payment_secure_password
+      POSTGRES_USER: ${POSTGRES_USER:-payment_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-payment_secure_password}
       POSTGRES_DB: cineverse_payment
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -16,8 +16,13 @@ services:
       resources:
         limits:
           memory: 384M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U payment_admin -d cineverse_payment"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-payment_admin} -d cineverse_payment"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,8 +32,8 @@ services:
     container_name: cineverse-rabbitmq
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: rabbit_admin
-      RABBITMQ_DEFAULT_PASS: rabbit_secure_password
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-rabbit_admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-rabbit_secure_password}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     networks:
@@ -39,6 +44,11 @@ services:
       resources:
         limits:
           memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
       interval: 15s
@@ -50,10 +60,18 @@ services:
     image: cineverse-identity-service:v2
     container_name: cineverse-identity-service
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    user: "10001:10001"
     environment:
       PORT: 5001
-      DATABASE_URL: "postgres://identity_admin:identity_secure_password@payment-postgres:5432/cineverse_identity"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      DATABASE_URL: "${IDENTITY_DATABASE_URL:-postgres://identity_app:identity_app_password@payment-postgres:5432/cineverse_identity}"
+      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
     networks:
       - core-data-net
       - core-api-net
@@ -63,6 +81,11 @@ services:
       resources:
         limits:
           memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       payment-postgres:
         condition: service_healthy
@@ -77,14 +100,22 @@ services:
     image: cineverse-payment-service:v2
     container_name: cineverse-payment-service
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    user: "10001:10001"
     environment:
       PORT: 5005
-      DATABASE_URL: "postgres://payment_admin:payment_secure_password@payment-postgres:5432/cineverse_payment"
-      RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
-      SEPAY_WEBHOOK_SECRET: "sepay_test_secret_key"
-      BANK_ID: "MBBank"
-      BANK_ACCOUNT: "0987654321"
-      BANK_ACCOUNT_NAME: "CINEVERSE VIP"
+      DATABASE_URL: "${PAYMENT_DATABASE_URL:-postgres://payment_app:payment_app_password@payment-postgres:5432/cineverse_payment}"
+      RABBITMQ_URL: "${RABBITMQ_URL:-amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672}"
+      SEPAY_WEBHOOK_SECRET: "${SEPAY_WEBHOOK_SECRET:-sepay_test_secret_key}"
+      BANK_ID: "${BANK_ID:-MBBank}"
+      BANK_ACCOUNT: "${BANK_ACCOUNT:-0987654321}"
+      BANK_ACCOUNT_NAME: "${BANK_ACCOUNT_NAME:-CINEVERSE VIP}"
     networks:
       - payment-data-net
       - payment-api-net
@@ -95,6 +126,11 @@ services:
       resources:
         limits:
           memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       payment-postgres:
         condition: service_healthy
@@ -106,15 +142,22 @@ services:
       timeout: 3s
       retries: 3
 
-
   # [RUST CATALOG MICROSERVICE] Pilot Strangler Fig Phase 0
   catalog-service:
     image: cineverse-catalog-service:v2
     container_name: cineverse-catalog-service
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    user: "10001:10001"
     environment:
       PORT: 8081
-      DATABASE_URL: "postgres://catalog_admin:catalog_secure_password@payment-postgres:5432/cineverse_catalog"
+      DATABASE_URL: "${CATALOG_DATABASE_URL:-postgres://catalog_app:catalog_app_password@payment-postgres:5432/cineverse_catalog}"
     networks:
       - core-data-net
       - core-api-net
@@ -124,6 +167,11 @@ services:
       resources:
         limits:
           memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       payment-postgres:
         condition: service_healthy
@@ -138,9 +186,17 @@ services:
     image: cineverse-user-activity-service:v2
     container_name: cineverse-user-activity-service
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    user: "10001:10001"
     environment:
       PORT: 5003
-      DATABASE_URL: "postgres://activity_admin:activity_secure_password@payment-postgres:5432/cineverse_activity"
+      DATABASE_URL: "${ACTIVITY_DATABASE_URL:-postgres://activity_app:activity_app_password@payment-postgres:5432/cineverse_activity}"
     networks:
       - core-data-net
       - core-api-net
@@ -150,6 +206,11 @@ services:
       resources:
         limits:
           memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       payment-postgres:
         condition: service_healthy
@@ -164,12 +225,20 @@ services:
     image: cineverse-playback-service:v2
     container_name: cineverse-playback-service
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    user: "10001:10001"
     environment:
       PORT: 5004
-      DATABASE_URL: "postgres://playback_admin:playback_secure_password@payment-postgres:5432/cineverse_playback"
+      DATABASE_URL: "${PLAYBACK_DATABASE_URL:-postgres://playback_app:playback_app_password@payment-postgres:5432/cineverse_playback}"
       CATALOG_SERVICE_URL: "http://catalog-service:8081"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
     networks:
       - core-data-net
       - core-api-net
@@ -180,6 +249,11 @@ services:
       resources:
         limits:
           memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       payment-postgres:
         condition: service_healthy
@@ -200,6 +274,12 @@ services:
       dockerfile: Dockerfile
     container_name: cineverse-api-gateway
     restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
     environment:
       PORT: 8090
       IDENTITY_SERVICE_URL: "http://identity-service:5001"
@@ -207,16 +287,21 @@ services:
       ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
       PLAYBACK_SERVICE_URL: "http://playback-service:5004"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
     networks:
       - core-api-net
       - payment-api-net
     ports:
-      - "0.0.0.0:8090:8090"
+      - "127.0.0.1:8090:8090"
     deploy:
       resources:
         limits:
           memory: 192M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       - identity-service
       - payment-service
@@ -231,19 +316,30 @@ services:
       dockerfile: Dockerfile
     container_name: cineverse-web-app
     restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
     environment:
       PORT: 5000
       NODE_ENV: production
       GATEWAY_URL: "http://api-gateway:8090"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
     networks:
       - core-api-net
     ports:
-      - "0.0.0.0:5000:5000"
+      - "127.0.0.1:5000:5000"
     deploy:
       resources:
         limits:
           memory: 384M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       - api-gateway
 
