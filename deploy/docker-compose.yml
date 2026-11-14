@@ -45,31 +45,32 @@ services:
       timeout: 5s
       retries: 5
 
-  # [ISOLATED SECURITY] Identity & Authentication Microservice
+  # [RUST IDENTITY MICROSERVICE] Transparent Argon2id Rehash & Single Active Session (Phase 1)
   identity-service:
-    build:
-      context: ../services/identity-service
-      dockerfile: Dockerfile
+    image: cineverse-identity-service:v2
     container_name: cineverse-identity-service
     restart: unless-stopped
     environment:
       PORT: 5001
       DATABASE_URL: "postgres://identity_admin:identity_secure_password@payment-postgres:5432/cineverse_identity"
-      RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
     networks:
       - core-data-net
       - core-api-net
-      - event-net
+    ports:
+      - "127.0.0.1:5001:5001"
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 128M
     depends_on:
       payment-postgres:
         condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5001/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
   # [ISOLATED SECURITY] Financial, VietQR & SePay Webhook Payment Microservice
   payment-service:
