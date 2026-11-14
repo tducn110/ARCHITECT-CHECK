@@ -77,7 +77,7 @@
     "services/user-activity-service/src/models/watchHistoryModel.js": "9f6bad20be1aaf237b2af7cb7dd86ea9f0664ebb4de83bfb505db7b0812f5612",
     "controllers/adminController.js": "b8fb56628f6eedf9a4c7d393ea14695b975809177cbcacc5528472c71210d15a",
     "controllers/assistantController.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "controllers/authController.js": "c52848a1095dab59908c0aa6c3bf10573b7b906b3be6070aa5827cdd92bac50c",
+    "controllers/authController.js": "c72f96e600e5a9f2d4abf02c0c422749af02f2ce2fd7cb2897ab9af06683df54",
     "controllers/favoriteController.js": "04a5fa4f8e4dba8f243f6944bff4c9a46485191629fd8543ee9f03d8f2c1f3ac",
     "controllers/libraryController.js": "984274acc59c11e98eebe8ec0fa799b5b25c0dd00c91274a547822d61dd9ba86",
     "controllers/movieController.js": "34578e894524a63e2e2f792ed6117d38cf6d895358c3925dc8c6a03dcb7ffffc",

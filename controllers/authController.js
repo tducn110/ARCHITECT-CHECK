@@ -535,9 +535,9 @@ exports.postOnboarding = async (req, res) => {
             console.warn('[AuthController] postOnboarding bffService error:', bffErr.message);
         }
 
-        // 2. Fallback lưu vào local model nếu MongoDB sẵn sàng
+        // 2. Fallback lưu vào local model
         try {
-            if (User && require('mongoose').connection.readyState === 1) {
+            if (User) {
                 const localUpdated = await User.findByIdAndUpdate(
                     req.user._id || req.user.id,
                     updateData,

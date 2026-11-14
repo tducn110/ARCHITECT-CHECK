@@ -187,7 +187,7 @@ const bffService = {
             return res.data.history || [];
         } catch (err) {
             console.error('[BFF] getWatchHistory error:', err.message);
-            return [];
+            throw err;
         }
     },
 
