@@ -137,6 +137,14 @@ pub fn verify_context_token(
     Ok(context)
 }
 
+/// Giải mã khóa công khai Ed25519 từ chuỗi Hex 64 ký tự (32 byte)
+pub fn decode_hex_public_key(hex_str: &str) -> Result<[u8; 32], ContextError> {
+    let clean = hex_str.trim();
+    let mut bytes = [0u8; 32];
+    hex::decode_to_slice(clean, &mut bytes).map_err(|_| ContextError::InvalidPublicKey)?;
+    Ok(bytes)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -77,13 +77,35 @@ async fn list_movies_handler(
     Ok(Json(res))
 }
 
-// Helper trích xuất quyền từ header do Gateway chuyển tiếp (SEC-02, SEC-07)
-fn is_admin_request(headers: &HeaderMap) -> bool {
-    headers
-        .get("x-user-role")
-        .and_then(|h| h.to_str().ok())
-        .map(|r| r.eq_ignore_ascii_case("admin"))
-        .unwrap_or(false)
+// Helper trích xuất quyền từ header do Gateway chuyển tiếp (ADR-003, SEC-02, SEC-07)
+fn is_admin_request(state: &CatalogServiceState, headers: &HeaderMap) -> bool {
+    // 1. Ưu tiên xác minh chữ ký số Ed25519 từ header x-cineverse-context
+    if let Some(token) = headers.get(cineverse_context::HEADER_NAME).and_then(|h| h.to_str().ok()) {
+        if let Some(public_key) = &state.gateway_public_key {
+            match cineverse_context::verify_context_token(token, public_key, "catalog-service") {
+                Ok(ctx) => return ctx.is_admin(),
+                Err(err) => {
+                    tracing::warn!(error = %err, "Từ chối token x-cineverse-context không hợp lệ");
+                    return false;
+                }
+            }
+        }
+    }
+
+    // 2. Chế độ chuyển đổi (transitional fallback) nếu ALLOW_LEGACY_HEADERS=true
+    let allow_legacy = std::env::var("ALLOW_LEGACY_HEADERS")
+        .map(|v| v.eq_ignore_ascii_case("true") || v == "1")
+        .unwrap_or(false);
+
+    if allow_legacy {
+        return headers
+            .get("x-user-role")
+            .and_then(|h| h.to_str().ok())
+            .map(|r| r.eq_ignore_ascii_case("admin"))
+            .unwrap_or(false);
+    }
+
+    false
 }
 
 async fn get_movie_detail_handler(
@@ -91,7 +113,7 @@ async fn get_movie_detail_handler(
     headers: HeaderMap,
     Path(identifier): Path<String>,
 ) -> Result<impl IntoResponse, ProblemDetails> {
-    let is_admin = is_admin_request(&headers);
+    let is_admin = is_admin_request(&state, &headers);
     let res = state
         .get_movie_detail(&identifier, is_admin)
         .await
@@ -185,7 +207,7 @@ async fn legacy_get_movie_detail_handler(
     headers: HeaderMap,
     Path(identifier): Path<String>,
 ) -> Result<impl IntoResponse, ProblemDetails> {
-    let is_admin = is_admin_request(&headers);
+    let is_admin = is_admin_request(&state, &headers);
     let res = state
         .get_movie_detail_legacy(&identifier, is_admin)
         .await

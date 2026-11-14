@@ -2,13 +2,9 @@
 //!
 //! Composition Root / Dependency Injection for CineVerse Catalog Service.
 
-mod application;
-mod domain;
-mod infrastructure;
-mod interfaces;
-
-use application::CatalogServiceState;
-use infrastructure::PostgresMovieRepository;
+use catalog_service::application::CatalogServiceState;
+use catalog_service::infrastructure::PostgresMovieRepository;
+use catalog_service::interfaces;
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -44,7 +40,17 @@ async fn main() -> anyhow::Result<()> {
 
     // 4. Assemble Hexagonal Architecture (Composition Root)
     let repo = Arc::new(PostgresMovieRepository::new(pool));
-    let state = CatalogServiceState::new(repo);
+    let gateway_public_key = std::env::var("CINEVERSE_GATEWAY_PUBLIC_KEY_HEX")
+        .ok()
+        .and_then(|hex_str| cineverse_context::decode_hex_public_key(&hex_str).ok());
+
+    if gateway_public_key.is_some() {
+        tracing::info!("Loaded Ed25519 Gateway Public Key for x-cineverse-context verification");
+    } else {
+        tracing::warn!("CINEVERSE_GATEWAY_PUBLIC_KEY_HEX not set; relying on transitional fallback");
+    }
+
+    let state = CatalogServiceState::new(repo).with_gateway_public_key(gateway_public_key);
 
     // 5. Setup HTTP Router with Tower Middleware
     let cors = CorsLayer::new()

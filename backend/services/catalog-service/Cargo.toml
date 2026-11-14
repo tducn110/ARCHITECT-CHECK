@@ -26,3 +26,10 @@ thiserror.workspace = true
 anyhow.workspace = true
 async-trait.workspace = true
 reqwest.workspace = true
+
+[dev-dependencies]
+tower = { workspace = true, features = ["util"] }
+http-body-util = "0.1"
+rand = "0.8"
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }

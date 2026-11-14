@@ -34,11 +34,20 @@ pub trait MovieRepository: Send + Sync {
 #[derive(Clone)]
 pub struct CatalogServiceState {
     pub repo: Arc<dyn MovieRepository>,
+    pub gateway_public_key: Option<[u8; 32]>,
 }
 
 impl CatalogServiceState {
     pub fn new(repo: Arc<dyn MovieRepository>) -> Self {
-        Self { repo }
+        Self {
+            repo,
+            gateway_public_key: None,
+        }
+    }
+
+    pub fn with_gateway_public_key(mut self, key: Option<[u8; 32]>) -> Self {
+        self.gateway_public_key = key;
+        self
     }
 
     // ==========================================
