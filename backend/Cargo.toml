@@ -10,6 +10,7 @@ members = [
     "services/identity-service",
     "services/user-activity-service",
     "services/payment-service",
+    "services/playback-service",
 ]
 
 [workspace.package]

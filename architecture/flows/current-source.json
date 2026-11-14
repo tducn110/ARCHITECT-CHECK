@@ -104,7 +104,7 @@
     "scripts/tagVipMovies.js": "3a473a4075f2f5f31971d4f17950c9949a88fad0be0acdfe4428cf886e267f17",
     "scripts/test_cross_language_context.js": "2529bc22a53f7336a6424e03c24d44797127823efedd05a5076ee7bf2686de74",
     "server.js": "ba1855307b00a5f85cc810740c8e58ae89452b6eb66ed78a0cf9b9a978694234",
-    "deploy/docker-compose.yml": "e9575956f878fbc15f44e1dcceeb675c6e77e60b3c4930300c6df1940fec9d93",
+    "deploy/docker-compose.yml": "890e63409b17b16b39b3520f0b7d85edcb8e0ae24d19ad15b65c7fb641b65b2f",
     "deploy/init-mongo.js": "f691ed37bf8e915395d722dfbfa0347b46618fd23aae95904dd4436284509435"
   },
   "routes": [

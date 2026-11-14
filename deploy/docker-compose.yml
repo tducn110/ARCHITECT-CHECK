@@ -185,6 +185,40 @@ services:
       timeout: 3s
       retries: 3
 
+  # [RUST PLAYBACK MICROSERVICE] Phase 3B Strangler Fig
+  playback-service:
+    image: cineverse-playback-service:v2
+    container_name: cineverse-playback-service
+    restart: unless-stopped
+    environment:
+      PORT: 5004
+      DATABASE_URL: "postgres://playback_admin:playback_secure_password@payment-postgres:5432/cineverse_playback"
+      CATALOG_SERVICE_URL: "http://catalog-service:8081"
+      PAYMENT_SERVICE_URL: "http://payment-service:5005"
+      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+    networks:
+      - core-data-net
+      - core-api-net
+      - payment-api-net
+    ports:
+      - "127.0.0.1:5004:5004"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    depends_on:
+      payment-postgres:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5004/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   # [BFF GATEWAY] Edge Security, Rate Limiting & Auth Header Sanitization (SEC-01 & SEC-02)
   api-gateway:
     build:
@@ -197,7 +231,7 @@ services:
       IDENTITY_SERVICE_URL: "http://identity-service:5001"
       CATALOG_SERVICE_URL: "http://catalog-service:8081"
       ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
-      PLAYBACK_SERVICE_URL: "http://core-service:5002"
+      PLAYBACK_SERVICE_URL: "http://playback-service:5004"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
     networks:
@@ -215,6 +249,7 @@ services:
       - payment-service
       - catalog-service
       - user-activity-service
+      - playback-service
 
   # [CONSUMER WEB APP] EJS Server-Side Rendered Client
   web-app:
