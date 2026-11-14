@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
   },
-  "x-status": "PROPOSED",
+  "x-status": "V3-BACKLOG",
   "servers": [
     {
       "url": "https://api.cineverse.invalid",
@@ -19,7 +19,7 @@
         "summary": "AN-01 IngestEvent",
         "description": "Authenticated participant; typed event-specific properties; reject credentials/raw URLs/free-text feedback; pseudonymous subject server-derived. 202 only after durable JetStream ack; ClickHouse insert later.",
         "x-flow-id": "AN-01",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {
@@ -74,7 +74,7 @@
         "summary": "AN-02 ReadDashboard",
         "description": "Analyst/admin; UTC bounded [from,to) interval; D1 uses returning subjects from first-observed activity cohort, null when denominator zero; aggregate only.",
         "x-flow-id": "AN-02",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {

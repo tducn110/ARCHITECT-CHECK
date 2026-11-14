@@ -271,7 +271,7 @@
         "summary": "INT-06 InitiateProviderPayment",
         "description": "Server-owned amount; provider idempotency; timeout requires status reconciliation before resubmission.",
         "x-flow-id": "INT-06",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {

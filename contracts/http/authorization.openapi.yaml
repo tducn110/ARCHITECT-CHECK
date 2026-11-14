@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
   },
-  "x-status": "PROPOSED",
+  "x-status": "V3-BACKLOG",
   "servers": [
     {
       "url": "https://api.cineverse.invalid",
@@ -19,7 +19,7 @@
         "summary": "AZ-01 CheckAccess",
         "description": "Trusted caller identity + resource scope; deny by default; timeout is not allow.",
         "x-flow-id": "AZ-01",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {
@@ -71,7 +71,7 @@
         "summary": "INT-02 CheckPlaybackAccess",
         "description": "Verified subject; deny if policy unavailable; no client-supplied role headers.",
         "x-flow-id": "INT-02",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {

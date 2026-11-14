@@ -246,7 +246,7 @@ docker compose --env-file /etc/cineverse/.env.production -f deploy/docker-compos
 
 ### Bộ Kiểm thử Tự động (Verification Suites)
 
-Trước khi commit mã nguồn hoặc sau khi thay đổi cấu hình hạ tầng, chạy 2 bộ kiểm thử chuẩn:
+Trước khi commit mã nguồn hoặc sau khi thay đổi cấu hình hạ tầng, chạy 3 bộ kiểm thử chuẩn:
 
 ```bash
 # 1. Kiểm tra 4 cổng kiểm soát chất lượng (Contracts, Node tests, Rust tests, DevSecOps Audit)
@@ -254,6 +254,9 @@ bash scripts/verify-deploy-gates.sh
 
 # 2. Kiểm tra cô lập mạng, chặn rò rỉ subnet và định tuyến Reverse Proxy
 bash scripts/verify-network-checks.sh
+
+# 3. Kiểm thử tích hợp E2E toàn diện 5 luồng nghiệp vụ thực tế qua API Gateway
+bash scripts/verify-e2e-full-flow.sh http://127.0.0.1:8090
 ```
 
 ---
@@ -273,3 +276,25 @@ bash scripts/verify-network-checks.sh
   caddy run --config deploy/Caddyfile
   ```
   Caddy sẽ tự động cấp chứng chỉ SSL Let's Encrypt và kích hoạt đầy đủ Security Headers.
+
+---
+
+## 8. Ma Trận Phạm Vi Kiến Trúc (Scope Matrix: v2 Implemented vs v3 Backlog)
+
+Để đảm bảo tính minh bạch giữa các bên liên quan và đội ngũ phát triển, bảng dưới đây phân định ranh giới rõ ràng giữa các thành phần đã hoàn tất ở **v2 (Production Baseline)** và các hợp đồng định hướng cho **v3 (Future Roadmap)**:
+
+| Thành phần / Dịch vụ | Ngôn ngữ / Công nghệ | Contract Tham chiếu | Trạng thái Nghiệm thu | Mô tả Phạm vi |
+| :--- | :--- | :--- | :--- | :--- |
+| **Identity Service** | Rust (Axum, SQLx) | `identity.openapi.yaml` | **✅ v2 PRODUCTION** | Đăng ký, đăng nhập Argon2id, Single Active Session (SAS), JWT, Ed25519 Context. |
+| **Catalog Service** | Rust (Axum, SQLx) | `catalog.openapi.yaml` | **✅ v2 PRODUCTION** | Danh mục phim, chi tiết, quản trị xuất bản (ADM-01), tra cứu tập phim (INT-04). |
+| **User Activity Service** | Rust (Axum, SQLx) | `activity.openapi.yaml` | **✅ v2 PRODUCTION** | Tiến độ xem phim (Optimistic locking), danh sách yêu thích, tuỳ biến giao diện. |
+| **Payment Service** | Rust (Axum, SQLx) | `billing.openapi.yaml` | **✅ v2 PRODUCTION** | Gói cước VIP, tạo đơn hàng VietQR, xử lý SePay Webhook (HMAC), cấp phát quyền VIP. |
+| **Playback Service** | Rust (Axum, SQLx) | `playback.openapi.yaml` | **✅ v2 PRODUCTION** | Phân quyền phiên xem, xác thực cấp phép VIP, ký manifest và token phát video. |
+| **API Gateway (BFF)** | Node.js 22 | Reverse Proxy Core | **✅ v2 PRODUCTION** | Định tuyến Ingress, rate limiting, kiểm tra JWT, bóc tách x-user-id và Ed25519. |
+| **Database Tier** | PostgreSQL 16 Alpine | 5 Logical DBs | **✅ v2 PRODUCTION** | Cách ly 5 database, phân quyền RBAC DDL vs DML, sao lưu mã hóa Google Drive. |
+| *Payment Vendor Adapter* | TBD | `billing.openapi.yaml` (`INT-06`) | **⏳ v3 BACKLOG** | Tích hợp cổng thanh toán trực tiếp qua SDK ngân hàng quốc tế (Stripe/PayPal). |
+| *Provider Normalizer* | TBD | `catalog.openapi.yaml` (`INT-07`) | **⏳ v3 BACKLOG** | Chuẩn hóa dữ liệu nguồn phim thô từ các đối tác cung cấp nội dung bên thứ 3. |
+| *Analytics Service* | TBD | `analytics.openapi.yaml` | **⏳ v3 BACKLOG** | Thu thập sự kiện hành vi người dùng, ingest vào ClickHouse/Kafka phân tích dữ liệu lớn. |
+| *Fine-grained Authorization* | TBD | `authorization.openapi.yaml` | **⏳ v3 BACKLOG** | Động cơ phân quyền RBAC/ABAC nâng cao dựa trên Open Policy Agent (OPA) / Casbin. |
+| *Research & Survey Service* | TBD | `research.openapi.yaml` | **⏳ v3 BACKLOG** | Khảo sát người dùng trải nghiệm, trả thưởng coupon và phỏng vấn trực tiếp. |
+

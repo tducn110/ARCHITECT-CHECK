@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "description": "PROPOSED Rust migration contract. Current Express routes are separately inventoried. Web uses secure HttpOnly cookie + CSRF/Origin verification for mutations; Native uses bearer. Internal routes MUST NOT be published by gateway."
   },
-  "x-status": "PROPOSED",
+  "x-status": "V3-BACKLOG",
   "servers": [
     {
       "url": "https://api.cineverse.invalid",
@@ -19,7 +19,7 @@
         "summary": "RES-01 SubmitFeedback",
         "description": "Survey questions and answer types must match active survey version; participant consent; reward eligibility independent of positive/negative sentiment.",
         "x-flow-id": "RES-01",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {
@@ -85,7 +85,7 @@
         "summary": "RES-02 GrantReward",
         "description": "Trusted worker loads participant from cause; unique(user,rule,cause); registration, interview, contribution, bug and beta have evidence-backed rules. Never grade positive feedback.",
         "x-flow-id": "RES-02",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {
@@ -148,7 +148,7 @@
         "summary": "RES-03 RecordInterview",
         "description": "Researcher role; participant consent; notes excluded from analytics; participant may request deletion.",
         "x-flow-id": "RES-03",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {
@@ -214,7 +214,7 @@
         "summary": "RES-04 RedeemCoupon",
         "description": "Coupon belongs to caller; atomic issued->redeemed if not expired; no external charge; billing credit integration deferred.",
         "x-flow-id": "RES-04",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {
@@ -280,7 +280,7 @@
         "summary": "RES-05 ListMyRewards",
         "description": "Return own ledger only; reward is not evidence of positive product outcome.",
         "x-flow-id": "RES-05",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {

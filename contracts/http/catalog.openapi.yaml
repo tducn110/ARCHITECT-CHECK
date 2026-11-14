@@ -332,7 +332,7 @@
         "summary": "INT-07 NormalizeProviderMovie",
         "description": "Validate external payload at adapter; raw payload never forwarded into domain or logs; missing required fields produce quarantine report.",
         "x-flow-id": "INT-07",
-        "x-status": "PROPOSED",
+        "x-status": "V3-BACKLOG",
         "x-runtime-enforced": false,
         "parameters": [
           {
