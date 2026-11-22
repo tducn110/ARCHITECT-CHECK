@@ -173,7 +173,7 @@ services:
       PORT: 5005
       DATABASE_URL: "postgres://payment_admin:payment_secure_password@payment-postgres:5432/cineverse_payment"
       RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
-      SEPAY_WEBHOOK_SECRET: "sepay_test_secret_key"
+      SEPAY_WEBHOOK_SECRET: "${SEPAY_WEBHOOK_SECRET:-}"
       BANK_ID: "MBBank"
       BANK_ACCOUNT: "0987654321"
       BANK_ACCOUNT_NAME: "CINEVERSE VIP"

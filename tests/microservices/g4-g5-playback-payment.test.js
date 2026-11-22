@@ -5,7 +5,14 @@ const jwt = require('jsonwebtoken');
 
 const GATEWAY_BASE = 'http://127.0.0.1:8090';
 const JWT_SECRET = 'cineverse-v2-dev-secret-key-change-in-prod';
-const SEPAY_WEBHOOK_SECRET = 'sepay_test_secret_key';
+const SEPAY_WEBHOOK_SECRET = process.env.SEPAY_WEBHOOK_SECRET;
+if (!SEPAY_WEBHOOK_SECRET) {
+    throw new Error('Set SEPAY_WEBHOOK_SECRET to the same value as the payment-service before running this suite.');
+}
+
+function signSepay(timestamp, body) {
+    return crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(`${timestamp}.${body}`).digest('hex');
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -242,6 +249,40 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
             body: payload
         });
         assert.equal(wrongSigRes.status, 401, 'Sai chữ ký phải bị từ chối 401');
+
+        const nowTs = Math.floor(Date.now() / 1000).toString();
+        const staticKeyRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SePay-Signature': SEPAY_WEBHOOK_SECRET,
+                'Authorization': `Apikey ${SEPAY_WEBHOOK_SECRET}`,
+                'X-SePay-Timestamp': nowTs
+            },
+            body: payload
+        });
+        assert.equal(staticKeyRes.status, 401, 'Secret tĩnh không được chấp nhận làm chữ ký');
+
+        const noTimestampRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SePay-Signature': crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(payload).digest('hex')
+            },
+            body: payload
+        });
+        assert.equal(noTimestampRes.status, 401, 'Thiếu timestamp phải bị từ chối 401');
+
+        const bodyOnlySigRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SePay-Signature': crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(payload).digest('hex'),
+                'X-SePay-Timestamp': nowTs
+            },
+            body: payload
+        });
+        assert.equal(bodyOnlySigRes.status, 401, 'Chữ ký phải bao gồm timestamp');
     });
 
     await t.test('SEC-TC-04: Webhook SePay vi phạm Anti-Replay (quá 300 giây) -> 400 Bad Request', async () => {
@@ -252,7 +293,7 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
             transferAmount: 49000
         });
 
-        const sig = crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(payload).digest('hex');
+        const sig = signSepay(staleTimestamp, payload);
 
         const replayRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
             method: 'POST',
@@ -275,9 +316,7 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
             transferAmount: 49000
         });
 
-        const validSignature = crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET)
-            .update(webhookPayload)
-            .digest('hex');
+        const validSignature = signSepay(currentTimestamp, webhookPayload);
 
         // LẦN 1: Webhook gửi thành công
         const firstWebhookRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
