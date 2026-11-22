@@ -4,7 +4,10 @@ const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 
 const GATEWAY_BASE = 'http://127.0.0.1:8090';
-const JWT_SECRET = 'cineverse-v2-dev-secret-key-change-in-prod';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+    throw new Error('Đặt JWT_SECRET giống giá trị trong deploy/.env trước khi chạy test microservices.');
+}
 const SEPAY_WEBHOOK_SECRET = 'sepay_test_secret_key';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

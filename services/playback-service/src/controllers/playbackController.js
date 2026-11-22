@@ -3,7 +3,11 @@ const axios = require('axios');
 const Entitlement = require('../models/entitlementModel');
 
 const CATALOG_SERVICE_URL = process.env.CATALOG_SERVICE_URL || 'http://catalog-service:5002';
-const JWT_SECRET = process.env.JWT_SECRET || 'cineverse-v2-dev-secret-key-change-in-prod';
+const LEGACY_DEFAULT_SECRET = 'cineverse-v2-dev-secret-key-change-in-prod';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET === LEGACY_DEFAULT_SECRET) {
+    throw new Error('[Playback Service] JWT_SECRET chưa được cấu hình hoặc đang dùng giá trị mặc định công khai. Từ chối khởi động.');
+}
 
 /**
  * 1. Cấp quyền xem và Playback Token an toàn
@@ -118,7 +122,7 @@ exports.verifyPlaybackToken = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Thiếu playback token.' });
         }
 
-        const payload = jwt.verify(token, JWT_SECRET);
+        const payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
         return res.json({
             success: true,
             valid: true,
@@ -139,7 +143,7 @@ exports.verifyPlaybackToken = async (req, res) => {
  */
 exports.getUserEntitlement = async (req, res) => {
     try {
-        const userId = req.headers['x-user-id'] || req.query.userId;
+        const userId = req.headers['x-user-id'];
         const userRole = req.headers['x-user-role'] || 'user';
 
         if (!userId) {

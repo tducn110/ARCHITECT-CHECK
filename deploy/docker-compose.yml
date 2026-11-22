@@ -80,7 +80,7 @@ services:
       PORT: 5001
       MONGODB_URI: "mongodb://identity_user:identity_secure_password@mongodb:27017/cineverse_identity?authSource=cineverse_identity"
       RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
     networks:
       - core-data-net
       - core-api-net
@@ -146,7 +146,7 @@ services:
       MONGODB_URI: "mongodb://playback_user:playback_secure_password@mongodb:27017/cineverse_playback?authSource=cineverse_playback"
       RABBITMQ_URL: "amqp://rabbit_admin:rabbit_secure_password@rabbitmq:5672"
       CATALOG_SERVICE_URL: "http://catalog-service:5002"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
     networks:
       - core-data-net
       - core-api-net
@@ -204,7 +204,7 @@ services:
       ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
       PLAYBACK_SERVICE_URL: "http://playback-service:5004"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
     networks:
       - core-api-net
       - payment-api-net
@@ -232,7 +232,7 @@ services:
       NODE_ENV: production
       GATEWAY_URL: "http://api-gateway:8090"
       MONGODB_URI: "mongodb://admin:cineverse_dev_password@mongodb:27017/cineverse_catalog?authSource=admin"
-      JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
     networks:
       - core-api-net
       - core-data-net

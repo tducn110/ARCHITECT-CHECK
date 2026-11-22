@@ -2,7 +2,11 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'cineverse-v2-dev-secret-key-change-in-prod';
+const LEGACY_DEFAULT_SECRET = 'cineverse-v2-dev-secret-key-change-in-prod';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET === LEGACY_DEFAULT_SECRET) {
+    throw new Error('[Identity Service] JWT_SECRET chưa được cấu hình hoặc đang dùng giá trị mặc định công khai. Từ chối khởi động.');
+}
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 const GENRE_MAP = {
@@ -170,6 +174,11 @@ exports.getCurrentUser = async (req, res) => {
             return res.status(401).json({ success: false, message: 'Tài khoản không tồn tại hoặc đã bị khóa.' });
         }
 
+        const sessionId = req.headers['x-session-id'];
+        if (!sessionId || !user.activeSessionId || sessionId !== user.activeSessionId) {
+            return res.status(401).json({ success: false, message: 'Phiên đăng nhập đã bị thu hồi hoặc đã hết hạn.' });
+        }
+
         // Kiểm tra hết hạn VIP tự động
         if (user.isVip && user.vipExpiresAt && new Date() > user.vipExpiresAt) {
             user.isVip = false;
@@ -188,7 +197,9 @@ exports.getCurrentUser = async (req, res) => {
                 vipExpiresAt: user.vipExpiresAt,
                 vipPlan: user.vipPlan,
                 preferences: user.preferences,
-                age: user.age
+                age: user.age,
+                isBlocked: user.isBlocked,
+                activeSessionId: user.activeSessionId
             }
         });
     } catch (error) {
@@ -260,7 +271,7 @@ exports.validateSession = async (req, res) => {
             return res.status(401).json({ valid: false, message: 'Missing token' });
         }
 
-        const decoded = jwt.verify(token, JWT_SECRET);
+        const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
         const user = await User.findById(decoded.id);
 
         if (!user || user.isBlocked) {
@@ -268,8 +279,9 @@ exports.validateSession = async (req, res) => {
         }
 
         // So khớp activeSessionId để đảm bảo 1 tài khoản chỉ đăng nhập 1 thiết bị
-        if (decoded.sessionId && user.activeSessionId && decoded.sessionId !== user.activeSessionId) {
-            return res.status(401).json({ valid: false, message: 'Session superseded by newer login' });
+        // Phiên đã đăng xuất (activeSessionId = null) hoặc bị thay thế đều bị từ chối
+        if (!decoded.sessionId || !user.activeSessionId || decoded.sessionId !== user.activeSessionId) {
+            return res.status(401).json({ valid: false, message: 'Session revoked or superseded' });
         }
 
         return res.json({
