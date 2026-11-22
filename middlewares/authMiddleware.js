@@ -3,6 +3,7 @@ const User = require('../models/userModel');
 const bffService = require('../services/bffService');
 
 const COOKIE_NAME = 'cineverse_token';
+const LEGACY_DEFAULT_SECRET = 'cineverse-v2-dev-secret-key-change-in-prod';
 
 const COOKIE_OPTIONS = {
     httpOnly: true,
@@ -15,6 +16,9 @@ const getJwtSecret = () => {
     const secret = process.env.JWT_SECRET;
     if (!secret) {
         throw new Error('JWT_SECRET chưa được cấu hình trong biến môi trường (.env).');
+    }
+    if (secret === LEGACY_DEFAULT_SECRET) {
+        throw new Error('JWT_SECRET đang dùng giá trị mặc định công khai. Hãy đặt một secret ngẫu nhiên mới.');
     }
     return secret;
 };
@@ -33,7 +37,7 @@ const checkUser = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, getJwtSecret());
+        const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
         let user = null;
 
         // 1. Kiểm tra qua Identity Service thông qua Gateway
@@ -68,7 +72,7 @@ const checkUser = async (req, res, next) => {
 
         const isTokenSessionValid = typeof tokenSessionId === 'string' && tokenSessionId.length > 0;
         const isDbSessionActive = typeof currentSessionId === 'string' && currentSessionId.length > 0;
-        const isSessionValid = !isDbSessionActive || (isTokenSessionValid && tokenSessionId === currentSessionId);
+        const isSessionValid = isDbSessionActive && isTokenSessionValid && tokenSessionId === currentSessionId;
 
         if (!isSessionValid) {
             res.clearCookie(COOKIE_NAME, {
