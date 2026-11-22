@@ -5,6 +5,18 @@ const Entitlement = require('../models/entitlementModel');
 const CATALOG_SERVICE_URL = process.env.CATALOG_SERVICE_URL || 'http://catalog-service:5002';
 const JWT_SECRET = process.env.JWT_SECRET || 'cineverse-v2-dev-secret-key-change-in-prod';
 
+function stripStreamLinks(server) {
+    const episodes = Array.isArray(server && server.server_data) ? server.server_data : [];
+    return {
+        server_name: server && server.server_name,
+        server_type: server && server.server_type,
+        server_data: episodes.map((ep) => ({
+            name: ep && ep.name,
+            slug: ep && ep.slug
+        }))
+    };
+}
+
 /**
  * 1. Cấp quyền xem và Playback Token an toàn
  * POST /api/playback/authorize hoặc POST /authorize
@@ -87,8 +99,9 @@ exports.authorizePlayback = async (req, res) => {
             { expiresIn: '6h' }
         );
 
-        // Chuẩn bị danh sách server phát
-        const servers = movieSource.danh_sach_server || [];
+        // Chưa có quyền xem full: chỉ trả metadata server/tập, không lộ link phát
+        const rawServers = Array.isArray(movieSource.danh_sach_server) ? movieSource.danh_sach_server : [];
+        const servers = canWatchFull ? rawServers : rawServers.map(stripStreamLinks);
 
         return res.json({
             success: true,
