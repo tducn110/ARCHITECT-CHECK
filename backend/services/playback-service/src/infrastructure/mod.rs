@@ -221,19 +221,23 @@ impl PlaybackRepository for PostgresPlaybackRepository {
         let url = format!("{}/internal/v1/billing/entitlement-decisions", self.payment_service_url);
         let resp = self.http_client
             .post(&url)
-            .json(&serde_json::json!({ "userId": user_id, "requiredScope": "vip_playback" }))
+            // INT-03 (contracts/schemas/request/platform.v1.json): { userId, contentScope } -> { allowed, validUntil, reasonCode }
+            .json(&serde_json::json!({ "userId": user_id, "contentScope": "vip_playback" }))
             .send()
             .await;
 
         if let Ok(res) = resp {
             if res.status().is_success() {
                 if let Ok(body) = res.json::<serde_json::Value>().await {
-                    let decision = body.get("decision").and_then(|d| d.as_str()).unwrap_or("denied");
-                    let is_vip = decision == "allowed";
+                    let is_vip = body.get("allowed").and_then(|d| d.as_bool()).unwrap_or(false);
                     let ent = PlaybackEntitlement {
                         user_id: user_id.to_string(),
                         is_vip,
-                        vip_expires_at: None,
+                        vip_expires_at: body
+                            .get("validUntil")
+                            .and_then(|v| v.as_str())
+                            .and_then(|v| chrono::DateTime::parse_from_rfc3339(v).ok())
+                            .map(|d| d.with_timezone(&chrono::Utc)),
                         vip_plan: if is_vip { Some("VIP_ACTIVE".to_string()) } else { None },
                     };
                     return Ok(Some(ent));

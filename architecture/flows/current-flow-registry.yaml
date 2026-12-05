@@ -25,32 +25,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Favorite.countDocuments",
-        "Movie.countDocuments",
-        "Movie.find",
-        "User.countDocuments",
-        "User.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.countDocuments",
-          "Movie.countDocuments",
-          "Movie.find",
-          "User.countDocuments",
-          "User.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -104,28 +84,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.countDocuments",
-        "User.find",
-        "VipPlan.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.countDocuments",
-          "User.find",
-          "VipPlan.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -165,7 +129,6 @@
       "schema_in": {
         "observed_fields": [
           "body.isBlocked",
-          "body.isVip",
           "body.revision",
           "body.role",
           "body.vipPlanAction",
@@ -190,28 +153,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findById",
-        "User.findOneAndUpdate",
-        "VipPlan.findOne"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findById",
-          "User.findOneAndUpdate",
-          "VipPlan.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -265,26 +212,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -337,24 +270,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.findById"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.findById"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -409,24 +330,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.findById"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.findById"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -485,26 +394,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.create",
-        "Movie.findOneAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.create",
-          "Movie.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -565,26 +460,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.create",
-        "Movie.findOneAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.create",
-          "Movie.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -635,26 +516,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "VipPlan.find",
-        "VipPlan.seedDefaultPlans"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "VipPlan.find",
-          "VipPlan.seedDefaultPlans"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -708,23 +575,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "VipPlan.findById"
+        "(await api(req, 'get', '/plans')).plans.find"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "VipPlan.findById"
+          "(await api(req, 'get', '/plans')).plans.find"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -780,23 +639,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "VipPlan.findById"
+        "(await api(req, 'get', '/plans')).plans.find"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "VipPlan.findById"
+          "(await api(req, 'get', '/plans')).plans.find"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -865,26 +716,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "VipPlan.create",
-        "VipPlan.findByIdAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "VipPlan.create",
-          "VipPlan.findByIdAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -955,26 +792,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "VipPlan.create",
-        "VipPlan.findByIdAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "VipPlan.create",
-          "VipPlan.findByIdAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -1040,25 +863,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "VipPlan.findById",
-        "plan.save"
+        "(await api(req, 'get', '/plans')).plans.find"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "VipPlan.findById",
-          "plan.save"
+          "(await api(req, 'get', '/plans')).plans.find"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -1118,24 +931,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "VipPlan.findByIdAndDelete"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "VipPlan.findByIdAndDelete"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -1188,28 +989,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Order.aggregate",
-        "Order.countDocuments",
-        "Order.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Order.aggregate",
-          "Order.countDocuments",
-          "Order.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -1260,26 +1045,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Log.countDocuments",
-        "Log.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Log.countDocuments",
-          "Log.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -1336,19 +1107,11 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -1388,8 +1151,7 @@
       "schema_in": {
         "observed_fields": [
           "headers.accept",
-          "originalUrl.startsWith",
-          "user._id"
+          "originalUrl.startsWith"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -1412,24 +1174,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findOneAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -1493,19 +1243,11 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -1567,27 +1309,19 @@
           },
           {
             "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: invalidCredsMsg })"
-          },
-          {
-            "kind": "render",
-            "expression": "res.status(401).render('pages/login', {\n                title: 'Đăng Nhập - CineVerse',\n                error: invalidCredsMsg,\n                redirect: redirectUrl,\n                usernameOrEmail\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: invalidCredsMsg })"
-          },
-          {
-            "kind": "render",
-            "expression": "res.status(401).render('pages/login', {\n                title: 'Đăng Nhập - CineVerse',\n                error: invalidCredsMsg,\n                redirect: redirectUrl,\n                usernameOrEmail\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n                success: true,\n                message: 'Đăng nhập thành công.',\n                user: { id: user._id, username: user.username, email: user.email }\n            })"
+            "expression": "res.json({\n                    success: true,\n                    message: bffRes.message || 'Đăng nhập thành công.',\n                    user: bffRes.user\n                })"
           },
           {
             "kind": "redirect",
-            "expression": "res.redirect(redirectUrl)"
+            "expression": "res.redirect(sanitizeRedirectUrl(bffRes.redirectTo || redirectUrl))"
+          },
+          {
+            "kind": "json",
+            "expression": "res.status(401).json({ success: false, message: failMsg })"
+          },
+          {
+            "kind": "render",
+            "expression": "res.status(401).render('pages/login', {\n            title: 'Đăng Nhập - CineVerse',\n            error: failMsg,\n            redirect: redirectUrl,\n            usernameOrEmail\n        })"
           },
           {
             "kind": "json",
@@ -1604,26 +1338,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findOne",
-        "User.findOneAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findOne",
-          "User.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -1686,19 +1406,11 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -1754,7 +1466,7 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(201).json({\n                success: true,\n                message: 'Đăng ký tài khoản thành công.',\n                user: {\n                    id: newUser._id,\n                    username: newUser.username,\n                    email: newUser.email,\n                    preferences: newUser.preferences || [],\n                    age: newUser.age ?? null\n                },\n                redirectTo: onboardingUrl\n            })"
+            "expression": "res.status(201).json({\n                success: true,\n                message: bffRes.message || 'Đăng ký tài khoản thành công.',\n                user: bffRes.user,\n                redirectTo: onboardingUrl\n            })"
           },
           {
             "kind": "redirect",
@@ -1775,26 +1487,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.create",
-        "User.findOne"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.create",
-          "User.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -1859,19 +1557,11 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -1917,7 +1607,6 @@
           "headers.accept",
           "originalUrl.startsWith",
           "query.redirect",
-          "user._id",
           "user.age",
           "user.preferences"
         ],
@@ -1974,24 +1663,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findByIdAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findByIdAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -2031,8 +1708,7 @@
       "schema_in": {
         "observed_fields": [
           "headers.accept",
-          "originalUrl.startsWith",
-          "user._id"
+          "originalUrl.startsWith"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -2055,24 +1731,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findOneAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -2112,8 +1776,7 @@
       "schema_in": {
         "observed_fields": [
           "headers.accept",
-          "originalUrl.startsWith",
-          "user._id"
+          "originalUrl.startsWith"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -2136,24 +1799,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findOneAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -2226,19 +1877,11 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -2284,7 +1927,6 @@
           "headers.accept",
           "originalUrl.startsWith",
           "query.redirect",
-          "user._id",
           "user.age",
           "user.preferences"
         ],
@@ -2341,24 +1983,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findByIdAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findByIdAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -2404,7 +2034,6 @@
           "headers.accept",
           "originalUrl.startsWith",
           "query.redirect",
-          "user._id",
           "user.age",
           "user.preferences"
         ],
@@ -2461,24 +2090,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findByIdAndUpdate"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findByIdAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -2701,9 +2318,7 @@
       "end_location": "controllers/favoriteController.js#getFavoritesPage",
       "transport": "HTTP (current Express)",
       "schema_in": {
-        "observed_fields": [
-          "user._id"
-        ],
+        "observed_fields": [],
         "path_parameters": [],
         "runtime_schema_validation": false,
         "evidence": "controllers/favoriteController.js#getFavoritesPage"
@@ -2712,7 +2327,7 @@
         "observed_variants": [
           {
             "kind": "render",
-            "expression": "res.render('pages/favorites', {\n            title: 'Phim Yêu Thích & Lịch Sử Xem - CineVerse',\n            movies: favorites,\n            continueWatching: continueWatching || []\n        })"
+            "expression": "res.render('pages/favorites', {\n            title: 'Phim Yêu Thích & Lịch Sử Xem - CineVerse',\n            movies: favorites.map(toView),\n            continueWatching: continueWatching.slice(0, 12)\n        })"
           },
           {
             "kind": "render",
@@ -2725,26 +2340,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Favorite.find",
-        "WatchHistory.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.find",
-          "WatchHistory.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -2782,9 +2383,7 @@
       "end_location": "controllers/favoriteController.js#getAllFavoritesApi",
       "transport": "HTTP (current Express)",
       "schema_in": {
-        "observed_fields": [
-          "user._id"
-        ],
+        "observed_fields": [],
         "path_parameters": [],
         "runtime_schema_validation": false,
         "evidence": "controllers/favoriteController.js#getAllFavoritesApi"
@@ -2794,10 +2393,6 @@
           {
             "kind": "json",
             "expression": "res.json({ success: true, count: favorites.length, data: favorites })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, error: error.message })"
           }
         ],
         "validated": false
@@ -2806,24 +2401,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Favorite.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -2861,9 +2444,7 @@
       "end_location": "controllers/favoriteController.js#getFavoriteIds",
       "transport": "HTTP (current Express)",
       "schema_in": {
-        "observed_fields": [
-          "user._id"
-        ],
+        "observed_fields": [],
         "path_parameters": [],
         "runtime_schema_validation": false,
         "evidence": "controllers/favoriteController.js#getFavoriteIds"
@@ -2872,11 +2453,7 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.json({ success: true, ids })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, error: error.message })"
+            "expression": "res.json({ success: true, ids: favorites.map((f) => toView(f).movieId) })"
           }
         ],
         "validated": false
@@ -2885,24 +2462,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Favorite.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -2941,13 +2506,7 @@
       "transport": "HTTP (current Express)",
       "schema_in": {
         "observed_fields": [
-          "body.movieId",
-          "body.overview",
-          "body.poster_path",
-          "body.release_date",
-          "body.title",
-          "body.vote_average",
-          "user._id"
+          "body.movieId"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -2957,19 +2516,15 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(400).json({\n                success: false,\n                message: 'movieId không hợp lệ.'\n            })"
+            "expression": "res.status(400).json({ success: false, message: 'movieId không hợp lệ.' })"
           },
           {
             "kind": "json",
-            "expression": "res.json({\n                success: true,\n                isFavorite: false,\n                message: `Đã xóa \"${existing.title}\" khỏi danh sách yêu thích.`\n            })"
+            "expression": "res.json({\n                success: true,\n                isFavorite: false,\n                message: `Đã xóa \"${existing.title || 'phim'}\" khỏi danh sách yêu thích.`\n            })"
           },
           {
             "kind": "json",
-            "expression": "res.status(201).json({\n            success: true,\n            isFavorite: true,\n            message: `Đã thêm \"${newFavorite.title}\" vào danh sách yêu thích ⭐`,\n            data: newFavorite\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, error: error.message })"
+            "expression": "res.status(201).json({\n            success: true,\n            isFavorite: true,\n            message: `Đã thêm \"${payload.title}\" vào danh sách yêu thích.`,\n            data: saved && saved.favorite\n        })"
           }
         ],
         "validated": false
@@ -2979,27 +2534,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "Favorite.create",
-        "Favorite.deleteOne",
-        "Favorite.findOne"
+        "(await bffService.getFavorites(req)).map(toView).find"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "Favorite.create",
-          "Favorite.deleteOne",
-          "Favorite.findOne"
+          "(await bffService.getFavorites(req)).map(toView).find"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -3038,13 +2581,7 @@
       "transport": "HTTP (current Express)",
       "schema_in": {
         "observed_fields": [
-          "body.movieId",
-          "body.overview",
-          "body.poster_path",
-          "body.release_date",
-          "body.title",
-          "body.vote_average",
-          "user._id"
+          "body.movieId"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -3058,11 +2595,7 @@
           },
           {
             "kind": "json",
-            "expression": "res.json({\n            success: true,\n            isFavorite: true,\n            message: `Đã lưu \"${favorite.title}\" vào danh sách yêu thích.`,\n            data: favorite\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, error: error.message })"
+            "expression": "res.json({\n            success: true,\n            isFavorite: true,\n            message: `Đã lưu \"${payload.title}\" vào danh sách yêu thích.`,\n            data: saved && saved.favorite\n        })"
           }
         ],
         "validated": false
@@ -3071,26 +2604,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Favorite.create",
-        "Favorite.findOne"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.create",
-          "Favorite.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -3129,8 +2648,7 @@
       "transport": "HTTP (current Express)",
       "schema_in": {
         "observed_fields": [
-          "params.movieId",
-          "user._id"
+          "params.movieId"
         ],
         "path_parameters": [
           "movieId"
@@ -3146,15 +2664,7 @@
           },
           {
             "kind": "json",
-            "expression": "res.status(404).json({\n                success: false,\n                message: 'Không tìm thấy phim này trong danh sách yêu thích của bạn.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            isFavorite: false,\n            message: `Đã xóa \"${deleted.title}\" khỏi danh sách yêu thích.`\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, error: error.message })"
+            "expression": "res.json({ success: true, isFavorite: false, message: 'Đã xóa khỏi danh sách yêu thích.' })"
           }
         ],
         "validated": false
@@ -3163,24 +2673,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Favorite.findOneAndDelete"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.findOneAndDelete"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -3218,9 +2716,7 @@
       "end_location": "controllers/movieController.js#getPopular",
       "transport": "HTTP (current Express)",
       "schema_in": {
-        "observed_fields": [
-          "user._id"
-        ],
+        "observed_fields": [],
         "path_parameters": [],
         "runtime_schema_validation": false,
         "evidence": "controllers/movieController.js#getPopular"
@@ -3243,27 +2739,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "Movie.find",
-        "WatchHistory.find",
         "dbMovies.find"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "Movie.find",
-          "WatchHistory.find",
           "dbMovies.find"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3335,27 +2819,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find",
         "movieGenres.find"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find",
           "movieGenres.find"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3423,26 +2895,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3497,7 +2955,7 @@
           },
           {
             "kind": "json",
-            "expression": "res.json({\n                    movies: dbMovies.map((m) => ({\n                        id: String(m._id),\n                        title: m.title,\n                        release_date: m.year ? `${m.year}-01-01` : ''\n                    }))\n                })"
+            "expression": "res.json({\n                movies: bffData.movies.slice(0, 5).map((m) => ({\n                    id: String(m._id || m.id),\n                    title: m.title,\n                    release_date: m.year ? `${m.year}-01-01` : ''\n                }))\n            })"
           },
           {
             "kind": "json",
@@ -3514,26 +2972,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3600,26 +3044,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3694,24 +3124,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Movie.findOne"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Movie.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3752,7 +3170,6 @@
         "observed_fields": [
           "params.id",
           "params.movieId",
-          "user._id",
           "user.isVip",
           "user.role"
         ],
@@ -3784,27 +3201,17 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "Movie.findOne",
-        "WatchHistory.findOne",
+        "(await bffService.getWatchHistory(req)).find",
         "episodesList.findIndex"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "Movie.findOne",
-          "WatchHistory.findOne",
+          "(await bffService.getWatchHistory(req)).find",
           "episodesList.findIndex"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3851,11 +3258,7 @@
         "observed_variants": [
           {
             "kind": "render",
-            "expression": "res.render('pages/pricing', {\n            title: 'Bảng Giá Gói VIP - CineVerse',\n            plans,\n            user: req.user || null\n        })"
-          },
-          {
-            "kind": "render",
-            "expression": "res.status(500).render('pages/error', {\n            title: 'Lỗi máy chủ',\n            message: 'Không thể tải bảng giá lúc này. Vui lòng thử lại sau.'\n        })"
+            "expression": "res.render('pages/pricing', {\n        title: 'Bảng Giá Gói VIP - CineVerse',\n        plans,\n        user: req.user || null,\n        error: plans.length === 0 ? 'Chưa tải được bảng giá. Vui lòng thử lại sau.' : null\n    })"
           }
         ],
         "validated": false
@@ -3864,26 +3267,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "VipPlan.find",
-        "VipPlan.seedDefaultPlans"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "VipPlan.find",
-          "VipPlan.seedDefaultPlans"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -3930,11 +3319,11 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.json({ success: true, plans })"
+            "expression": "res.status(502).json({ success: false, message: 'Chưa tải được danh sách gói cước.' })"
           },
           {
             "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
+            "expression": "res.json({ success: true, plans })"
           }
         ],
         "validated": false
@@ -3943,26 +3332,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "VipPlan.find",
-        "VipPlan.seedDefaultPlans"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "VipPlan.find",
-          "VipPlan.seedDefaultPlans"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -4002,8 +3377,7 @@
       "schema_in": {
         "observed_fields": [
           "body.paymentMethod",
-          "body.planCode",
-          "user._id"
+          "body.planCode"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -4013,7 +3387,7 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập để nâng cấp gói VIP.'\n            })"
+            "expression": "res.status(401).json({ success: false, requireAuth: true, message: 'Vui lòng đăng nhập để nâng cấp gói VIP.' })"
           },
           {
             "kind": "json",
@@ -4021,15 +3395,15 @@
           },
           {
             "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Gói cước không tồn tại hoặc đã tạm dừng.' })"
+            "expression": "res.status(201).json(bffRes)"
           },
           {
             "kind": "json",
-            "expression": "res.status(201).json({\n            success: true,\n            order: {\n                orderCode: order.orderCode,\n                planName: order.planName,\n                durationDays: order.durationDays,\n                amount: order.amount,\n                paymentMethod: order.paymentMethod,\n                transferContent: order.transferContent,\n                qrCodeUrl: order.qrCodeUrl,\n                expiresAt: order.expiresAt\n            },\n            bankInfo: bank\n        })"
+            "expression": "res.status(status >= 400 && status < 600 ? status : 400).json(bffRes || { success: false })"
           },
           {
             "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: 'Lỗi máy chủ khi tạo đơn hàng.' })"
+            "expression": "res.status(502).json({ success: false, message: 'Chưa thể tạo đơn hàng lúc này. Vui lòng thử lại.' })"
           }
         ],
         "validated": false
@@ -4039,25 +3413,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "Order.create",
-        "VipPlan.findOne"
+        "bffService.createPaymentOrder"
       ],
-      "data_owner": "legacy",
+      "data_owner": "gateway-owned-services",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "Order.create",
-          "VipPlan.findOne"
+          "bffService.createPaymentOrder"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Web giữ không state; dữ liệu do service Rust sở hữu, gọi qua gateway (actual_calls)."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -4108,19 +3472,15 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Thiếu mã đơn hàng.' })"
+            "expression": "res.status(400).json({ success: false, message: 'Mã đơn hàng không hợp lệ.' })"
           },
           {
             "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Đơn hàng không tồn tại.' })"
+            "expression": "res.status(status).json({ success: false, message: status === 404 ? 'Đơn hàng không tồn tại.' : 'Chưa kiểm tra được trạng thái đơn hàng.' })"
           },
           {
             "kind": "json",
-            "expression": "res.json({\n            success: true,\n            orderCode: order.orderCode,\n            status: order.status,\n            isCompleted: order.status === 'completed',\n            isExpired: order.status === 'expired'\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
+            "expression": "res.json(result)"
           }
         ],
         "validated": false
@@ -4129,26 +3489,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Order.findOne",
-        "order.save"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Order.findOne",
-          "order.save"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -4186,14 +3532,7 @@
       "end_location": "controllers/paymentController.js#sepayWebhook",
       "transport": "HTTP (current Express)",
       "schema_in": {
-        "observed_fields": [
-          "body.content",
-          "body.id",
-          "body.referenceCode",
-          "body.transferAmount",
-          "headers.authorization",
-          "headers.x-api-key"
-        ],
+        "observed_fields": [],
         "path_parameters": [],
         "runtime_schema_validation": false,
         "evidence": "controllers/paymentController.js#sepayWebhook"
@@ -4202,31 +3541,7 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Sai mã xác thực Webhook SePay.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Dữ liệu giao dịch không đầy đủ.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, message: 'Nội dung chuyển khoản không chứa mã đơn hàng CineVerse.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, message: 'Không tìm thấy đơn hàng đang chờ tương ứng.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({\n                success: false,\n                message: `Số tiền chuyển (${transferAmount}đ) không đủ so với giá gói (${order.amount}đ).`\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            message: 'Đã xác nhận thanh toán và nâng cấp VIP thành công.',\n            orderCode: order.orderCode\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: 'Lỗi xử lý webhook.' })"
+            "expression": "res.status(status).json(data)"
           }
         ],
         "validated": false
@@ -4235,30 +3550,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "Order.findOne",
-        "User.findById",
-        "order.save",
-        "user.save"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Order.findOne",
-          "User.findById",
-          "order.save",
-          "user.save"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -4302,8 +3599,7 @@
           "body.episode",
           "body.movieId",
           "body.movieTitle",
-          "body.posterUrl",
-          "user._id"
+          "body.posterUrl"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -4313,19 +3609,11 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập để lưu lịch sử xem.'\n            })"
+            "expression": "res.status(400).json({ success: false, message: 'movieId không hợp lệ.' })"
           },
           {
             "kind": "json",
-            "expression": "res.status(400).json({\n                success: false,\n                message: 'movieId không hợp lệ.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            message: 'Đã lưu lịch sử xem thành công.',\n            data: history\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({\n            success: false,\n            message: 'Lỗi máy chủ khi lưu lịch sử xem phim.',\n            error: error.message\n        })"
+            "expression": "res.json({\n            success: true,\n            message: 'Đã lưu lịch sử xem thành công.',\n            data: activityRes && (activityRes.history || activityRes.data)\n        })"
           }
         ],
         "validated": false
@@ -4335,23 +3623,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "WatchHistory.findOneAndUpdate"
+        "bffService.saveWatchProgress"
       ],
-      "data_owner": "legacy",
+      "data_owner": "gateway-owned-services",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "WatchHistory.findOneAndUpdate"
+          "bffService.saveWatchProgress"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Web giữ không state; dữ liệu do service Rust sở hữu, gọi qua gateway (actual_calls)."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -4390,8 +3670,7 @@
       "transport": "HTTP (current Express)",
       "schema_in": {
         "observed_fields": [
-          "query.limit",
-          "user._id"
+          "query.limit"
         ],
         "path_parameters": [],
         "runtime_schema_validation": false,
@@ -4401,15 +3680,7 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập để xem lịch sử.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            count: list.length,\n            data: list\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({\n            success: false,\n            message: 'Lỗi máy chủ khi lấy danh sách lịch sử xem.',\n            error: error.message\n        })"
+            "expression": "res.json({ success: true, count: list.length, data: list })"
           }
         ],
         "validated": false
@@ -4418,24 +3689,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "WatchHistory.find"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "WatchHistory.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -4474,8 +3733,7 @@
       "transport": "HTTP (current Express)",
       "schema_in": {
         "observed_fields": [
-          "params.movieId",
-          "user._id"
+          "params.movieId"
         ],
         "path_parameters": [
           "movieId"
@@ -4487,19 +3745,11 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập.'\n            })"
+            "expression": "res.status(400).json({ success: false, message: 'movieId không hợp lệ.' })"
           },
           {
             "kind": "json",
-            "expression": "res.status(400).json({\n                success: false,\n                message: 'movieId không hợp lệ.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            data: history || null\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({\n            success: false,\n            message: 'Lỗi máy chủ khi lấy lịch sử phim.',\n            error: error.message\n        })"
+            "expression": "res.json({ success: true, data: match || null })"
           }
         ],
         "validated": false
@@ -4509,23 +3759,15 @@
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
       "validation_rules": [
-        "WatchHistory.findOne"
+        "(await bffService.getWatchHistory(req))\n            .find"
       ],
-      "data_owner": "legacy",
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
+        "possible_collections": [],
         "actual_calls": [
-          "WatchHistory.findOne"
+          "(await bffService.getWatchHistory(req))\n            .find"
         ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
@@ -4564,8 +3806,7 @@
       "transport": "HTTP (current Express)",
       "schema_in": {
         "observed_fields": [
-          "params.movieId",
-          "user._id"
+          "params.movieId"
         ],
         "path_parameters": [
           "movieId"
@@ -4577,19 +3818,11 @@
         "observed_variants": [
           {
             "kind": "json",
-            "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập.'\n            })"
+            "expression": "res.status(400).json({ success: false, message: 'movieId không hợp lệ.' })"
           },
           {
             "kind": "json",
-            "expression": "res.status(400).json({\n                success: false,\n                message: 'movieId không hợp lệ.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            message: 'Đã xóa khỏi lịch sử xem thành công.'\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({\n            success: false,\n            message: 'Lỗi máy chủ khi xóa lịch sử xem.',\n            error: error.message\n        })"
+            "expression": "res.json({ success: true, message: 'Đã xóa khỏi lịch sử xem thành công.' })"
           }
         ],
         "validated": false
@@ -4598,24 +3831,12 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "WatchHistory.findOneAndDelete"
-      ],
-      "data_owner": "legacy",
+      "validation_rules": [],
+      "data_owner": "web",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "WatchHistory.findOneAndDelete"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Không truy cập lưu trữ trực tiếp."
       },
       "side_effects": "See observed state calls and handler source; not executed in this audit.",
       "error_contract": {
@@ -4769,2149 +3990,6 @@
       }
     },
     {
-      "flow_id": "CURRENT-8c3a9b382f6c",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#searchMovies",
-      "trigger": "GET /admin/movies/movies/search | /admin/movies/search | /api/admin/movies/movies/search | /api/admin/movies/search | /api/movies/movies/search | /api/movies/search | /movies/movies/search | /movies/search | /search",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#searchMovies",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "query.limit",
-          "query.page",
-          "query.q"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#searchMovies"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, total: 0, movies: [] })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            total,\n            movies: movies.map(sanitizeMovieForPublic)\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "GET",
-        "paths": [
-          "/search",
-          "/movies/search"
-        ],
-        "effective_paths": [
-          "/admin/movies/movies/search",
-          "/admin/movies/search",
-          "/api/admin/movies/movies/search",
-          "/api/admin/movies/search",
-          "/api/movies/movies/search",
-          "/api/movies/search",
-          "/movies/movies/search",
-          "/movies/search",
-          "/search"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-bcc77780312a",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#getGenres",
-      "trigger": "GET /admin/movies/genres | /admin/movies/movies/genres | /api/admin/movies/genres | /api/admin/movies/movies/genres | /api/movies/genres | /api/movies/movies/genres | /genres | /movies/genres | /movies/movies/genres",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#getGenres",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#getGenres"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, genres })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.distinct"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.distinct"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "GET",
-        "paths": [
-          "/genres",
-          "/movies/genres"
-        ],
-        "effective_paths": [
-          "/admin/movies/genres",
-          "/admin/movies/movies/genres",
-          "/api/admin/movies/genres",
-          "/api/admin/movies/movies/genres",
-          "/api/movies/genres",
-          "/api/movies/movies/genres",
-          "/genres",
-          "/movies/genres",
-          "/movies/movies/genres"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-e47b1c287224",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#getAdminMovies",
-      "trigger": "GET /admin/list | /admin/movies | /admin/movies/admin/list | /admin/movies/admin/movies | /admin/movies/admin/movies/list | /admin/movies/list | /api/admin/movies/admin/list | /api/admin/movies/admin/movies | /api/admin/movies/admin/movies/list | /api/movies/admin/list | /api/movies/admin/movies | /api/movies/admin/movies/list | /movies/admin/list | /movies/admin/movies | /movies/admin/movies/list",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#getAdminMovies",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "headers.x-user-role",
-          "query.limit",
-          "query.page"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#getAdminMovies"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(403).json({ success: false, message: 'Yêu cầu quyền admin.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            total,\n            page,\n            movies\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "GET",
-        "paths": [
-          "/admin/movies/list",
-          "/admin/list",
-          "/admin/movies"
-        ],
-        "effective_paths": [
-          "/admin/list",
-          "/admin/movies",
-          "/admin/movies/admin/list",
-          "/admin/movies/admin/movies",
-          "/admin/movies/admin/movies/list",
-          "/admin/movies/list",
-          "/api/admin/movies/admin/list",
-          "/api/admin/movies/admin/movies",
-          "/api/admin/movies/admin/movies/list",
-          "/api/movies/admin/list",
-          "/api/movies/admin/movies",
-          "/api/movies/admin/movies/list",
-          "/movies/admin/list",
-          "/movies/admin/movies",
-          "/movies/admin/movies/list"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-acd303ab1c5d",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#createMovie",
-      "trigger": "POST / | /admin/create | /admin/movies | /admin/movies/admin/create | /admin/movies/admin/movies | /api/admin/movies | /api/admin/movies/admin/create | /api/admin/movies/admin/movies | /api/movies | /api/movies/admin/create | /api/movies/admin/movies | /movies | /movies/admin/create | /movies/admin/movies",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#createMovie",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.slug",
-          "body.title",
-          "headers.x-user-role"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#createMovie"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(403).json({ success: false, message: 'Yêu cầu quyền admin.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Tiêu đề và slug là bắt buộc.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(201).json({ success: true, movie: newMovie })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.create"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.create"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "POST",
-        "paths": [
-          "/admin/movies",
-          "/admin/create",
-          "/"
-        ],
-        "effective_paths": [
-          "/",
-          "/admin/create",
-          "/admin/movies",
-          "/admin/movies/admin/create",
-          "/admin/movies/admin/movies",
-          "/api/admin/movies",
-          "/api/admin/movies/admin/create",
-          "/api/admin/movies/admin/movies",
-          "/api/movies",
-          "/api/movies/admin/create",
-          "/api/movies/admin/movies",
-          "/movies",
-          "/movies/admin/create",
-          "/movies/admin/movies"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-ec0e57b859c7",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#togglePublish",
-      "trigger": "PUT /:id/publish | /admin/:id/publish | /admin/movies/:id/publish | /admin/movies/admin/:id/publish | /admin/movies/admin/movies/:id/publish | /api/admin/movies/:id/publish | /api/admin/movies/admin/:id/publish | /api/admin/movies/admin/movies/:id/publish | /api/movies/:id/publish | /api/movies/admin/:id/publish | /api/movies/admin/movies/:id/publish | /movies/:id/publish | /movies/admin/:id/publish | /movies/admin/movies/:id/publish",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#togglePublish",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "headers.x-user-role",
-          "params.id"
-        ],
-        "path_parameters": [
-          "id"
-        ],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#togglePublish"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(403).json({ success: false, message: 'Yêu cầu quyền admin.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Không tìm thấy phim.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, isPublished: movie.isPublished })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.findById",
-        "movie.save"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.findById",
-          "movie.save"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "PUT",
-        "paths": [
-          "/admin/movies/:id/publish",
-          "/admin/:id/publish",
-          "/:id/publish"
-        ],
-        "effective_paths": [
-          "/:id/publish",
-          "/admin/:id/publish",
-          "/admin/movies/:id/publish",
-          "/admin/movies/admin/:id/publish",
-          "/admin/movies/admin/movies/:id/publish",
-          "/api/admin/movies/:id/publish",
-          "/api/admin/movies/admin/:id/publish",
-          "/api/admin/movies/admin/movies/:id/publish",
-          "/api/movies/:id/publish",
-          "/api/movies/admin/:id/publish",
-          "/api/movies/admin/movies/:id/publish",
-          "/movies/:id/publish",
-          "/movies/admin/:id/publish",
-          "/movies/admin/movies/:id/publish"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-5f67ef1bdd6a",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#getMovies",
-      "trigger": "GET / | /admin/movies | /admin/movies/movies | /api/admin/movies | /api/admin/movies/movies | /api/movies | /api/movies/movies | /movies | /movies/movies",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#getMovies",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "query.genre",
-          "query.isFeatured",
-          "query.limit",
-          "query.page",
-          "query.type",
-          "query.year"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#getMovies"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            total,\n            page,\n            totalPages: Math.ceil(total / limit),\n            movies: movies.map(sanitizeMovieForPublic)\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.countDocuments",
-        "Movie.find"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.countDocuments",
-          "Movie.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "GET",
-        "paths": [
-          "/movies",
-          "/"
-        ],
-        "effective_paths": [
-          "/",
-          "/admin/movies",
-          "/admin/movies/movies",
-          "/api/admin/movies",
-          "/api/admin/movies/movies",
-          "/api/movies",
-          "/api/movies/movies",
-          "/movies",
-          "/movies/movies"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-7ada38cf9392",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#getMovieDetail",
-      "trigger": "GET /:id | /admin/movies/:id | /admin/movies/movies/:id | /api/admin/movies/:id | /api/admin/movies/movies/:id | /api/movies/:id | /api/movies/movies/:id | /movies/:id | /movies/movies/:id",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#getMovieDetail",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "headers.x-user-role",
-          "params.id"
-        ],
-        "path_parameters": [
-          "id"
-        ],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#getMovieDetail"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Không tìm thấy phim.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Phim này hiện không còn khả dụng hoặc chưa được xuất bản.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            movie: safeMovie\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.findOne"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "GET",
-        "paths": [
-          "/movies/:id",
-          "/:id"
-        ],
-        "effective_paths": [
-          "/:id",
-          "/admin/movies/:id",
-          "/admin/movies/movies/:id",
-          "/api/admin/movies/:id",
-          "/api/admin/movies/movies/:id",
-          "/api/movies/:id",
-          "/api/movies/movies/:id",
-          "/movies/:id",
-          "/movies/movies/:id"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-25a652dc9607",
-      "module": "catalog",
-      "function": "services/catalog-service/src/controllers/catalogController.js#getInternalMovieSource",
-      "trigger": "GET /admin/movies/internal/:id/source | /admin/movies/internal/movies/:id/source | /api/admin/movies/internal/:id/source | /api/admin/movies/internal/movies/:id/source | /api/movies/internal/:id/source | /api/movies/internal/movies/:id/source | /internal/:id/source | /internal/movies/:id/source | /movies/internal/:id/source | /movies/internal/movies/:id/source",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/controllers/catalogController.js#getInternalMovieSource",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "params.id"
-        ],
-        "path_parameters": [
-          "id"
-        ],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/controllers/catalogController.js#getInternalMovieSource"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Không tìm thấy phim' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            id: movie._id,\n            title: movie.title,\n            isVip: movie.isVip,\n            isPublished: movie.isPublished,\n            danh_sach_server: movie.danh_sach_server\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Movie.findOne"
-      ],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [
-          "Movie.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/controllers/catalogController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/routes/catalogRoutes.js",
-        "router": "router",
-        "method": "GET",
-        "paths": [
-          "/internal/movies/:id/source",
-          "/internal/:id/source"
-        ],
-        "effective_paths": [
-          "/admin/movies/internal/:id/source",
-          "/admin/movies/internal/movies/:id/source",
-          "/api/admin/movies/internal/:id/source",
-          "/api/admin/movies/internal/movies/:id/source",
-          "/api/movies/internal/:id/source",
-          "/api/movies/internal/movies/:id/source",
-          "/internal/:id/source",
-          "/internal/movies/:id/source",
-          "/movies/internal/:id/source",
-          "/movies/internal/movies/:id/source"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-68afbb1fafd5",
-      "module": "catalog",
-      "function": "services/catalog-service/src/server.js:inline@16",
-      "trigger": "GET /health",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/catalog-service/src/server.js",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/catalog-service/src/server.js:16"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "inline",
-            "expression": "(req, res) => {\n    const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';\n    res.json({\n        service: 'catalog-service',\n        status: dbState === 'connected' ? 'healthy' : 'degraded',\n        database: dbState\n    });\n}"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [],
-      "data_owner": "catalog-service",
-      "persistence_target": {
-        "possible_collections": [
-          "movies"
-        ],
-        "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/catalog-service/src/server.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/catalog-service/src/server.js",
-        "router": "app",
-        "method": "GET",
-        "paths": [
-          "/health"
-        ],
-        "effective_paths": [
-          "/health"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-a090be5419b5",
-      "module": "identity",
-      "function": "services/identity-service/src/controllers/identityController.js#register",
-      "trigger": "POST /api/auth/register | /auth/register | /register",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/identity-service/src/controllers/identityController.js#register",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.email",
-          "body.password",
-          "body.username"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/identity-service/src/controllers/identityController.js#register"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Vui lòng điền đầy đủ thông tin.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({\n                success: false,\n                message: existingUser.email === email.toLowerCase().trim()\n                    ? 'Email này đã được sử dụng.'\n                    : 'Tên người dùng này đã tồn tại.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(201).json({\n            success: true,\n            message: 'Đăng ký thành công.',\n            token,\n            redirectTo: '/onboarding',\n            user: {\n                id: newUser._id,\n                username: newUser.username,\n                email: newUser.email,\n                role: newUser.role,\n                isVip: newUser.isVip,\n                preferences: newUser.preferences,\n                age: newUser.age\n            }\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "User.create",
-        "User.findOne"
-      ],
-      "data_owner": "identity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "users"
-        ],
-        "actual_calls": [
-          "User.create",
-          "User.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/identity-service/src/controllers/identityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/identity-service/src/routes/identityRoutes.js",
-        "router": "router",
-        "method": "POST",
-        "paths": [
-          "/register"
-        ],
-        "effective_paths": [
-          "/api/auth/register",
-          "/auth/register",
-          "/register"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-c52feec61c4c",
-      "module": "identity",
-      "function": "services/identity-service/src/controllers/identityController.js#login",
-      "trigger": "POST /api/auth/login | /auth/login | /login",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/identity-service/src/controllers/identityController.js#login",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.identifier",
-          "body.password"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/identity-service/src/controllers/identityController.js#login"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Vui lòng nhập tài khoản và mật khẩu.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Tài khoản hoặc mật khẩu không đúng.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(403).json({ success: false, message: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Tài khoản hoặc mật khẩu không đúng.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            message: 'Đăng nhập thành công.',\n            token,\n            redirectTo,\n            user: {\n                id: user._id,\n                username: user.username,\n                email: user.email,\n                role: user.role,\n                isVip: user.isVip,\n                vipExpiresAt: user.vipExpiresAt,\n                preferences: user.preferences,\n                age: user.age\n            }\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "User.findOne",
-        "user.save"
-      ],
-      "data_owner": "identity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "users"
-        ],
-        "actual_calls": [
-          "User.findOne",
-          "user.save"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/identity-service/src/controllers/identityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/identity-service/src/routes/identityRoutes.js",
-        "router": "router",
-        "method": "POST",
-        "paths": [
-          "/login"
-        ],
-        "effective_paths": [
-          "/api/auth/login",
-          "/auth/login",
-          "/login"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-c5aa39ac1379",
-      "module": "identity",
-      "function": "services/identity-service/src/controllers/identityController.js#logout",
-      "trigger": "POST /api/auth/logout | /auth/logout | /logout",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/identity-service/src/controllers/identityController.js#logout",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "headers.x-user-id",
-          "user.id"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/identity-service/src/controllers/identityController.js#logout"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, message: 'Đăng xuất thành công.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "User.findByIdAndUpdate"
-      ],
-      "data_owner": "identity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "users"
-        ],
-        "actual_calls": [
-          "User.findByIdAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/identity-service/src/controllers/identityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/identity-service/src/routes/identityRoutes.js",
-        "router": "router",
-        "method": "POST",
-        "paths": [
-          "/logout"
-        ],
-        "effective_paths": [
-          "/api/auth/logout",
-          "/auth/logout",
-          "/logout"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-6f13ea3f6062",
-      "module": "identity",
-      "function": "services/identity-service/src/controllers/identityController.js#getCurrentUser",
-      "trigger": "GET /api/auth/me | /auth/me | /me",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/identity-service/src/controllers/identityController.js#getCurrentUser",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "headers.x-user-id",
-          "user.id"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/identity-service/src/controllers/identityController.js#getCurrentUser"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Chưa xác thực.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Tài khoản không tồn tại hoặc đã bị khóa.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            user: {\n                id: user._id,\n                username: user.username,\n                email: user.email,\n                role: user.role,\n                isVip: user.isVip,\n                vipExpiresAt: user.vipExpiresAt,\n                vipPlan: user.vipPlan,\n                preferences: user.preferences,\n                age: user.age\n            }\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "User.findById",
-        "user.save"
-      ],
-      "data_owner": "identity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "users"
-        ],
-        "actual_calls": [
-          "User.findById",
-          "user.save"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/identity-service/src/controllers/identityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/identity-service/src/routes/identityRoutes.js",
-        "router": "router",
-        "method": "GET",
-        "paths": [
-          "/me"
-        ],
-        "effective_paths": [
-          "/api/auth/me",
-          "/auth/me",
-          "/me"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-5cc68be07060",
-      "module": "identity",
-      "function": "services/identity-service/src/controllers/identityController.js#postOnboarding",
-      "trigger": "POST /api/auth/onboarding | /auth/onboarding | /onboarding",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/identity-service/src/controllers/identityController.js#postOnboarding",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.age",
-          "body.genres",
-          "headers.x-user-id",
-          "user.id"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/identity-service/src/controllers/identityController.js#postOnboarding"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Vui lòng chọn ít nhất 3 thể loại yêu thích.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Chỉ được chọn tối đa 5 thể loại.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Độ tuổi không hợp lệ (từ 6 đến 120).' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            message: 'Lưu sở thích thành công.',\n            preferences: updatedUser.preferences,\n            age: updatedUser.age,\n            redirectTo: '/'\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "User.findByIdAndUpdate"
-      ],
-      "data_owner": "identity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "users"
-        ],
-        "actual_calls": [
-          "User.findByIdAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/identity-service/src/controllers/identityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/identity-service/src/routes/identityRoutes.js",
-        "router": "router",
-        "method": "POST",
-        "paths": [
-          "/onboarding"
-        ],
-        "effective_paths": [
-          "/api/auth/onboarding",
-          "/auth/onboarding",
-          "/onboarding"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-5c1ff77eed52",
-      "module": "identity",
-      "function": "services/identity-service/src/controllers/identityController.js#validateSession",
-      "trigger": "POST /api/auth/internal/validate-session | /auth/internal/validate-session | /internal/validate-session",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/identity-service/src/controllers/identityController.js#validateSession",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.token"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/identity-service/src/controllers/identityController.js#validateSession"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ valid: false, message: 'Missing token' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ valid: false, message: 'User blocked or deleted' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ valid: false, message: 'Session superseded by newer login' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            valid: true,\n            user: {\n                id: user._id.toString(),\n                role: user.role,\n                isVip: user.isVip,\n                username: user.username\n            }\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ valid: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "User.findById"
-      ],
-      "data_owner": "identity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "users"
-        ],
-        "actual_calls": [
-          "User.findById"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/identity-service/src/controllers/identityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/identity-service/src/routes/identityRoutes.js",
-        "router": "router",
-        "method": "POST",
-        "paths": [
-          "/internal/validate-session"
-        ],
-        "effective_paths": [
-          "/api/auth/internal/validate-session",
-          "/auth/internal/validate-session",
-          "/internal/validate-session"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-b97d768a0b84",
-      "module": "identity",
-      "function": "services/identity-service/src/server.js:inline@17",
-      "trigger": "GET /health",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/identity-service/src/server.js",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/identity-service/src/server.js:17"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "inline",
-            "expression": "(req, res) => {\n    const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';\n    res.json({\n        service: 'identity-service',\n        status: dbState === 'connected' ? 'healthy' : 'degraded',\n        database: dbState\n    });\n}"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [],
-      "data_owner": "identity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "users"
-        ],
-        "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/identity-service/src/server.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/identity-service/src/server.js",
-        "router": "app",
-        "method": "GET",
-        "paths": [
-          "/health"
-        ],
-        "effective_paths": [
-          "/health"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-8be8997b664c",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#getFavorites",
-      "trigger": "GET /api/favorites | /api/favorites/favorites | /favorites | /favorites/favorites",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#getFavorites",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#getFavorites"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, count: favorites.length, favorites })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Favorite.find"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "favoritesRouter",
-        "method": "GET",
-        "paths": [
-          "/",
-          "/favorites"
-        ],
-        "effective_paths": [
-          "/api/favorites",
-          "/api/favorites/favorites",
-          "/favorites",
-          "/favorites/favorites"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-e04f8ce62141",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#addFavorite",
-      "trigger": "POST /api/favorites | /api/favorites/favorites | /favorites | /favorites/favorites",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#addFavorite",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.movieId",
-          "body.overview",
-          "body.poster_path",
-          "body.release_date",
-          "body.title",
-          "body.tmdbId",
-          "body.vote_average"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#addFavorite"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'movieId và title là bắt buộc.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(201).json({ success: true, message: 'Đã thêm vào danh sách yêu thích.', favorite })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Favorite.findOneAndUpdate"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "favoritesRouter",
-        "method": "POST",
-        "paths": [
-          "/",
-          "/favorites"
-        ],
-        "effective_paths": [
-          "/api/favorites",
-          "/api/favorites/favorites",
-          "/favorites",
-          "/favorites/favorites"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-9a5902d80172",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#removeFavorite",
-      "trigger": "DELETE /api/favorites/:movieId | /api/favorites/favorites/:movieId | /favorites/:movieId | /favorites/favorites/:movieId",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#removeFavorite",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "params.movieId"
-        ],
-        "path_parameters": [
-          "movieId"
-        ],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#removeFavorite"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Không tìm thấy phim trong danh sách yêu thích.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, message: 'Đã xóa khỏi danh sách yêu thích.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Favorite.findOneAndDelete"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Favorite.findOneAndDelete"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "favoritesRouter",
-        "method": "DELETE",
-        "paths": [
-          "/:movieId",
-          "/favorites/:movieId"
-        ],
-        "effective_paths": [
-          "/api/favorites/:movieId",
-          "/api/favorites/favorites/:movieId",
-          "/favorites/:movieId",
-          "/favorites/favorites/:movieId"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-e48539ff24e2",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#getWatchHistory",
-      "trigger": "GET /api/history | /api/history/history | /history | /history/history",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#getWatchHistory",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#getWatchHistory"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, count: history.length, history })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "WatchHistory.find"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "WatchHistory.find"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "historyRouter",
-        "method": "GET",
-        "paths": [
-          "/",
-          "/history"
-        ],
-        "effective_paths": [
-          "/api/history",
-          "/api/history/history",
-          "/history",
-          "/history/history"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-15e00a31824e",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#recordProgress",
-      "trigger": "POST /api/history | /api/history/history | /history | /history/history",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#recordProgress",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.currentTime",
-          "body.duration",
-          "body.episode",
-          "body.movieId",
-          "body.movieTitle",
-          "body.posterUrl",
-          "body.tmdbId"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#recordProgress"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'movieId và movieTitle là bắt buộc.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            message: 'Đã cập nhật tiến độ xem phim.',\n            history: updatedHistory\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "WatchHistory.findOneAndUpdate"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "WatchHistory.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "historyRouter",
-        "method": "POST",
-        "paths": [
-          "/",
-          "/history"
-        ],
-        "effective_paths": [
-          "/api/history",
-          "/api/history/history",
-          "/history",
-          "/history/history"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-0c12c1eae926",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#deleteHistoryItem",
-      "trigger": "DELETE /api/history/:movieId | /api/history/history/:movieId | /history/:movieId | /history/history/:movieId",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#deleteHistoryItem",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "params.movieId"
-        ],
-        "path_parameters": [
-          "movieId"
-        ],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#deleteHistoryItem"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Không tìm thấy bản ghi lịch sử.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, message: 'Đã xóa khỏi lịch sử xem.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "WatchHistory.findOneAndDelete"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "WatchHistory.findOneAndDelete"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "historyRouter",
-        "method": "DELETE",
-        "paths": [
-          "/:movieId",
-          "/history/:movieId"
-        ],
-        "effective_paths": [
-          "/api/history/:movieId",
-          "/api/history/history/:movieId",
-          "/history/:movieId",
-          "/history/history/:movieId"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-62ef921abc5e",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#getPreferences",
-      "trigger": "GET /api/preferences | /api/preferences/preferences | /preferences | /preferences/preferences",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#getPreferences",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#getPreferences"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            preferences: pref ? pref.genres : [],\n            age: pref ? pref.age : null\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Preference.findOne"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Preference.findOne"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "preferencesRouter",
-        "method": "GET",
-        "paths": [
-          "/",
-          "/preferences"
-        ],
-        "effective_paths": [
-          "/api/preferences",
-          "/api/preferences/preferences",
-          "/preferences",
-          "/preferences/preferences"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-ea898d42daa6",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/controllers/activityController.js#updatePreferences",
-      "trigger": "PUT /api/preferences | /api/preferences/preferences | /preferences | /preferences/preferences",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/controllers/activityController.js#updatePreferences",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.age",
-          "body.genres"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/controllers/activityController.js#updatePreferences"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, preferences: pref.genres, age: pref.age })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: error.message })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Preference.findOneAndUpdate"
-      ],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Preference.findOneAndUpdate"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/controllers/activityController.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/routes/activityRoutes.js",
-        "router": "preferencesRouter",
-        "method": "PUT",
-        "paths": [
-          "/",
-          "/preferences"
-        ],
-        "effective_paths": [
-          "/api/preferences",
-          "/api/preferences/preferences",
-          "/preferences",
-          "/preferences/preferences"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-9fb79698f3b2",
-      "module": "user-activity",
-      "function": "services/user-activity-service/src/server.js:inline@16",
-      "trigger": "GET /health",
-      "start_location": "Gateway/internal HTTP client",
-      "end_location": "services/user-activity-service/src/server.js",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "services/user-activity-service/src/server.js:16"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "inline",
-            "expression": "(req, res) => {\n    const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';\n    res.json({\n        service: 'user-activity-service',\n        status: dbState === 'connected' ? 'healthy' : 'degraded',\n        database: dbState\n    });\n}"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [],
-      "data_owner": "user-activity-service",
-      "persistence_target": {
-        "possible_collections": [
-          "favorites",
-          "preferences",
-          "watchhistories"
-        ],
-        "actual_calls": [],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "services/user-activity-service/src/server.js"
-      },
-      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "services/user-activity-service/src/server.js",
-        "router": "app",
-        "method": "GET",
-        "paths": [
-          "/health"
-        ],
-        "effective_paths": [
-          "/health"
-        ]
-      }
-    },
-    {
       "flow_id": "CURRENT-PROXY-1",
       "module": "gateway",
       "function": "createProxyMiddleware",
@@ -6944,41 +4022,6 @@
       "status": "SOURCE_OBSERVED",
       "runtime_verified": false,
       "evidence": "services/api-gateway/src/server.js:46"
-    },
-    {
-      "flow_id": "CURRENT-PROXY-2",
-      "module": "gateway",
-      "function": "createProxyMiddleware",
-      "trigger": [
-        "/api/admin/movies"
-      ],
-      "start_location": "Web/Native",
-      "end_location": "Gateway proxy target",
-      "transport": "HTTP proxy",
-      "schema_in": "Pass-through URL/body/headers; no schema validator installed",
-      "schema_out": "Pass-through upstream response",
-      "required_fields": [],
-      "validation_rules": [
-        "authenticate(true)",
-        "requireAdmin",
-        "createProxyMiddleware({\n    target: CATALOG_SERVICE_URL,\n    pathRewrite: (path, req) => req.originalUrl.replace(/^\\/api/, ''),\n    changeOrigin: true,\n    on: { proxyReq: attachContextHeaders }\n})"
-      ],
-      "data_owner": "upstream service",
-      "persistence_target": [],
-      "side_effects": [
-        "Forward request; attach x-user context headers"
-      ],
-      "error_contract": "proxy default / upstream; not unified",
-      "authorization": "See middleware pipeline",
-      "version": "current-unversioned",
-      "trace_id": "not implemented",
-      "retry_policy": "no explicit proxyTimeout/timeout configured",
-      "test_reference": [
-        "tests/microservices/g3-catalog-activity.test.js"
-      ],
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "evidence": "services/api-gateway/src/server.js:54"
     },
     {
       "flow_id": "CURRENT-PROXY-3",

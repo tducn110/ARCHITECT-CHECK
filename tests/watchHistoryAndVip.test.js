@@ -1,273 +1,93 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const jwt = require('jsonwebtoken');
-const app = require('../app');
 const tmdbService = require('../services/tmdbService');
 const ophimService = require('../services/ophimService');
-const WatchHistory = require('../models/watchHistoryModel');
-const User = require('../models/userModel');
-const Movie = require('../models/movieModel');
+const { startAppWithFakeGateway } = require('./helpers/fakeGateway');
 
-let server;
-let base;
-let testUserToken;
-let testUserId = '507f1f77bcf86cd799439011';
-let testSessionId = 'test-session-uuid-123';
-
-const origGetMovieDetail = tmdbService.getMovieDetail;
-const origSearchOphim = ophimService.searchOphim;
-const origGetFirstEpisode = ophimService.getFirstEpisode;
-const origFindById = User.findById;
-const origFindByIdAndUpdate = User.findByIdAndUpdate;
-const origFindOne = WatchHistory.findOne;
-const origFind = WatchHistory.find;
-const origFindOneAndUpdate = WatchHistory.findOneAndUpdate;
+let ctx;
+let user;
+let cookie;
+const orig = { getMovieDetail: tmdbService.getMovieDetail, searchOphim: ophimService.searchOphim, getFirstEpisode: ophimService.getFirstEpisode };
 
 before(async () => {
-    // Tạo token xác thực giả lập cho test user
-    const secret = process.env.JWT_SECRET || 'test_jwt_secret_key_cineverse';
-    process.env.JWT_SECRET = secret;
-
-    testUserToken = jwt.sign(
-        { id: testUserId, username: 'testuser', sessionId: testSessionId },
-        secret,
-        { expiresIn: '1d' }
-    );
-
-    // Mock User.findById để authMiddleware nhận diện user
-    User.findById = (_id) => ({
-        select: async () => ({
-            _id: testUserId,
-            username: 'testuser',
-            email: 'test@cineverse.com',
-            role: 'user',
-            isVip: false,
-            activeSessionId: testSessionId
-        })
-    });
-
-    server = await new Promise((resolve) => {
-        const instance = app.listen(0, '127.0.0.1', () => resolve(instance));
-    });
-    base = `http://127.0.0.1:${server.address().port}`;
+    ctx = await startAppWithFakeGateway();
+    user = ctx.gateway.addUser({ username: 'testuser', email: 'test@cineverse.test' });
+    cookie = ctx.gateway.cookie(user);
 });
-
 after(() => {
-    tmdbService.getMovieDetail = origGetMovieDetail;
-    ophimService.searchOphim = origSearchOphim;
-    ophimService.getFirstEpisode = origGetFirstEpisode;
-    User.findById = origFindById;
-    User.findByIdAndUpdate = origFindByIdAndUpdate;
-    WatchHistory.findOne = origFindOne;
-    WatchHistory.find = origFind;
-    WatchHistory.findOneAndUpdate = origFindOneAndUpdate;
-
-    return new Promise((resolve) => server.close(resolve));
+    Object.assign(tmdbService, { getMovieDetail: orig.getMovieDetail });
+    Object.assign(ophimService, { searchOphim: orig.searchOphim, getFirstEpisode: orig.getFirstEpisode });
+    return ctx.close();
 });
 
-test('movieDetail page renders HLS player, CDN and Multi-Server buttons', async () => {
-    tmdbService.getMovieDetail = async (id) => ({
-        id: Number(id),
-        title: 'Deadpool & Wolverine',
-        original_title: 'Deadpool & Wolverine',
-        overview: 'Marvel superhero film',
-        poster_path: '/deadpool.jpg',
-        backdrop_path: '/deadpool_bg.jpg',
-        runtime: 128,
-        release_date: '2024-07-26',
-        vote_average: 8.2,
-        genres: [{ id: 28, name: 'Hành động' }]
-    });
+const post = (path, body) => fetch(ctx.base + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify(body)
+});
 
+test('movieDetail page (TMDB movie) renders HLS player, multi-server buttons and resume banner from activity history', async () => {
+    tmdbService.getMovieDetail = async (id) => ({
+        id: Number(id), title: 'Deadpool & Wolverine', original_title: 'Deadpool & Wolverine', overview: 'Marvel superhero film',
+        poster_path: '/deadpool.jpg', backdrop_path: '/deadpool_bg.jpg', runtime: 128, release_date: '2024-07-26',
+        vote_average: 8.2, genres: [{ id: 28, name: 'Hành động' }]
+    });
     ophimService.searchOphim = async () => [{ slug: 'deadpool-va-wolverine' }];
     ophimService.getFirstEpisode = async () => ({
-        serverName: 'Vietsub #1',
-        episodeName: 'Full',
-        m3u8Url: 'https://cdn.cineverse.test/stream/deadpool/index.m3u8',
-        embedUrl: 'https://player.phimapi.com/player/?url=deadpool'
+        m3u8Url: 'https://cdn.cineverse.test/stream/deadpool/index.m3u8', embedUrl: 'https://player.phimapi.com/player/?url=deadpool'
     });
+    ctx.gateway.state.history.push({ userId: user.id, movieId: '533535', currentTime: 145, duration: 7680 });
 
-    WatchHistory.findOne = async () => ({
-        movieId: 533535,
-        currentTime: 145,
-        duration: 7680
-    });
-
-    const response = await fetch(`${base}/movies/533535`, {
-        headers: {
-            Cookie: `cineverse_token=${testUserToken}`
-        }
-    });
-
+    const response = await fetch(`${ctx.base}/movies/533535`, { headers: { Cookie: cookie } });
     assert.equal(response.status, 200);
     const html = await response.text();
-
-    // Kiểm tra nhúng HLS.js CDN
-    assert.match(html, /hls\.js/);
-    assert.match(html, /id="cineversePlayer"/);
-    assert.match(html, /id="fallbackPlayer"/);
-    assert.match(html, /Server 1/);
-    assert.match(html, /Server 2/);
-    assert.match(html, /vipPaywallOverlay/);
-    assert.match(html, /resumeBanner/);
+    for (const marker of [/hls\.js/, /id="cineversePlayer"/, /id="fallbackPlayer"/, /Server 1/, /Server 2/, /vipPaywallOverlay/, /resumeBanner/]) {
+        assert.match(html, marker);
+    }
 });
 
-test('POST /api/history validates input and upserts watch position', async () => {
-    let upsertCalled = false;
-    let savedDoc = null;
-
-    WatchHistory.findOneAndUpdate = async (filter, update) => {
-        upsertCalled = true;
-        savedDoc = {
-            ...update,
-            _id: 'history_id_123',
-            progressPercent: 35
-        };
-        return savedDoc;
-    };
-
-    // 1. Thử gửi không có movieId hợp lệ
-    const invalidRes = await fetch(`${base}/api/history`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Cookie: `cineverse_token=${testUserToken}`
-        },
-        body: JSON.stringify({ movieId: 'abc' })
+test('POST /api/history validates input and saves watch position to user-activity-service', async () => {
+    assert.equal((await post('/api/history', { movieId: 'bad id!' })).status, 400);
+    const res = await post('/api/history', {
+        movieId: 533535, movieTitle: 'Deadpool & Wolverine', posterUrl: 'https://image.tmdb.org/t/p/w500/deadpool.jpg',
+        episode: 'Tập 1', currentTime: 240.7, duration: 7200
     });
-    assert.equal(invalidRes.status, 400);
-
-    // 2. Gửi hợp lệ
-    const validRes = await fetch(`${base}/api/history`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Cookie: `cineverse_token=${testUserToken}`
-        },
-        body: JSON.stringify({
-            movieId: 533535,
-            movieTitle: 'Deadpool & Wolverine',
-            posterUrl: 'https://image.tmdb.org/t/p/w500/deadpool.jpg',
-            episode: 'Tập 1',
-            currentTime: 240,
-            duration: 7200
-        })
-    });
-
-    assert.equal(validRes.status, 200);
-    const data = await validRes.json();
-    assert.equal(data.success, true);
-    assert.equal(upsertCalled, true);
-    assert.equal(savedDoc.currentTime, 240);
-    assert.equal(savedDoc.duration, 7200);
-});
-
-test('GET /api/history returns user watch list', async () => {
-    WatchHistory.find = () => ({
-        sort: () => ({
-            limit: async () => [
-                {
-                    movieId: 533535,
-                    movieTitle: 'Deadpool & Wolverine',
-                    currentTime: 240,
-                    duration: 7200,
-                    updatedAt: new Date()
-                }
-            ]
-        })
-    });
-
-    const res = await fetch(`${base}/api/history`, {
-        headers: {
-            Cookie: `cineverse_token=${testUserToken}`
-        }
-    });
-
     assert.equal(res.status, 200);
-    const result = await res.json();
+    const saved = ctx.gateway.state.history.find(h => h.userId === user.id && h.movieId === '533535');
+    assert.equal(saved.currentTime, 240);
+    assert.equal(saved.duration, 7200);
+    assert.equal(saved.tmdbId, 533535);
+});
+
+test('GET /api/history returns user watch list; guests get 401', async () => {
+    const result = await (await fetch(`${ctx.base}/api/history`, { headers: { Cookie: cookie } })).json();
     assert.equal(result.success, true);
-    assert.equal(result.count, 1);
-    assert.equal(result.data[0].movieId, 533535);
+    assert.equal(result.data[0].movieId, '533535');
+    assert.equal((await fetch(`${ctx.base}/api/history`)).status, 401);
+});
+
+test('favorites toggle adds then removes through user-activity-service', async () => {
+    let data = await (await post('/api/favorites/toggle', { movieId: 533535, title: 'Deadpool' })).json();
+    assert.equal(data.isFavorite, true);
+    assert.deepEqual((await (await fetch(`${ctx.base}/api/favorites/ids`, { headers: { Cookie: cookie } })).json()).ids, ['533535']);
+    data = await (await post('/api/favorites/toggle', { movieId: 533535 })).json();
+    assert.equal(data.isFavorite, false);
+    assert.equal(ctx.gateway.state.favorites.length, 0);
 });
 
 test('POST /api/auth/upgrade-vip is rejected (404) per SEC-01 security policy', async () => {
-    const res = await fetch(`${base}/api/auth/upgrade-vip`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Cookie: `cineverse_token=${testUserToken}`
-        }
-    });
-
+    const res = await post('/api/auth/upgrade-vip', {});
     assert.equal(res.status, 404);
-    const data = await res.json();
-    assert.equal(data.success, false);
+    assert.equal((await res.json()).success, false);
 });
 
-test('VIP movie accessed by numeric TMDB ID correctly enforces VIP for regular users and bypasses for admin', async () => {
-    const origMovieFindOne = Movie.findOne;
-    const origUserFindById = User.findById;
+test('catalog VIP movie enforces VIP for regular users and bypasses for admin', async () => {
+    const movie = ctx.gateway.addMovie({ title: 'Thương Nguyên Đồ', slug: 'thuong-nguyen-do', isVip: true, tmdbId: 229192 });
+    const regularHtml = await (await fetch(`${ctx.base}/movies/${movie.slug}`, { headers: { Cookie: cookie } })).text();
+    assert.match(regularHtml, /"isMovieVip":true/);
+    assert.match(regularHtml, /"isVipUser":false/);
+    assert.match(regularHtml, /badge-vip-pill/);
 
-    try {
-        Movie.findOne = async () => ({
-            _id: '6adb92f1b5a481f6abd89875',
-            title: 'Thương Nguyên Đồ',
-            slug: 'thuong-nguyen-do',
-            origin_name: 'The Demon Hunter',
-            overview: 'VIP Anime',
-            isVip: true,
-            tmdb: { id: '229192' },
-            danh_sach_server: []
-        });
-
-        // 1. Regular user (member@cineverse.com)
-        User.findById = () => ({
-            select: async () => ({
-                _id: testUserId,
-                username: 'member',
-                email: 'member@cineverse.com',
-                role: 'user',
-                isVip: false,
-                activeSessionId: testSessionId
-            })
-        });
-
-        const regularRes = await fetch(`${base}/movies/229192`, {
-            headers: { Cookie: `cineverse_token=${testUserToken}` }
-        });
-        assert.equal(regularRes.status, 200);
-        const regularHtml = await regularRes.text();
-        assert.match(regularHtml, /"isMovieVip":true/);
-        assert.match(regularHtml, /"isVipUser":false/);
-        assert.match(regularHtml, /badge-vip-pill/);
-
-        // 2. Admin user (admin@cineverse.com)
-        const adminToken = jwt.sign(
-            { id: 'admin123', username: 'adminuser', sessionId: testSessionId },
-            process.env.JWT_SECRET,
-            { expiresIn: '1d' }
-        );
-
-        User.findById = () => ({
-            select: async () => ({
-                _id: 'admin123',
-                username: 'admin',
-                email: 'admin@cineverse.com',
-                role: 'admin',
-                isVip: true,
-                activeSessionId: testSessionId
-            })
-        });
-
-        const adminRes = await fetch(`${base}/movies/229192`, {
-            headers: { Cookie: `cineverse_token=${adminToken}` }
-        });
-        assert.equal(adminRes.status, 200);
-        const adminHtml = await adminRes.text();
-        assert.match(adminHtml, /"isMovieVip":true/);
-        assert.match(adminHtml, /"isVipUser":true/);
-    } finally {
-        Movie.findOne = origMovieFindOne;
-        User.findById = origUserFindById;
-    }
+    const admin = ctx.gateway.addUser({ username: 'adminuser', email: 'admin@cineverse.test', role: 'admin' });
+    const adminHtml = await (await fetch(`${ctx.base}/movies/${movie.slug}`, { headers: { Cookie: ctx.gateway.cookie(admin) } })).text();
+    assert.match(adminHtml, /"isMovieVip":true/);
+    assert.match(adminHtml, /"isVipUser":true/);
 });

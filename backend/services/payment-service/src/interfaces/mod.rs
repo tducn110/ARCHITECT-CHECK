@@ -282,8 +282,9 @@ async fn webhook_provider_handler(
 
 #[derive(Debug, Deserialize)]
 pub struct CheckEntitlementRequestBody {
+    /// shortcut: contract INT-03 v1 ghi uuid nhưng identity cấp id hex 24 ký tự; nhận chuỗi tới khi có INT-03 v2 (AUDIT A16)
     #[serde(rename = "userId")]
-    pub user_id: Uuid,
+    pub user_id: String,
     #[serde(rename = "contentScope")]
     pub content_scope: String,
 }
@@ -294,9 +295,12 @@ async fn check_entitlement_handler(
     Json(body): Json<CheckEntitlementRequestBody>,
 ) -> Result<impl IntoResponse, ProblemDetails> {
     let req_id = extract_request_id(&headers);
+    if body.user_id.is_empty() || body.user_id.len() > 64 || body.content_scope.is_empty() || body.content_scope.len() > 128 {
+        return Err(ProblemDetails::bad_request("userId/contentScope không hợp lệ", "INVALID_REQUEST", req_id));
+    }
 
     let res = state
-        .check_entitlement(&body.user_id.to_string(), &body.content_scope)
+        .check_entitlement(&body.user_id, &body.content_scope)
         .await
         .map_err(|err| map_error(err, req_id))?;
 

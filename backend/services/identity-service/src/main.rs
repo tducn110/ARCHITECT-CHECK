@@ -45,7 +45,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("Kết nối cơ sở dữ liệu cineverse_identity thành công");
 
     // 4. Lắp ráp kiến trúc Lục giác (Hexagonal Assembly)
-    let repo = Arc::new(PostgresUserRepository::new(pool));
+    let repo = Arc::new(PostgresUserRepository::new(pool.clone()));
     let password_svc = Arc::new(HybridPasswordService::new());
     let token_svc = Arc::new(JwtTokenService::new(&jwt_secret, jwt_ttl_seconds));
 
@@ -58,6 +58,7 @@ async fn main() -> anyhow::Result<()> {
         .allow_headers(Any);
 
     let app = router(state)
+        .merge(identity_service::admin::router(pool))
         .layer(TraceLayer::new_for_http())
         .layer(cors);
 

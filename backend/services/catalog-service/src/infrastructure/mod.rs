@@ -99,7 +99,7 @@ impl MovieRepository for PostgresMovieRepository {
     ) -> Result<(Vec<MovieEntity>, i64), CatalogError> {
         match (genre, year) {
             (Some(g), Some(y)) => {
-                let pattern = format!("%{}%", g.trim());
+                let pattern = like_contains(g);
                 let count_row = sqlx::query(
                     r#"
                     SELECT COUNT(*) FROM movies 
@@ -143,7 +143,7 @@ impl MovieRepository for PostgresMovieRepository {
                 Ok((movies, total))
             }
             (Some(g), None) => {
-                let pattern = format!("%{}%", g.trim());
+                let pattern = like_contains(g);
                 let count_row = sqlx::query(
                     r#"
                     SELECT COUNT(*) FROM movies 
@@ -219,7 +219,7 @@ impl MovieRepository for PostgresMovieRepository {
     }
 
     async fn search(&self, query: &str, limit: u32, offset: u32) -> Result<(Vec<MovieEntity>, i64), CatalogError> {
-        let pattern = format!("%{}%", query.trim());
+        let pattern = like_contains(query);
         let count_row = sqlx::query(
             "SELECT COUNT(*) FROM movies WHERE status = 'published' AND (title ILIKE $1 OR origin_name ILIKE $1 OR slug ILIKE $1)",
         )
@@ -368,4 +368,17 @@ fn map_movie_row(row: sqlx::postgres::PgRow) -> Result<MovieEntity, CatalogError
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),
     })
+}
+
+/// Mẫu ILIKE "chứa chuỗi" với `%`, `_`, `\\` được escape để input của user luôn là literal (cùng ý PR #4)
+fn like_contains(input: &str) -> String {
+    format!("%{}%", input.trim().replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_"))
+}
+
+#[cfg(test)]
+mod like_tests {
+    #[test]
+    fn escapes_wildcards() {
+        assert_eq!(super::like_contains(" 50%_off\\ "), "%50\\%\\_off\\\\%");
+    }
 }

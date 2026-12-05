@@ -1,12 +1,6 @@
 const tmdbService = require('../services/tmdbService');
 const ophimService = require('../services/ophimService');
 const bffService = require('../services/bffService');
-const WatchHistory = require('../models/watchHistoryModel');
-const Movie = require('../models/movieModel');
-const mongoose = require('mongoose');
-
-const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const SEARCH_MAX_TIME_MS = 2000;
 
 const movieGenres = [
     { id: '', name: 'Tất cả' },
@@ -18,6 +12,24 @@ const movieGenres = [
     { id: '16', name: 'Hoạt hình' },
     { id: '10749', name: 'Lãng mạn' }
 ];
+
+/** Chuẩn hóa phim từ catalog-service (định dạng v1) thành thẻ phim cho view */
+const toCard = (m) => ({
+    id: String(m._id || m.id),
+    _id: String(m._id || m.id),
+    movieId: String(m._id || m.id),
+    slug: m.slug,
+    title: m.title,
+    original_title: m.origin_name || '',
+    overview: m.overview || '',
+    backdrop_path: m.backdrop_url || m.backdrop_path || '',
+    poster_path: m.poster_url || m.poster_path || '',
+    vote_average: m.rating || 8.0,
+    rating: m.rating || 8.0,
+    release_date: m.year ? `${m.year}-01-01` : '',
+    isVip: Boolean(m.isVip),
+    isFromDb: true
+});
 
 exports.getMovieList = async (req, res) => {
     const pageValue = req.query.page === undefined ? '1' : req.query.page;
@@ -58,24 +70,6 @@ exports.getMovieList = async (req, res) => {
                     totalFiltered = bffData.total || bffData.movies.length;
                 }
             } catch (_bffErr) { /* fallback */ }
-        }
-
-        // Fallback kiểm tra trực tiếp MongoDB
-        if (dbMovies.length === 0 && mongoose.connection.readyState === 1) {
-            const count = await Movie.countDocuments({ isDeleted: { $ne: true } });
-            if (count > 0) {
-                const limit = 24;
-                const filter = { isDeleted: { $ne: true } };
-                if (genreName) {
-                    filter['genres.name'] = new RegExp(escapeRegex(genreName), 'i');
-                }
-                totalFiltered = await Movie.countDocuments(filter);
-                dbMovies = await Movie.find(filter)
-                    .sort({ isFeatured: -1, rating: -1, createdAt: -1 })
-                    .skip((data.page - 1) * limit)
-                    .limit(limit)
-                    .lean();
-            }
         }
 
         if (dbMovies.length > 0) {
@@ -144,41 +138,12 @@ exports.search = async (req, res) => {
     }
     try {
         if (search.keyword) {
-            if (mongoose.connection.readyState === 1) {
-                const count = await Movie.countDocuments({ isDeleted: { $ne: true } });
-                if (count > 0) {
-                    const regex = new RegExp(escapeRegex(search.keyword), 'i');
-                    const filter = {
-                        isDeleted: { $ne: true },
-                        $or: [{ title: regex }, { origin_name: regex }, { slug: regex }]
-                    };
-                    const limit = 20;
-                    const totalResults = await Movie.countDocuments(filter).maxTimeMS(SEARCH_MAX_TIME_MS);
-                    const dbMovies = await Movie.find(filter)
-                        .sort({ isFeatured: -1, rating: -1, createdAt: -1 })
-                        .skip((search.page - 1) * limit)
-                        .limit(limit)
-                        .maxTimeMS(SEARCH_MAX_TIME_MS)
-                        .lean();
-
-                    data.movies = dbMovies.map((m) => ({
-                        id: String(m._id),
-                        _id: String(m._id),
-                        movieId: String(m._id),
-                        slug: m.slug,
-                        title: m.title,
-                        overview: m.overview || '',
-                        backdrop_path: m.backdrop_url || '',
-                        poster_path: m.poster_url || '',
-                        vote_average: m.rating || 8.0,
-                        release_date: m.year ? `${m.year}-01-01` : '',
-                        isVip: Boolean(m.isVip),
-                        isFromDb: true
-                    }));
-                    data.totalResults = totalResults;
-                    data.totalPages = Math.max(1, Math.ceil(totalResults / limit));
-                    return res.render('pages/search', data);
-                }
+            const bffData = await bffService.searchMovies(search.keyword, search.page, req);
+            if (bffData && bffData.success && Array.isArray(bffData.movies) && bffData.movies.length > 0) {
+                data.movies = bffData.movies.map(toCard);
+                data.totalResults = bffData.total || bffData.movies.length;
+                data.totalPages = Math.max(1, bffData.totalPages || 1);
+                return res.render('pages/search', data);
             }
 
             const result = await tmdbService.searchMovies(search.keyword, search.page);
@@ -199,23 +164,15 @@ exports.searchSuggestions = async (req, res) => {
     if (!search) return res.status(400).json({ error: 'Từ khóa không hợp lệ.' });
     if (search.keyword.length < 2) return res.json({ movies: [] });
     try {
-        if (mongoose.connection.readyState === 1) {
-            const count = await Movie.countDocuments({ isDeleted: { $ne: true } });
-            if (count > 0) {
-                const regex = new RegExp(escapeRegex(search.keyword), 'i');
-                const filter = {
-                    isDeleted: { $ne: true },
-                    $or: [{ title: regex }, { origin_name: regex }, { slug: regex }]
-                };
-                const dbMovies = await Movie.find(filter).limit(5).maxTimeMS(SEARCH_MAX_TIME_MS).lean();
-                return res.json({
-                    movies: dbMovies.map((m) => ({
-                        id: String(m._id),
-                        title: m.title,
-                        release_date: m.year ? `${m.year}-01-01` : ''
-                    }))
-                });
-            }
+        const bffData = await bffService.searchMovies(search.keyword, 1, req);
+        if (bffData && bffData.success && Array.isArray(bffData.movies) && bffData.movies.length > 0) {
+            return res.json({
+                movies: bffData.movies.slice(0, 5).map((m) => ({
+                    id: String(m._id || m.id),
+                    title: m.title,
+                    release_date: m.year ? `${m.year}-01-01` : ''
+                }))
+            });
         }
 
         const result = await tmdbService.searchMovies(search.keyword);
@@ -255,18 +212,6 @@ exports.getPopular = async (req, res) => {
             }
         }
 
-        if (!dbMovies || dbMovies.length === 0) {
-            try {
-                if (mongoose.connection.readyState === 1) {
-                    dbMovies = await Movie.find({ isDeleted: { $ne: true } })
-                        .sort({ isFeatured: -1, rating: -1, createdAt: -1 })
-                        .lean();
-                }
-            } catch (dbErr) {
-                console.error('Lỗi lấy phim từ MongoDB khi tải trang chủ:', dbErr.message);
-            }
-        }
-
         if (dbMovies && dbMovies.length > 0) {
             // Chuẩn hóa dữ liệu phim từ MongoDB
             const mappedDbMovies = dbMovies.map((m) => ({
@@ -297,9 +242,7 @@ exports.getPopular = async (req, res) => {
             heroLogos = await Promise.all(
                 heroBannerMovies.map((m) => {
                     const original = dbMovies.find((dm) => String(dm._id) === m.id);
-                    return original && original.tmdb && original.tmdb.id
-                        ? tmdbService.getMovieLogo(original.tmdb.id)
-                        : null;
+                    return original && original.tmdbId ? tmdbService.getMovieLogo(original.tmdbId) : null;
                 })
             );
 
@@ -363,48 +306,17 @@ exports.getPopular = async (req, res) => {
             ];
         }
 
-        // Lấy danh sách Top 10 thịnh hành TMDB hôm nay (đồng bộ rank 1 -> 10)
-        let top10Movies = [];
-        try {
-            if (mongoose.connection.readyState === 1) {
-                const top10Db = await Movie.find({
-                    top10Rank: { $gte: 1, $lte: 10 },
-                    isDeleted: { $ne: true }
-                })
-                    .sort({ top10Rank: 1 })
-                    .lean();
+        // Top 10 thịnh hành (rank 1 -> 10 do scripts/syncTop10TMDB.js ghi vào catalog)
+        const top10Movies = (dbMovies || [])
+            .filter((m) => Number.isInteger(m.top10Rank) && m.top10Rank >= 1 && m.top10Rank <= 10)
+            .sort((a, b) => a.top10Rank - b.top10Rank)
+            .map((m) => ({ ...toCard(m), top10Rank: m.top10Rank, year: m.year || '' }));
 
-                if (top10Db && top10Db.length > 0) {
-                    top10Movies = top10Db.map((m) => ({
-                        id: String(m._id),
-                        _id: String(m._id),
-                        movieId: String(m._id),
-                        slug: m.slug,
-                        title: m.title,
-                        original_title: m.origin_name || '',
-                        overview: m.overview || '',
-                        backdrop_path: m.backdrop_url || '',
-                        poster_path: m.poster_url || '',
-                        vote_average: m.rating || 8.0,
-                        rating: m.rating || 8.0,
-                        year: m.year || '',
-                        isVip: Boolean(m.isVip),
-                        top10Rank: m.top10Rank,
-                        isFromDb: true
-                    }));
-                }
-            }
-        } catch (top10Err) {
-            console.error('Lỗi lấy Top 10 TMDB:', top10Err.message);
-        }
-
-        // Lấy danh sách phim đang xem dở (Continue Watching) nếu người dùng đã đăng nhập
+        // Phim đang xem dở (Continue Watching) từ user-activity-service
         let continueWatching = [];
         if (req.user) {
             try {
-                continueWatching = await WatchHistory.find({ userId: req.user._id })
-                    .sort({ updatedAt: -1 })
-                    .limit(10);
+                continueWatching = (await bffService.getWatchHistory(req)).slice(0, 10);
             } catch (historyErr) {
                 console.error('Lỗi lấy lịch sử xem trang chủ:', historyErr.message);
             }
@@ -448,10 +360,9 @@ exports.getMovieDetail = async (req, res) => {
         let vidsrcLink = null;
         let ophimEmbedLink = null;
         let ophimM3u8Link = null;
-        const canQueryDb = true;
-
+        
         // 1. Kiểm tra phim qua Catalog Service & API Gateway trước (BFF)
-        if (canQueryDb) {
+        {
             try {
                 const bffDetail = await bffService.getMovieDetail(movieId, req);
                 if (bffDetail && bffDetail.success && bffDetail.movie) {
@@ -460,25 +371,8 @@ exports.getMovieDetail = async (req, res) => {
             } catch (_bffErr) { /* fallback */ }
         }
 
-        // 2. Fallback kiểm tra phim trong MongoDB cục bộ nếu Gateway không phản hồi
-        if (!dbMovie && canQueryDb) {
-            const isNumericId = /^\d+$/.test(String(movieId));
-            const query = { isDeleted: { $ne: true } };
-            if (isNumericId) {
-                query.$or = [{ 'tmdb.id': String(movieId) }, { slug: String(movieId) }];
-            } else if (mongoose.Types.ObjectId.isValid(movieId)) {
-                query.$or = [{ _id: movieId }, { slug: String(movieId) }, { 'tmdb.id': String(movieId) }];
-            } else {
-                query.slug = String(movieId);
-            }
-
-            try {
-                dbMovie = await Movie.findOne(query);
-            } catch (_err) { /* ignore */ }
-        }
-
         if (dbMovie) {
-                const numericTmdbId = (dbMovie.tmdb && dbMovie.tmdb.id && !isNaN(Number(dbMovie.tmdb.id))) ? Number(dbMovie.tmdb.id) : null;
+                const numericTmdbId = Number.isInteger(dbMovie.tmdbId) ? dbMovie.tmdbId : null;
                 movie = {
                     id: numericTmdbId || dbMovie._id,
                     title: dbMovie.title,
@@ -514,27 +408,12 @@ exports.getMovieDetail = async (req, res) => {
                 }
                 ophimM3u8Link = s1M3u8;
                 ophimEmbedLink = s1Embed;
-                vidsrcLink = s2Embed || (dbMovie.tmdb && dbMovie.tmdb.id ? `https://vidsrc.xyz/embed/movie?tmdb=${dbMovie.tmdb.id}` : (ophimEmbedLink || `https://vidsrc.me/embed/movie?tmdb=${dbMovie._id}`));
+                vidsrcLink = s2Embed || (numericTmdbId ? `https://vidsrc.xyz/embed/movie?tmdb=${numericTmdbId}` : (ophimEmbedLink || `https://vidsrc.me/embed/movie?tmdb=${dbMovie._id}`));
         }
 
-        // Nếu chưa có (là ID TMDB chưa lưu đầy đủ hoặc không tìm thấy trong MongoDB), gọi tmdbService
+        // Phim không có trong catalog: lấy thông tin từ TMDB (không phải nội dung VIP do CineVerse lưu trữ)
         if (!movie) {
             movie = await tmdbService.getMovieDetail(movieId);
-            if (movie && canQueryDb) {
-                // Kiểm tra xem phim này có gắn cờ VIP trong MongoDB Atlas không
-                try {
-                    const fallbackDb = await Movie.findOne({
-                        isDeleted: { $ne: true },
-                        $or: [{ 'tmdb.id': String(movie.id) }, { slug: String(movieId) }]
-                    });
-                    if (fallbackDb) {
-                        dbMovie = fallbackDb;
-                        movie.isVip = Boolean(fallbackDb.isVip);
-                    }
-                } catch (fallbackErr) {
-                    console.error('Lỗi kiểm tra fallbackDb:', fallbackErr.message);
-                }
-            }
         }
 
         if (!movie) {
@@ -624,12 +503,9 @@ exports.getMovieDetail = async (req, res) => {
 
         if (req.user) {
             try {
-                const targetNumericId = Number(movie.id) || (dbMovie?.tmdb?.id && Number(dbMovie.tmdb.id));
-                if (targetNumericId && !isNaN(targetNumericId)) {
-                    const history = await WatchHistory.findOne({
-                        userId: req.user._id,
-                        movieId: targetNumericId
-                    });
+                const keys = new Set([String(movieId), String(movie.id), dbMovie && String(dbMovie._id), dbMovie && String(dbMovie.id)].filter(Boolean));
+                const history = (await bffService.getWatchHistory(req)).find((h) => keys.has(String(h.movieId)));
+                {
                 if (history) {
                     historyEpisodeName = history.episode ? String(history.episode).trim() : null;
                     if (historyEpisodeName) {

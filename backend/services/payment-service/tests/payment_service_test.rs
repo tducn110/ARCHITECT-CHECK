@@ -430,3 +430,20 @@ async fn test_bill_03_webhook_rejected_when_secret_missing() {
         .await;
     assert!(res.is_err());
 }
+
+#[tokio::test]
+async fn test_int_03_accepts_identity_hex_user_id() {
+    // identity cấp id hex 24 ký tự; trước đây body yêu cầu UUID nên playback luôn nhận 422 và VIP không bao giờ được xem full
+    let app = router(PaymentServiceState::new(Arc::new(InMemoryPaymentRepository::new())));
+    let req = Request::builder()
+        .method("POST")
+        .uri("/internal/v1/billing/entitlement-decisions")
+        .header("content-type", "application/json")
+        .body(Body::from(json!({ "userId": "e5a937c39d9e4c28b459249e", "contentScope": "vip_playback" }).to_string()))
+        .unwrap();
+    let res = app.oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let body: Value = serde_json::from_slice(&res.into_body().collect().await.unwrap().to_bytes()).unwrap();
+    assert_eq!(body["allowed"], false);
+    assert_eq!(body["reasonCode"], "NO_ACTIVE_SUBSCRIPTION");
+}

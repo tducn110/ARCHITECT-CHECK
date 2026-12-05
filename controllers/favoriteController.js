@@ -1,6 +1,9 @@
-const Favorite = require('../models/favoriteModel');
-const WatchHistory = require('../models/watchHistoryModel');
 const bffService = require('../services/bffService');
+
+// user-activity-service trả snake_case; view và client JS dùng movieId
+const toView = (f) => ({ ...f, movieId: String(f.movieId || f.movie_id) });
+
+const validMovieId = (value) => (typeof value === 'string' || typeof value === 'number') && /^[\w-]{1,128}$/.test(String(value));
 
 /**
  * 1. Render giao diện trang danh sách phim yêu thích của người dùng hiện tại
@@ -8,40 +11,14 @@ const bffService = require('../services/bffService');
  */
 exports.getFavoritesPage = async (req, res) => {
     try {
-        let favorites = [];
-        let continueWatching = [];
-
-        // Ưu tiên 1: Lấy danh sách từ User Activity Service qua API Gateway (BFF)
-        if (process.env.NODE_ENV !== 'test') {
-            try {
-                const [bffFavs, bffHistory] = await Promise.all([
-                    bffService.getFavorites(req),
-                    bffService.getWatchHistory(req)
-                ]);
-                if (Array.isArray(bffFavs) && bffFavs.length > 0) {
-                    favorites = bffFavs;
-                }
-                if (Array.isArray(bffHistory) && bffHistory.length > 0) {
-                    continueWatching = bffHistory;
-                }
-            } catch (_bffErr) { /* fallback */ }
-        }
-
-        // Fallback kiểm tra trực tiếp database nếu Gateway không phản hồi
-        if (favorites.length === 0 || continueWatching.length === 0) {
-            const userId = req.user._id;
-            const [dbFavs, dbWatch] = await Promise.all([
-                Favorite.find({ userId }).sort({ createdAt: -1 }),
-                WatchHistory.find({ userId }).sort({ updatedAt: -1 }).limit(12)
-            ]);
-            if (favorites.length === 0) favorites = dbFavs;
-            if (continueWatching.length === 0) continueWatching = dbWatch || [];
-        }
-
+        const [favorites, continueWatching] = await Promise.all([
+            bffService.getFavorites(req),
+            bffService.getWatchHistory(req)
+        ]);
         res.render('pages/favorites', {
             title: 'Phim Yêu Thích & Lịch Sử Xem - CineVerse',
-            movies: favorites,
-            continueWatching: continueWatching || []
+            movies: favorites.map(toView),
+            continueWatching: continueWatching.slice(0, 12)
         });
     } catch (error) {
         console.error('Lỗi khi tải danh sách phim yêu thích:', error.message);
@@ -59,25 +36,8 @@ exports.getFavoritesPage = async (req, res) => {
  * GET /api/favorites/ids (Được bảo vệ bởi requireAuth)
  */
 exports.getFavoriteIds = async (req, res) => {
-    try {
-        if (process.env.NODE_ENV !== 'test') {
-            try {
-                const bffFavs = await bffService.getFavorites(req);
-                if (Array.isArray(bffFavs) && bffFavs.length > 0) {
-                    const ids = bffFavs.map((item) => item.movieId);
-                    return res.json({ success: true, ids });
-                }
-            } catch (_bffErr) { /* fallback */ }
-        }
-
-        const userId = req.user._id;
-        const favorites = await Favorite.find({ userId }, 'movieId');
-        const ids = favorites.map((item) => item.movieId);
-        return res.json({ success: true, ids });
-    } catch (error) {
-        console.error('Lỗi lấy danh sách ID yêu thích:', error.message);
-        return res.status(500).json({ success: false, error: error.message });
-    }
+    const favorites = await bffService.getFavorites(req);
+    return res.json({ success: true, ids: favorites.map((f) => toView(f).movieId) });
 };
 
 /**
@@ -85,14 +45,27 @@ exports.getFavoriteIds = async (req, res) => {
  * GET /api/favorites (Được bảo vệ bởi requireAuth)
  */
 exports.getAllFavoritesApi = async (req, res) => {
-    try {
-        const userId = req.user._id;
-        const favorites = await Favorite.find({ userId }).sort({ createdAt: -1 });
-        return res.json({ success: true, count: favorites.length, data: favorites });
-    } catch (error) {
-        console.error('Lỗi lấy dữ liệu API yêu thích:', error.message);
-        return res.status(500).json({ success: false, error: error.message });
-    }
+    const favorites = (await bffService.getFavorites(req)).map(toView);
+    return res.json({ success: true, count: favorites.length, data: favorites });
+};
+
+const favoritePayload = (body) => ({
+    movieId: String(body.movieId),
+    title: body.title ? String(body.title).trim().slice(0, 255) : 'Không có tiêu đề',
+    poster_path: body.poster_path ? String(body.poster_path).trim().slice(0, 255) : '',
+    vote_average: Number(body.vote_average) || 0,
+    release_date: body.release_date ? String(body.release_date).trim().slice(0, 64) : '',
+    overview: body.overview ? String(body.overview).trim() : '',
+    tmdbId: /^\d{1,9}$/.test(String(body.movieId)) ? Number(body.movieId) : undefined
+});
+
+const gatewayError = (res, error, action) => {
+    console.error(`Lỗi khi ${action}:`, error.message);
+    const status = error.response ? error.response.status : 502;
+    return res.status(status >= 400 && status < 500 ? status : 502).json({
+        success: false,
+        message: 'Không thể cập nhật danh sách yêu thích lúc này. Vui lòng thử lại.'
+    });
 };
 
 /**
@@ -100,48 +73,30 @@ exports.getAllFavoritesApi = async (req, res) => {
  * POST /api/favorites/toggle (Được bảo vệ bởi requireAuth)
  */
 exports.toggleFavorite = async (req, res) => {
+    if (!validMovieId(req.body.movieId)) {
+        return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
+    }
     try {
-        const userId = req.user._id;
-        const { movieId, title, poster_path, vote_average, release_date, overview } = req.body;
-
-        if (!movieId || isNaN(Number(movieId))) {
-            return res.status(400).json({
-                success: false,
-                message: 'movieId không hợp lệ.'
-            });
-        }
-
-        const numericMovieId = Number(movieId);
-        const existing = await Favorite.findOne({ userId, movieId: numericMovieId });
-
+        const movieId = String(req.body.movieId);
+        const existing = (await bffService.getFavorites(req)).map(toView).find((f) => f.movieId === movieId);
         if (existing) {
-            await Favorite.deleteOne({ userId, movieId: numericMovieId });
+            await bffService.removeFavorite(movieId, req);
             return res.json({
                 success: true,
                 isFavorite: false,
-                message: `Đã xóa "${existing.title}" khỏi danh sách yêu thích.`
+                message: `Đã xóa "${existing.title || 'phim'}" khỏi danh sách yêu thích.`
             });
         }
-
-        const newFavorite = await Favorite.create({
-            userId,
-            movieId: numericMovieId,
-            title: title ? String(title).trim() : 'Không có tiêu đề',
-            poster_path: poster_path ? String(poster_path).trim() : '',
-            vote_average: Number(vote_average) || 0,
-            release_date: release_date ? String(release_date).trim() : '',
-            overview: overview ? String(overview).trim() : ''
-        });
-
+        const payload = favoritePayload(req.body);
+        const saved = await bffService.addFavorite(payload, req);
         return res.status(201).json({
             success: true,
             isFavorite: true,
-            message: `Đã thêm "${newFavorite.title}" vào danh sách yêu thích ⭐`,
-            data: newFavorite
+            message: `Đã thêm "${payload.title}" vào danh sách yêu thích.`,
+            data: saved && saved.favorite
         });
     } catch (error) {
-        console.error('Lỗi khi toggle yêu thích:', error.message);
-        return res.status(500).json({ success: false, error: error.message });
+        return gatewayError(res, error, 'toggle yêu thích');
     }
 };
 
@@ -150,38 +105,20 @@ exports.toggleFavorite = async (req, res) => {
  * POST /api/favorites (Được bảo vệ bởi requireAuth)
  */
 exports.addFavorite = async (req, res) => {
+    if (!validMovieId(req.body.movieId)) {
+        return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
+    }
     try {
-        const userId = req.user._id;
-        const { movieId, title, poster_path, vote_average, release_date, overview } = req.body;
-
-        if (!movieId || isNaN(Number(movieId))) {
-            return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
-        }
-
-        const numericMovieId = Number(movieId);
-        let favorite = await Favorite.findOne({ userId, movieId: numericMovieId });
-
-        if (!favorite) {
-            favorite = await Favorite.create({
-                userId,
-                movieId: numericMovieId,
-                title: title ? String(title).trim() : 'Không có tiêu đề',
-                poster_path: poster_path ? String(poster_path).trim() : '',
-                vote_average: Number(vote_average) || 0,
-                release_date: release_date ? String(release_date).trim() : '',
-                overview: overview ? String(overview).trim() : ''
-            });
-        }
-
+        const payload = favoritePayload(req.body);
+        const saved = await bffService.addFavorite(payload, req);
         return res.json({
             success: true,
             isFavorite: true,
-            message: `Đã lưu "${favorite.title}" vào danh sách yêu thích.`,
-            data: favorite
+            message: `Đã lưu "${payload.title}" vào danh sách yêu thích.`,
+            data: saved && saved.favorite
         });
     } catch (error) {
-        console.error('Lỗi khi thêm yêu thích:', error.message);
-        return res.status(500).json({ success: false, error: error.message });
+        return gatewayError(res, error, 'thêm yêu thích');
     }
 };
 
@@ -190,30 +127,13 @@ exports.addFavorite = async (req, res) => {
  * DELETE /api/favorites/:movieId (Được bảo vệ bởi requireAuth)
  */
 exports.removeFavorite = async (req, res) => {
+    if (!validMovieId(req.params.movieId)) {
+        return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
+    }
     try {
-        const userId = req.user._id;
-        const movieId = Number(req.params.movieId);
-
-        if (!movieId || isNaN(movieId)) {
-            return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
-        }
-
-        const deleted = await Favorite.findOneAndDelete({ userId, movieId });
-
-        if (!deleted) {
-            return res.status(404).json({
-                success: false,
-                message: 'Không tìm thấy phim này trong danh sách yêu thích của bạn.'
-            });
-        }
-
-        return res.json({
-            success: true,
-            isFavorite: false,
-            message: `Đã xóa "${deleted.title}" khỏi danh sách yêu thích.`
-        });
+        await bffService.removeFavorite(String(req.params.movieId), req);
+        return res.json({ success: true, isFavorite: false, message: 'Đã xóa khỏi danh sách yêu thích.' });
     } catch (error) {
-        console.error('Lỗi khi xóa yêu thích:', error.message);
-        return res.status(500).json({ success: false, error: error.message });
+        return gatewayError(res, error, 'xóa yêu thích');
     }
 };

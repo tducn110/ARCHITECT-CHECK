@@ -1,5 +1,4 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/userModel');
 const bffService = require('../services/bffService');
 
 const COOKIE_NAME = 'cineverse_token';
@@ -53,22 +52,16 @@ const checkUser = async (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
-        let user = null;
-
-        // 1. Kiểm tra qua Identity Service thông qua Gateway
-        try {
-            const bffRes = await bffService.getCurrentUser(req);
-            if (bffRes && bffRes.success && bffRes.user) {
-                user = bffRes.user;
-                user._id = user.id;
-            }
-        } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
-
-        // Fallback kiểm tra local model (cho test v1)
-        if (!user) {
-            try {
-                user = await User.findById(decoded.id).select('-password');
-            } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
+        // Identity (user, session) và payment (VIP) là nguồn sự thật; gateway lỗi thì coi như chưa đăng nhập
+        const [me, entitlement] = await Promise.all([
+            bffService.getCurrentUser(req),
+            bffService.getMyEntitlement(req)
+        ]);
+        const user = me && me.success && me.user ? { ...me.user, _id: me.user.id } : null;
+        if (user) {
+            user.isVip = Boolean(entitlement && entitlement.isVip);
+            user.vipExpiresAt = entitlement && entitlement.vipExpiresAt ? new Date(entitlement.vipExpiresAt) : null;
+            user.vipPlan = entitlement ? entitlement.vipPlan || null : null;
         }
 
         if (!user || user.isBlocked) {
@@ -97,15 +90,6 @@ const checkUser = async (req, res, next) => {
             }
 
             return next();
-        }
-
-        if (user.isVip && user.vipExpiresAt && new Date() > user.vipExpiresAt) {
-            user.isVip = false;
-            try {
-                if (User && require('mongoose').connection.readyState === 1) {
-                    await User.findByIdAndUpdate(user._id || user.id, { isVip: false });
-                }
-            } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
         }
 
         req.sessionId = tokenSessionId;

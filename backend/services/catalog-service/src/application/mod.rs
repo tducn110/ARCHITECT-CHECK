@@ -283,55 +283,64 @@ fn format_legacy_movie(movie: MovieEntity, danh_sach_server: Option<serde_json::
     let id_str = movie.id.to_string();
     let mongo_id = movie.legacy_mongo_id.clone().unwrap_or_else(|| id_str.clone());
 
-    let genres = movie
-        .metadata
-        .as_ref()
-        .and_then(|m| m.get("genres"))
-        .cloned()
-        .unwrap_or_else(|| json!([]));
-
-    let actor = movie
-        .metadata
-        .as_ref()
-        .and_then(|m| m.get("actor"))
-        .cloned()
-        .unwrap_or_else(|| json!([]));
-
-    let director = movie
-        .metadata
-        .as_ref()
-        .and_then(|m| m.get("director"))
-        .cloned()
-        .unwrap_or_else(|| json!([]));
+    // Trường hiển thị v1 lưu trong metadata (scripts/catalog-import-sql.cjs); thiếu thì dùng giá trị mặc định cũ
+    let meta = |key: &str, default: serde_json::Value| {
+        movie
+            .metadata
+            .as_ref()
+            .and_then(|m| m.get(key))
+            .filter(|v| !v.is_null())
+            .cloned()
+            .unwrap_or(default)
+    };
+    let genres = meta("genres", json!([]));
+    let countries = meta("countries", json!([]));
+    let actor = meta("actor", json!([]));
+    let director = meta("director", json!([]));
+    let trailer_url = meta("trailer_url", json!(""));
+    let time = meta("time", json!(""));
+    let episode_current = meta("episode_current", json!("Full"));
+    let episode_total = meta("episode_total", json!("1"));
+    let quality = meta("quality", json!("HD"));
+    let lang = meta("lang", json!("Vietsub"));
+    let legacy_status = meta("legacy_status", json!("completed"));
+    let legacy_type = meta("legacy_type", json!(movie.movie_type));
+    let view_count = meta("view_count", json!(0));
+    let rating = meta("rating", json!(8.0));
+    let vote_count = meta("vote_count", json!(0));
+    let is_featured = meta("is_featured", json!(false));
+    let top10_rank = meta("top10_rank", json!(null));
 
     json!({
         "_id": mongo_id,
         "id": id_str,
         "movieId": id_str,
+        "tmdbId": movie.tmdb_id,
         "title": movie.title,
         "origin_name": movie.origin_name.unwrap_or_default(),
         "slug": movie.slug,
         "overview": movie.overview.unwrap_or_default(),
         "poster_url": movie.poster_url.clone().unwrap_or_default(),
         "backdrop_url": movie.backdrop_url.clone().unwrap_or_default(),
-        "trailer_url": "",
-        "time": "",
-        "episode_current": "Full",
-        "episode_total": "1",
-        "quality": "HD",
-        "lang": "Vietsub",
+        "trailer_url": trailer_url,
+        "time": time,
+        "episode_current": episode_current,
+        "episode_total": episode_total,
+        "quality": quality,
+        "lang": lang,
         "year": movie.release_year.unwrap_or(2024),
-        "type": movie.movie_type,
-        "status": "completed",
+        "type": legacy_type,
+        "status": legacy_status,
         "genres": genres,
-        "countries": [],
+        "countries": countries,
         "actor": actor,
         "director": director,
-        "view_count": 0,
-        "rating": 8.0,
-        "vote_count": 0,
+        "view_count": view_count,
+        "rating": rating,
+        "vote_count": vote_count,
         "isVip": movie.is_vip,
-        "isFeatured": false,
+        "isFeatured": is_featured,
+        "top10Rank": top10_rank,
         "isPublished": movie.status == crate::domain::MovieStatus::Published,
         "isDeleted": false,
         "danh_sach_server": danh_sach_server.unwrap_or_else(|| json!([])),

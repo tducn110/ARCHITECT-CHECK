@@ -1,13 +1,9 @@
-const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
-const User = require('../models/userModel');
 const bffService = require('../services/bffService');
 
 const SESSION_REPLACED_MESSAGE = 'Tài khoản của bạn đã được đăng nhập trên một thiết bị khác. Vui lòng đăng nhập lại.';
 const {
     COOKIE_NAME,
     getCookieOptions,
-    getJwtSecret,
     sanitizeRedirectUrl
 } = require('../middlewares/authMiddleware');
 
@@ -25,17 +21,6 @@ const ONBOARDING_GENRES = [
     { id: 'gia-tuong', name: 'Giả tưởng', emoji: '🧙', icon: 'fa-solid fa-dragon', desc: 'Ma thuật, sử thi & thần thoại' },
     { id: 'chien-tranh', name: 'Chiến tranh', emoji: '⚔️', icon: 'fa-solid fa-shield-halved', desc: 'Chiến trường hào hùng & lịch sử' }
 ];
-
-/**
- * Tạo JWT token cho người dùng
- */
-const generateToken = (user, sessionId) => {
-    return jwt.sign(
-        { id: user._id, username: user.username, sessionId },
-        getJwtSecret(),
-        { expiresIn: '7d' }
-    );
-};
 
 /**
  * 1. Hiển thị trang đăng nhập
@@ -85,90 +70,31 @@ exports.postLogin = async (req, res) => {
 
         const normalizedIdentifier = usernameOrEmail.trim().toLowerCase();
 
-        // 1. Gửi xác thực tới Identity Service thông qua BFF Gateway
-        try {
-            const bffRes = await bffService.login(normalizedIdentifier, password, req);
-            if (bffRes && bffRes.success && bffRes.token) {
-                res.cookie(COOKIE_NAME, bffRes.token, getCookieOptions(req));
-                if (isApi) {
-                    return res.json({
-                        success: true,
-                        message: bffRes.message || 'Đăng nhập thành công.',
-                        user: bffRes.user
-                    });
-                }
-                return res.redirect(bffRes.redirectTo || redirectUrl);
-            } else if (bffRes && bffRes.success === false) {
-                const failMsg = bffRes.message || 'Tên đăng nhập hoặc mật khẩu không chính xác.';
-                if (isApi) {
-                    return res.status(401).json({ success: false, message: failMsg });
-                }
-                return res.status(401).render('pages/login', {
-                    title: 'Đăng Nhập - CineVerse',
-                    error: failMsg,
-                    redirect: redirectUrl,
-                    usernameOrEmail
+        // Xác thực qua Identity Service (gateway); identity cấp token và session duy nhất
+        const bffRes = await bffService.login(normalizedIdentifier, password, req);
+        if (bffRes && bffRes.success && bffRes.token) {
+            res.cookie(COOKIE_NAME, bffRes.token, getCookieOptions(req));
+            if (isApi) {
+                return res.json({
+                    success: true,
+                    message: bffRes.message || 'Đăng nhập thành công.',
+                    user: bffRes.user
                 });
             }
-        } catch (bffErr) {
-            console.warn('[AuthController] bffService login unavailable, falling back to local model:', bffErr.message);
+            return res.redirect(sanitizeRedirectUrl(bffRes.redirectTo || redirectUrl));
         }
-
-        // Fallback cho local unit test
-        const user = await User.findOne({
-            $or: [
-                { email: normalizedIdentifier },
-                { username: normalizedIdentifier }
-            ]
-        });
 
         // Phản hồi lỗi chung để bảo mật, tránh dò quét tài khoản
-        const invalidCredsMsg = 'Tên đăng nhập hoặc mật khẩu không chính xác.';
-
-        if (!user) {
-            if (isApi) {
-                return res.status(401).json({ success: false, message: invalidCredsMsg });
-            }
-            return res.status(401).render('pages/login', {
-                title: 'Đăng Nhập - CineVerse',
-                error: invalidCredsMsg,
-                redirect: redirectUrl,
-                usernameOrEmail
-            });
-        }
-
-        const isMatch = await user.comparePassword(password);
-        if (!isMatch || user.isBlocked) {
-            if (isApi) {
-                return res.status(401).json({ success: false, message: invalidCredsMsg });
-            }
-            return res.status(401).render('pages/login', {
-                title: 'Đăng Nhập - CineVerse',
-                error: invalidCredsMsg,
-                redirect: redirectUrl,
-                usernameOrEmail
-            });
-        }
-
-        // Đăng nhập thành công -> Tạo token & gắn HTTP-only cookie
-        const sessionId = crypto.randomUUID();
-        const activeUser = await User.findOneAndUpdate(
-            { _id: user._id, isBlocked: { $ne: true } }, { activeSessionId: sessionId }
-        );
-        if (!activeUser) throw new Error('Account unavailable');
-
-        const token = generateToken(user, sessionId);
-        res.cookie(COOKIE_NAME, token, getCookieOptions(req));
-
+        const failMsg = (bffRes && bffRes.message) || 'Tên đăng nhập hoặc mật khẩu không chính xác.';
         if (isApi) {
-            return res.json({
-                success: true,
-                message: 'Đăng nhập thành công.',
-                user: { id: user._id, username: user.username, email: user.email }
-            });
+            return res.status(401).json({ success: false, message: failMsg });
         }
-
-        return res.redirect(redirectUrl);
+        return res.status(401).render('pages/login', {
+            title: 'Đăng Nhập - CineVerse',
+            error: failMsg,
+            redirect: redirectUrl,
+            usernameOrEmail
+        });
     } catch (error) {
         console.error('Lỗi khi xử lý đăng nhập:', error.message);
         const serverErrorMsg = 'Đã có lỗi xảy ra trong quá trình đăng nhập. Vui lòng thử lại sau.';
@@ -245,69 +171,20 @@ exports.postRegister = async (req, res) => {
             ? `/onboarding?redirect=${encodeURIComponent(redirectUrl)}`
             : '/onboarding';
 
-        // 1. Tạo tài khoản trong Identity Service qua BFF Gateway
-        try {
-            const bffRes = await bffService.register(normalizedUsername, normalizedEmail, password, req);
-            if (bffRes && bffRes.success && bffRes.token) {
-                res.cookie(COOKIE_NAME, bffRes.token, getCookieOptions(req));
-                if (isApi) {
-                    return res.status(201).json({
-                        success: true,
-                        message: bffRes.message || 'Đăng ký tài khoản thành công.',
-                        user: bffRes.user,
-                        redirectTo: onboardingUrl
-                    });
-                }
-                return res.redirect(onboardingUrl);
-            } else if (bffRes && bffRes.success === false) {
-                throw new Error(bffRes.message || 'Đăng ký tài khoản thất bại.');
-            }
-        } catch (bffErr) {
-            if (bffErr.message && !bffErr.message.includes('ECONNREFUSED') && !bffErr.message.includes('Network Error')) {
-                throw bffErr;
-            }
-            console.warn('[AuthController] bffService register unavailable, falling back to local model:', bffErr.message);
+        // Tạo tài khoản trong Identity Service (gateway)
+        const bffRes = await bffService.register(normalizedUsername, normalizedEmail, password, req);
+        if (!bffRes || !bffRes.success || !bffRes.token) {
+            throw new Error((bffRes && bffRes.message) || 'Đăng ký tài khoản thất bại.');
         }
-
-        // Fallback cho local unit test
-        const existingUsername = await User.findOne({ username: normalizedUsername });
-        if (existingUsername) {
-            throw new Error('Tên người dùng này đã có người sử dụng.');
-        }
-
-        const existingEmail = await User.findOne({ email: normalizedEmail });
-        if (existingEmail) {
-            throw new Error('Địa chỉ email này đã được đăng ký tài khoản.');
-        }
-
-        // Tạo người dùng mới
-        const sessionId = crypto.randomUUID();
-        const newUser = await User.create({
-            username: normalizedUsername,
-            email: normalizedEmail,
-            password,
-            activeSessionId: sessionId
-        });
-
-        // Tự động đăng nhập sau khi tạo tài khoản thành công
-        const token = generateToken(newUser, sessionId);
-        res.cookie(COOKIE_NAME, token, getCookieOptions(req));
-
+        res.cookie(COOKIE_NAME, bffRes.token, getCookieOptions(req));
         if (isApi) {
             return res.status(201).json({
                 success: true,
-                message: 'Đăng ký tài khoản thành công.',
-                user: {
-                    id: newUser._id,
-                    username: newUser.username,
-                    email: newUser.email,
-                    preferences: newUser.preferences || [],
-                    age: newUser.age ?? null
-                },
+                message: bffRes.message || 'Đăng ký tài khoản thành công.',
+                user: bffRes.user,
                 redirectTo: onboardingUrl
             });
         }
-
         return res.redirect(onboardingUrl);
     } catch (error) {
         if (isApi) {
@@ -330,17 +207,6 @@ exports.logout = async (req, res) => {
     try {
         await bffService.logout(req);
     } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
-
-    try {
-        if (req.user && req.sessionId) {
-            await User.findOneAndUpdate(
-                { _id: req.user._id, activeSessionId: req.sessionId },
-                { activeSessionId: null }
-            );
-        }
-    } catch (err) {
-        console.error('Lỗi khi xóa session lúc đăng xuất:', err.message);
-    }
 
     res.clearCookie(COOKIE_NAME, getCookieOptions(req));
 
@@ -501,33 +367,15 @@ exports.postOnboarding = async (req, res) => {
             }
         }
 
-        // 1. Lưu preferences qua Identity Service (PostgreSQL) thông qua BFF Gateway
-        let updatedUser = null;
-        try {
-            const bffRes = await bffService.postOnboarding(selectedPreferences, updateData.age, req);
-            if (bffRes && bffRes.success) {
-                updatedUser = {
-                    preferences: bffRes.preferences || selectedPreferences,
-                    age: bffRes.age !== undefined ? bffRes.age : updateData.age
-                };
-            }
-        } catch (bffErr) {
-            console.warn('[AuthController] postOnboarding bffService error:', bffErr.message);
+        // Lưu preferences qua Identity Service (gateway)
+        const bffRes = await bffService.postOnboarding(selectedPreferences, updateData.age, req);
+        if (!bffRes || !bffRes.success) {
+            throw new Error((bffRes && bffRes.message) || 'Identity service từ chối lưu sở thích.');
         }
-
-        // 2. Fallback lưu vào local model
-        try {
-            if (User) {
-                const localUpdated = await User.findByIdAndUpdate(
-                    req.user._id || req.user.id,
-                    updateData,
-                    { new: true }
-                );
-                if (localUpdated) {
-                    updatedUser = localUpdated;
-                }
-            }
-        } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
+        const updatedUser = {
+            preferences: bffRes.preferences || selectedPreferences,
+            age: bffRes.age !== undefined ? bffRes.age : updateData.age
+        };
 
         if (req.user) {
             req.user.preferences = updatedUser?.preferences || selectedPreferences;

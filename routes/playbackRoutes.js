@@ -42,6 +42,8 @@ router.use('/api/playback', async (req, res) => {
         const headers = { ...req.headers };
         delete headers.host;
         delete headers['content-length'];
+        // Express giữ header chữ thường; để lại sẽ thành "content-type" trùng với Content-Type bên dưới -> service trả 415
+        delete headers['content-type'];
 
         const hasBody = ['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Object.keys(req.body).length > 0;
         const response = await fetch(targetUrl, {

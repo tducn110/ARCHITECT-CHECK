@@ -117,13 +117,27 @@ app.use('/api/auth', authenticate(false), createProxyMiddleware({
     on: { proxyReq: attachContextHeaders }
 }));
 
-// 2. Catalog Service Routes (G3)
-app.use('/api/admin/movies', authenticate(true), requireAdmin, createProxyMiddleware({
-    target: CATALOG_SERVICE_URL,
-    pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
-    changeOrigin: true,
-    on: { proxyReq: attachContextHeaders }
-}));
+// 2. Admin API: chỉ role admin (role đọc từ DB qua validate-session); mỗi nhóm thuộc đúng service sở hữu dữ liệu
+const ADMIN_ROUTES = {
+    '/api/admin/users': IDENTITY_SERVICE_URL,
+    '/api/admin/logs': IDENTITY_SERVICE_URL,
+    '/api/admin/movies': CATALOG_SERVICE_URL,
+    '/api/admin/plans': PAYMENT_SERVICE_URL,
+    '/api/admin/orders': PAYMENT_SERVICE_URL,
+    '/api/admin/entitlements': PAYMENT_SERVICE_URL,
+    '/api/admin/payment-stats': PAYMENT_SERVICE_URL,
+    '/api/admin/activity-stats': ACTIVITY_SERVICE_URL
+};
+for (const [prefix, target] of Object.entries(ADMIN_ROUTES)) {
+    app.use(prefix, authenticate(true), requireAdmin, createProxyMiddleware({
+        target,
+        pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),
+        changeOrigin: true,
+        on: { proxyReq: attachContextHeaders }
+    }));
+}
+
+// 3. Catalog Service Routes (G3)
 
 app.use('/api/movies', authenticate(false), createProxyMiddleware({
     target: CATALOG_SERVICE_URL,

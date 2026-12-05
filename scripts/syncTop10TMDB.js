@@ -4,9 +4,7 @@
  *   npm run sync:top10
  */
 require('dotenv').config();
-const mongoose = require('mongoose');
-const connectDB = require('../config/db');
-const Movie = require('../models/movieModel');
+const catalog = require('./lib/catalogStore.cjs');
 const tmdbService = require('../services/tmdbService');
 const ophimService = require('../services/ophimService');
 const nguoncService = require('../services/nguoncService');
@@ -49,14 +47,12 @@ const resolveNguonCServer = async (movieTitle, originTitle) => {
 };
 
 /**
- * Hàm thực thi đồng bộ Top 10 TMDB vào MongoDB
+ * Hàm thực thi đồng bộ Top 10 TMDB vào catalog Postgres
  */
 const syncTop10TMDB = async () => {
     console.log('========================================================');
     console.log('🔥 CINEVERSE TOP 10 TMDB SYNC WORKER');
     console.log('========================================================');
-
-    await connectDB();
 
     console.log('📡 Đang gọi API TMDB lấy Top 10 thịnh hành hôm nay...');
     const trendingList = await tmdbService.getTrendingDay(10);
@@ -69,7 +65,7 @@ const syncTop10TMDB = async () => {
     console.log(`✅ Đã nhận ${trendingList.length} phim từ TMDB. Bắt đầu đồng bộ thứ hạng...\n`);
 
     // Reset toàn bộ thứ hạng top10Rank cũ
-    await Movie.updateMany({ top10Rank: { $ne: null } }, { $unset: { top10Rank: 1 } });
+    catalog.clearTop10();
 
     for (let i = 0; i < trendingList.length; i++) {
         const item = trendingList[i];
@@ -82,26 +78,10 @@ const syncTop10TMDB = async () => {
         console.log(`🏆 [#${rank}] TMDB: ${title} (${originTitle}) [ID: ${tmdbId}]`);
 
         // 1. Kiểm tra xem phim đã có trong DB chưa
-        let dbMovie = await Movie.findOne({
-            $or: [
-                { 'tmdb.id': tmdbId },
-                { title: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
-            ]
-        });
-
-        if (dbMovie) {
-            dbMovie.top10Rank = rank;
-            if (!dbMovie.tmdb || !dbMovie.tmdb.id) {
-                dbMovie.tmdb = {
-                    id: tmdbId,
-                    type: item.media_type || 'movie',
-                    vote_average: item.vote_average || 8.0,
-                    vote_count: item.vote_count || 100
-                };
-            }
-            if (item.vote_average) dbMovie.rating = item.vote_average;
-            await dbMovie.save();
-            console.log(`   ✨ Đã gán Rank #${rank} cho phim có sẵn trong MongoDB!`);
+        const existingSlug = catalog.findSlugByTmdbOrTitle(tmdbId, title);
+        if (existingSlug) {
+            catalog.setTop10(existingSlug, rank, { tmdbId, rating: item.vote_average });
+            console.log(`   ✨ Đã gán Rank #${rank} cho phim có sẵn trong catalog!`);
             continue;
         }
 
@@ -239,8 +219,8 @@ const syncTop10TMDB = async () => {
             }
         };
 
-        await Movie.create(movieDoc);
-        console.log(`   🎉 Đã thêm mới vào MongoDB với Rank #${rank}! (Tổng ${servers.length} server)`);
+        catalog.upsert(movieDoc);
+        console.log(`   🎉 Đã thêm mới vào catalog với Rank #${rank}! (Tổng ${servers.length} server)`);
 
         await sleep(400);
     }
@@ -254,13 +234,9 @@ const syncTop10TMDB = async () => {
 // Nếu chạy trực tiếp từ dòng lệnh
 if (require.main === module) {
     syncTop10TMDB()
-        .then(() => {
-            mongoose.disconnect();
-            process.exit(0);
-        })
+        .then(() => process.exit(0))
         .catch((err) => {
             console.error('Lỗi khi chạy syncTop10TMDB:', err);
-            mongoose.disconnect();
             process.exit(1);
         });
 }

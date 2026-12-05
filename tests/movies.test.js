@@ -1,6 +1,9 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const axios = require('axios');
+// Không có gateway: catalog trả lỗi nên trang dùng TMDB làm nguồn dự phòng (test hermetic, không phụ thuộc :8090)
+process.env.GATEWAY_URL = 'http://127.0.0.1:9';
+process.env.JWT_SECRET = 'isolated-web-test-secret-never-use-in-production';
 
 const create = axios.create;
 let request;

@@ -6,7 +6,7 @@ const episodes = typeof submittedEpisodes !== 'undefined' ? submittedEpisodes : 
 <div class="page-heading"><div><span class="eyebrow">MOVIE EDITOR</span><h1><%= editing ? 'Chỉnh sửa phim' : 'Thêm phim mới' %></h1><p>Điền thông tin, thêm nguồn phát và chọn trạng thái xuất bản.</p></div><a class="button subtle" href="/admin/movies">← Danh sách phim</a></div>
 <% if (error) { %><div class="notice danger" role="alert"><%= error %></div><% } %>
 <form method="post" action="<%= editing ? '/admin/movies/' + movie._id : '/admin/movies' %>" id="movie-form">
-    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= movie.__v || 0 %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= movie.revision || '' %>">
     <section class="panel form-panel"><h2>Thông tin phim</h2><div class="form-grid">
         <label>Tên phim *<input name="title" required maxlength="200" value="<%= value('title') %>"></label>
         <label>Slug *<input name="slug" required maxlength="180" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="<%= value('slug') %>" placeholder="vi-du-ten-phim"><small>Chữ thường không dấu, số và dấu gạch nối.</small></label>

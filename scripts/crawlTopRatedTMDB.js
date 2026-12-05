@@ -5,10 +5,8 @@
  *   node scripts/crawlTopRatedTMDB.js
  */
 require('dotenv').config();
-const mongoose = require('mongoose');
 const axios = require('axios');
-const connectDB = require('../config/db');
-const Movie = require('../models/movieModel');
+const catalog = require('./lib/catalogStore.cjs');
 const ophimService = require('../services/ophimService');
 const nguoncService = require('../services/nguoncService');
 const { uploadImageFromUrl } = require('../services/supabaseService');
@@ -74,9 +72,7 @@ const runCrawlTopRated = async () => {
     console.log('🌟 CINEVERSE TMDB TOP RATED WORKER (TARGET: 200 PHIM)');
     console.log('========================================================');
 
-    await connectDB();
-
-    const initialCount = await Movie.countDocuments();
+    const initialCount = catalog.count();
     console.log(`📦 Số lượng phim hiện có trong DB: ${initialCount} phim.`);
     console.log('🎯 Mục tiêu: Cào thêm 200 phim có điểm đánh giá cao nhất từ TMDB.\n');
 
@@ -128,15 +124,10 @@ const runCrawlTopRated = async () => {
             const currentNumber = crawledCount + 1;
 
             // 1. Kiểm tra phim đã tồn tại chưa
-            const existing = await Movie.findOne({
-                $or: [
-                    { 'tmdb.id': tmdbId },
-                    { title: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
-                ]
-            });
+            const existing = catalog.findSlugByTmdbOrTitle(tmdbId, title);
 
             if (existing) {
-                console.log(`⏩ [${currentNumber}/${TARGET}] Bỏ qua (Đã có): ${existing.title} (Rating: ${existing.rating})`);
+                console.log(`⏩ [${currentNumber}/${TARGET}] Bỏ qua (Đã có): ${title} (${existing})`);
                 skippedCount++;
                 continue;
             }
@@ -241,8 +232,7 @@ const runCrawlTopRated = async () => {
             let finalSlug = baseSlug;
 
             // Kiểm tra trùng slug
-            const slugExist = await Movie.findOne({ slug: finalSlug });
-            if (slugExist) {
+            if (catalog.existsSlug(finalSlug)) {
                 finalSlug = `${baseSlug}-${tmdbId}`;
             }
 
@@ -303,7 +293,7 @@ const runCrawlTopRated = async () => {
                 }
             };
 
-            await Movie.create(movieDoc);
+            catalog.upsert(movieDoc);
             crawledCount++;
             console.log(`   ✅ [${crawledCount}/${TARGET}] Đã lưu: ${title} (Rating: ${m.vote_average}, Servers: ${servers.length})`);
 
@@ -314,7 +304,7 @@ const runCrawlTopRated = async () => {
         page++;
     }
 
-    const finalCount = await Movie.countDocuments();
+    const finalCount = catalog.count();
     console.log('\n========================================================');
     console.log('🎉 TỔNG KẾT QUÁ TRÌNH CÀO 200 PHIM TOP RATED:');
     console.log(`   - 📦 Số phim ban đầu trong DB : ${initialCount} phim`);
@@ -326,13 +316,9 @@ const runCrawlTopRated = async () => {
 
 if (require.main === module) {
     runCrawlTopRated()
-        .then(() => {
-            mongoose.disconnect();
-            process.exit(0);
-        })
+        .then(() => process.exit(0))
         .catch((err) => {
             console.error('Lỗi khi chạy crawler:', err);
-            mongoose.disconnect();
             process.exit(1);
         });
 }

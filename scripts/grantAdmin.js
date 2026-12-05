@@ -1,14 +1,24 @@
-require('dotenv').config({ quiet: true });
-const mongoose = require('mongoose');
-const User = require('../models/userModel');
+// Cấp quyền admin cho tài khoản đã đăng ký (identity Postgres). Thu hồi phiên để lần đăng nhập sau nhận role mới.
+// Lệnh psql cấu hình bằng IDENTITY_PSQL, mặc định chạy trong container Postgres của stack v2.
+const { spawnSync } = require('node:child_process');
 
-async function run() {
-    const email = process.argv[2];
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Cách dùng: node scripts/grantAdmin.js email-tai-khoan-da-dang-ky');
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/cineverse', { serverSelectionTimeoutMS: 5000 });
-    const user = await User.findOneAndUpdate({ email: email.trim().toLowerCase(), isBlocked: { $ne: true } },
-        { role: 'admin', activeSessionId: null }, { returnDocument: 'after' });
-    if (!user) throw new Error('Không tìm thấy tài khoản hoạt động có email này. Hãy đăng ký trước.');
-    console.log(`Đã cấp quyền admin cho ${user.username}. Đăng nhập lại rồi mở /admin.`);
+const email = process.argv[2];
+if (!email || !/^[^\s@'"]+@[^\s@'"]+\.[^\s@'"]+$/.test(email)) {
+    console.error('Cách dùng: npm run admin:grant -- email-tai-khoan-da-dang-ky');
+    process.exit(1);
 }
-run().catch(error => { console.error(error.message); process.exitCode = 1; }).finally(() => mongoose.disconnect());
+const psql = (process.env.IDENTITY_PSQL || 'docker exec -i cineverse-payment-db psql -U payment_admin -d cineverse_identity').split(/\s+/);
+const sql = `SET ROLE identity_admin;
+UPDATE users SET role = 'admin', active_session_id = NULL, updated_at = NOW()
+WHERE email = lower('${email.trim()}') AND NOT is_blocked RETURNING username;`;
+const res = spawnSync(psql[0], [...psql.slice(1), '-v', 'ON_ERROR_STOP=1', '-qtAX'], { input: sql, encoding: 'utf8' });
+if (res.status !== 0) {
+    console.error(`psql lỗi: ${res.stderr || res.error}`);
+    process.exit(1);
+}
+const username = res.stdout.trim();
+if (!username) {
+    console.error('Không tìm thấy tài khoản hoạt động có email này. Hãy đăng ký trước.');
+    process.exit(1);
+}
+console.log(`Đã cấp quyền admin cho ${username}. Đăng nhập lại rồi mở /admin.`);

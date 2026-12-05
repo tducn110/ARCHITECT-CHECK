@@ -39,7 +39,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("Database connection pool established successfully");
 
     // 4. Assemble Hexagonal Architecture (Composition Root)
-    let repo = Arc::new(PostgresPaymentRepository::new(pool));
+    let repo = Arc::new(PostgresPaymentRepository::new(pool.clone()));
     let gateway_public_key = std::env::var("CINEVERSE_GATEWAY_PUBLIC_KEY_HEX")
         .ok()
         .and_then(|hex_str| cineverse_context::decode_hex_public_key(&hex_str).ok());
@@ -59,6 +59,7 @@ async fn main() -> anyhow::Result<()> {
         .allow_headers(Any);
 
     let app = interfaces::router(state)
+        .merge(payment_service::admin::router(pool))
         .layer(TraceLayer::new_for_http())
         .layer(cors);
 

@@ -1,7 +1,5 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
-const connectDB = require('../config/db');
-const Movie = require('../models/movieModel');
+const catalog = require('./lib/catalogStore.cjs');
 const ophimService = require('../services/ophimService');
 const nguoncService = require('../services/nguoncService');
 const tmdbService = require('../services/tmdbService');
@@ -109,9 +107,8 @@ const resolveNguonCServer = async (movieInfo) => {
 const processSingleMovie = async (slug, current = 1, targetTotal = 100) => {
     try {
         // 1. Kiểm tra phim đã tồn tại trong MongoDB chưa (theo slug)
-        const existingSlug = await Movie.findOne({ slug });
-        if (existingSlug) {
-            console.log(`⏩ [${current}] Bỏ qua (Đã có theo slug): ${existingSlug.title} (${slug})`);
+        if (catalog.existsSlug(slug)) {
+            console.log(`⏩ [${current}] Bỏ qua (Đã có theo slug): ${slug}`);
             return { success: false, skipped: true, slug, reason: 'exists' };
         }
 
@@ -156,9 +153,8 @@ const processSingleMovie = async (slug, current = 1, targetTotal = 100) => {
         }
 
         // Kiểm tra xem TMDB ID này đã có trong MongoDB chưa
-        const existingTmdb = await Movie.findOne({ 'tmdb.id': finalTmdbId });
-        if (existingTmdb) {
-            console.log(`⏩ [${current}] Bỏ qua (Đã có TMDB ID ${finalTmdbId}): ${existingTmdb.title}`);
+        if (catalog.existsTmdb(finalTmdbId)) {
+            console.log(`⏩ [${current}] Bỏ qua (Đã có TMDB ID ${finalTmdbId}): ${movieInfo.name}`);
             return { success: false, skipped: true, slug, reason: 'tmdb-exists' };
         }
 
@@ -297,8 +293,8 @@ const processSingleMovie = async (slug, current = 1, targetTotal = 100) => {
         };
 
         // 7. Lưu vào MongoDB Atlas
-        await Movie.create(movieDoc);
-        console.log(`   └── 💾 Đã lưu vào MongoDB Atlas! (Tổng ${servers.length} server)`);
+        catalog.upsert(movieDoc);
+        console.log(`   └── 💾 Đã lưu vào catalog Postgres! (Tổng ${servers.length} server)`);
 
         return { success: true, slug, title: movieInfo.name, tmdbId: finalTmdbId };
     } catch (err) {
@@ -315,9 +311,6 @@ const runCrawler = async () => {
     console.log('🚀 CINEVERSE MOVIE CRAWLER WORKER (TMDB + MULTI-SERVER)');
     console.log('========================================================');
 
-    // Kết nối MongoDB Atlas
-    await connectDB();
-
     const config = parseArgs();
 
     // Trường hợp 1: Cào đúng 1 phim duy nhất theo slug
@@ -326,13 +319,12 @@ const runCrawler = async () => {
         const result = await processSingleMovie(config.slug, 1, 1);
         console.log('\n📊 KẾT QUẢ:');
         console.log(result.success ? `✅ Cào thành công: ${result.title}` : `⚠️ Không thành công: ${result.error || result.reason}`);
-        await mongoose.disconnect();
         process.exit(0);
     }
 
     // Trường hợp 2: Cào cho đến khi đủ chỉ tiêu target (mặc định 100 phim)
-    const initialCount = await Movie.countDocuments();
-    console.log(`📦 Số lượng phim hiện có trong MongoDB: ${initialCount} phim`);
+    const initialCount = catalog.count();
+    console.log(`📦 Số lượng phim hiện có trong catalog: ${initialCount} phim`);
     console.log(`🎯 Mục tiêu cào thêm: +${config.target} phim mới (Ưu tiên TMDB, 2 Server độc lập)`);
 
     let totalCrawled = 0;
@@ -379,7 +371,7 @@ const runCrawler = async () => {
         page++;
     }
 
-    const finalCount = await Movie.countDocuments();
+    const finalCount = catalog.count();
     console.log('\n========================================================');
     console.log('🎉 TỔNG KẾT QUÁ TRÌNH CÀO PHIM:');
     console.log(`   - 📦 Tổng phim ban đầu        : ${initialCount} phim`);
@@ -389,7 +381,6 @@ const runCrawler = async () => {
     console.log(`   - 🏆 Tổng phim hiện có trong DB: ${finalCount} phim`);
     console.log('========================================================\n');
 
-    await mongoose.disconnect();
     process.exit(0);
 };
 

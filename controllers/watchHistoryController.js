@@ -1,88 +1,46 @@
-const WatchHistory = require('../models/watchHistoryModel');
 const bffService = require('../services/bffService');
+
+// movieId có thể là TMDB id (số), id catalog (UUID) hoặc id v1 (hex)
+const validMovieId = (value) => (typeof value === 'string' || typeof value === 'number') && /^[\w-]{1,128}$/.test(String(value));
+
+const requireLogin = (req, res) => {
+    if (req.user) return false;
+    res.status(401).json({ success: false, requireAuth: true, message: 'Vui lòng đăng nhập để dùng lịch sử xem.' });
+    return true;
+};
+
+const gatewayError = (res, error, action) => {
+    console.error(`Lỗi khi ${action}:`, error.message);
+    return res.status(502).json({ success: false, message: `Không thể ${action} lúc này. Vui lòng thử lại.` });
+};
 
 /**
  * 1. Lưu hoặc cập nhật vị trí xem phim của người dùng hiện tại (Upsert)
  * POST /api/history
  */
 exports.saveHistory = async (req, res) => {
+    if (requireLogin(req, res)) return;
+    const { movieId, movieTitle, posterUrl, episode, currentTime, duration } = req.body;
+    if (!validMovieId(movieId)) {
+        return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
+    }
     try {
-        if (!req.user) {
-            return res.status(401).json({
-                success: false,
-                requireAuth: true,
-                message: 'Vui lòng đăng nhập để lưu lịch sử xem.'
-            });
-        }
-
-        const { movieId, movieTitle, posterUrl, episode, currentTime, duration } = req.body;
-
-        const numericMovieId = Number(movieId);
-        if (!numericMovieId || isNaN(numericMovieId)) {
-            return res.status(400).json({
-                success: false,
-                message: 'movieId không hợp lệ.'
-            });
-        }
-
-        const numCurrentTime = Math.max(0, Math.floor(Number(currentTime) || 0));
-        const numDuration = Math.max(0, Math.floor(Number(duration) || 0));
-
-        // Microservices flow: forward to User Activity Service via Gateway
-        if (process.env.NODE_ENV !== 'test') {
-            try {
-                const activityRes = await bffService.saveWatchProgress({
-                    movieId: String(numericMovieId),
-                    movieTitle: movieTitle ? String(movieTitle).trim() : 'Không có tiêu đề',
-                    posterUrl: posterUrl ? String(posterUrl).trim() : '',
-                    episode: episode ? String(episode).trim() : 'Tập 1',
-                    currentTime: numCurrentTime,
-                    duration: numDuration
-                }, req);
-
-                if (activityRes && (activityRes.history || activityRes.data)) {
-                    return res.json({
-                        success: true,
-                        message: 'Đã lưu lịch sử xem thành công.',
-                        data: activityRes.history || activityRes.data
-                    });
-                }
-            } catch (bffErr) {
-                console.warn('[WatchHistory] bffService error, fallback to local DB:', bffErr.message);
-            }
-        }
-
-        const history = await WatchHistory.findOneAndUpdate(
-            { userId: req.user._id, movieId: numericMovieId },
-            {
-                userId: req.user._id,
-                movieId: numericMovieId,
-                movieTitle: movieTitle ? String(movieTitle).trim() : 'Không có tiêu đề',
-                posterUrl: posterUrl ? String(posterUrl).trim() : '',
-                episode: episode ? String(episode).trim() : 'Tập 1',
-                currentTime: numCurrentTime,
-                duration: numDuration,
-                updatedAt: new Date()
-            },
-            {
-                upsert: true,
-                new: true,
-                setDefaultsOnInsert: true
-            }
-        );
-
+        const activityRes = await bffService.saveWatchProgress({
+            movieId: String(movieId),
+            movieTitle: movieTitle ? String(movieTitle).trim().slice(0, 255) : 'Không có tiêu đề',
+            posterUrl: posterUrl ? String(posterUrl).trim().slice(0, 255) : '',
+            episode: episode ? String(episode).trim().slice(0, 64) : 'Tập 1',
+            currentTime: Math.max(0, Math.floor(Number(currentTime) || 0)),
+            duration: Math.max(0, Math.floor(Number(duration) || 0)),
+            tmdbId: /^\d{1,9}$/.test(String(movieId)) ? Number(movieId) : undefined
+        }, req);
         return res.json({
             success: true,
             message: 'Đã lưu lịch sử xem thành công.',
-            data: history
+            data: activityRes && (activityRes.history || activityRes.data)
         });
     } catch (error) {
-        console.error('Lỗi khi lưu lịch sử xem:', error.message);
-        return res.status(500).json({
-            success: false,
-            message: 'Lỗi máy chủ khi lưu lịch sử xem phim.',
-            error: error.message
-        });
+        return gatewayError(res, error, 'lưu lịch sử xem');
     }
 };
 
@@ -91,47 +49,13 @@ exports.saveHistory = async (req, res) => {
  * GET /api/history
  */
 exports.getHistoryList = async (req, res) => {
+    if (requireLogin(req, res)) return;
     try {
-        if (!req.user) {
-            return res.status(401).json({
-                success: false,
-                requireAuth: true,
-                message: 'Vui lòng đăng nhập để xem lịch sử.'
-            });
-        }
-
-        if (process.env.NODE_ENV !== 'test') {
-            try {
-                const bffHistory = await bffService.getWatchHistory(req);
-                if (Array.isArray(bffHistory)) {
-                    return res.json({
-                        success: true,
-                        count: bffHistory.length,
-                        data: bffHistory
-                    });
-                }
-            } catch (bffErr) {
-                console.warn('[WatchHistory] bffService error, fallback to local DB:', bffErr.message);
-            }
-        }
-
         const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
-        const list = await WatchHistory.find({ userId: req.user._id })
-            .sort({ updatedAt: -1 })
-            .limit(limit);
-
-        return res.json({
-            success: true,
-            count: list.length,
-            data: list
-        });
+        const list = (await bffService.getWatchHistory(req)).slice(0, limit);
+        return res.json({ success: true, count: list.length, data: list });
     } catch (error) {
-        console.error('Lỗi khi lấy danh sách lịch sử xem:', error.message);
-        return res.status(500).json({
-            success: false,
-            message: 'Lỗi máy chủ khi lấy danh sách lịch sử xem.',
-            error: error.message
-        });
+        return gatewayError(res, error, 'tải lịch sử xem');
     }
 };
 
@@ -140,56 +64,17 @@ exports.getHistoryList = async (req, res) => {
  * GET /api/history/:movieId
  */
 exports.getMovieHistory = async (req, res) => {
+    if (requireLogin(req, res)) return;
+    const movieId = req.params.movieId;
+    if (!validMovieId(movieId)) {
+        return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
+    }
     try {
-        if (!req.user) {
-            return res.status(401).json({
-                success: false,
-                requireAuth: true,
-                message: 'Vui lòng đăng nhập.'
-            });
-        }
-
-        const numericMovieId = Number(req.params.movieId);
-        if (!numericMovieId || isNaN(numericMovieId)) {
-            return res.status(400).json({
-                success: false,
-                message: 'movieId không hợp lệ.'
-            });
-        }
-
-        if (process.env.NODE_ENV !== 'test') {
-            try {
-                const bffHistory = await bffService.getWatchHistory(req);
-                if (Array.isArray(bffHistory)) {
-                    const match = bffHistory.find(h => String(h.movieId) === String(numericMovieId) || Number(h.tmdbId) === numericMovieId);
-                    if (match) {
-                        return res.json({
-                            success: true,
-                            data: match
-                        });
-                    }
-                }
-            } catch (bffErr) {
-                console.warn('[WatchHistory] bffService error, fallback to local DB:', bffErr.message);
-            }
-        }
-
-        const history = await WatchHistory.findOne({
-            userId: req.user._id,
-            movieId: numericMovieId
-        });
-
-        return res.json({
-            success: true,
-            data: history || null
-        });
+        const match = (await bffService.getWatchHistory(req))
+            .find((h) => String(h.movieId) === movieId || String(h.tmdbId) === movieId);
+        return res.json({ success: true, data: match || null });
     } catch (error) {
-        console.error('Lỗi khi lấy lịch sử phim:', error.message);
-        return res.status(500).json({
-            success: false,
-            message: 'Lỗi máy chủ khi lấy lịch sử phim.',
-            error: error.message
-        });
+        return gatewayError(res, error, 'tải lịch sử phim');
     }
 };
 
@@ -198,46 +83,15 @@ exports.getMovieHistory = async (req, res) => {
  * DELETE /api/history/:movieId
  */
 exports.deleteHistoryItem = async (req, res) => {
+    if (requireLogin(req, res)) return;
+    const movieId = req.params.movieId;
+    if (!validMovieId(movieId)) {
+        return res.status(400).json({ success: false, message: 'movieId không hợp lệ.' });
+    }
     try {
-        if (!req.user) {
-            return res.status(401).json({
-                success: false,
-                requireAuth: true,
-                message: 'Vui lòng đăng nhập.'
-            });
-        }
-
-        const numericMovieId = Number(req.params.movieId);
-        if (!numericMovieId || isNaN(numericMovieId)) {
-            return res.status(400).json({
-                success: false,
-                message: 'movieId không hợp lệ.'
-            });
-        }
-
-        if (process.env.NODE_ENV !== 'test') {
-            try {
-                await bffService.removeWatchHistory(String(numericMovieId), req);
-            } catch (bffErr) {
-                console.warn('[WatchHistory] bffService remove error:', bffErr.message);
-            }
-        }
-
-        await WatchHistory.findOneAndDelete({
-            userId: req.user._id,
-            movieId: numericMovieId
-        });
-
-        return res.json({
-            success: true,
-            message: 'Đã xóa khỏi lịch sử xem thành công.'
-        });
+        await bffService.removeWatchHistory(movieId, req);
+        return res.json({ success: true, message: 'Đã xóa khỏi lịch sử xem thành công.' });
     } catch (error) {
-        console.error('Lỗi khi xóa lịch sử xem:', error.message);
-        return res.status(500).json({
-            success: false,
-            message: 'Lỗi máy chủ khi xóa lịch sử xem.',
-            error: error.message
-        });
+        return gatewayError(res, error, 'xóa lịch sử xem');
     }
 };

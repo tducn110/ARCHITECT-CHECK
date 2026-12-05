@@ -1,9 +1,8 @@
-/* Read-only inventory: parse source; load model definitions without connecting to MongoDB. */
+/* Read-only inventory: parse source; load Mongoose model definitions (nếu còn) without connecting to MongoDB. */
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const acorn = require('acorn');
-const mongoose = require('mongoose');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const hash = file => crypto.createHash('sha256').update(read(file)).digest('hex');
@@ -154,7 +153,7 @@ const modelFiles = [...files('models'), ...files('services').filter(file => isBa
 function clean(value, seen = new WeakSet()) {
     if (typeof value === 'function') return `[function ${value.name || 'anonymous'}]`;
     if (value instanceof RegExp) return value.toString();
-    if (value instanceof mongoose.Schema) return '[nested schema: see expanded fields]';
+    if (value && value.constructor && value.constructor.name === 'Schema') return '[nested schema: see expanded fields]';
     if (value && typeof value === 'object') {
         if (seen.has(value)) return '[circular]';
         seen.add(value);
@@ -174,7 +173,7 @@ const storage = [];
 const emptyModels = [];
 for (const file of modelFiles) {
     sources[file] = hash(file);
-    mongoose.deleteModel(/.*/);
+    require('mongoose').deleteModel(/.*/); // chỉ cần khi repo còn model Mongoose
     const model = require(path.join(root, file));
     if (!model.schema) { emptyModels.push(file); continue; }
     const deployment = file.startsWith('models/') ? 'legacy' : file.split('/')[1];
@@ -183,7 +182,7 @@ for (const file of modelFiles) {
         virtuals: Object.keys(model.schema.virtuals),
         note: 'Definition only. No database connection, index creation, constraint execution, or persisted data verification.' });
 }
-for (const file of [...files('controllers'), ...files('config'), ...files('middlewares'), ...files('services').filter(isBaselineServiceFile), ...files('scripts'), 'server.js', 'deploy/docker-compose.yml', 'deploy/init-mongo.js']) {
+for (const file of [...files('controllers'), ...files('config'), ...files('middlewares'), ...files('services').filter(isBaselineServiceFile), ...files('scripts'), 'server.js', 'deploy/docker-compose.yml']) {
     if (/\.js$|\.yml$/.test(file) && file !== 'scripts/inspect-contract-source.cjs') sources[file] = hash(file);
 }
 const result = {

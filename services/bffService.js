@@ -240,6 +240,28 @@ const bffService = {
         }
     },
 
+    /** Gói đang bán kèm trường hiển thị (badge, features...) cho trang /pricing */
+    async getPlanCatalog() {
+        try {
+            const res = await gatewayClient.get('/api/payment/plan-catalog');
+            return res.data.plans || [];
+        } catch (err) {
+            console.error('[BFF] getPlanCatalog error:', err.message);
+            return [];
+        }
+    },
+
+    /** VIP của user hiện tại; payment-service là nguồn sự thật. Lỗi thì coi như không VIP (fail-closed) */
+    async getMyEntitlement(req) {
+        try {
+            const res = await gatewayClient.get('/api/payment/entitlement', { headers: makeHeaders(req) });
+            return res.data.entitlement || null;
+        } catch (err) {
+            console.error('[BFF] getMyEntitlement error:', err.message);
+            return null;
+        }
+    },
+
     async createPaymentOrder(planCode, paymentMethod = 'vietqr', req = null) {
         try {
             const res = await gatewayClient.post('/api/payment/create-order', {
@@ -262,6 +284,25 @@ const bffService = {
         return this.createPaymentOrder(planCode, paymentMethod, req);
     },
 
+    /**
+     * Chuyển tiếp webhook SePay tới payment-service; giữ header xác thực để service tự kiểm
+     * shortcut: gửi lại JSON đã parse (không phải raw body) nên chỉ hợp với chế độ Apikey; HMAC theo raw body cần route raw riêng
+     */
+    async forwardSepayWebhook(req) {
+        const headers = { 'x-forwarded-for': req.ip };
+        for (const name of ['authorization', 'x-api-key', 'x-sepay-signature', 'x-sepay-timestamp']) {
+            if (req.headers[name]) headers[name] = req.headers[name];
+        }
+        try {
+            const res = await gatewayClient.post('/webhooks/sepay', req.body || {}, { headers });
+            return { status: res.status, data: res.data };
+        } catch (err) {
+            if (err.response) return { status: err.response.status, data: err.response.data };
+            console.error('[BFF] forwardSepayWebhook error:', err.message);
+            return { status: 502, data: { success: false, message: 'Payment service không phản hồi.' } };
+        }
+    },
+
     async checkPaymentStatus(orderCode, req = null) {
         try {
             const res = await gatewayClient.get(`/api/payment/check-status/${encodeURIComponent(orderCode)}`, {
@@ -270,7 +311,7 @@ const bffService = {
             return res.data;
         } catch (err) {
             console.error('[BFF] checkPaymentStatus error:', err.message);
-            return { success: false, status: 'unknown' };
+            return { success: false, status: 'unknown', httpStatus: err.response ? err.response.status : 502 };
         }
     },
 
@@ -362,6 +403,26 @@ const bffService = {
                 return err.response.data;
             }
             throw err;
+        }
+    },
+
+    // ==========================================
+    // 6. ADMIN (gateway /api/admin/*, chỉ role admin)
+    // ==========================================
+    /**
+     * Gọi admin API; lỗi HTTP ném Error có `status` và message từ service để controller hiển thị
+     */
+    async admin(method, path, req, { params, data } = {}) {
+        try {
+            const res = await gatewayClient.request({
+                method, url: `/api/admin${path}`, params, data, headers: makeHeaders(req)
+            });
+            return res.data;
+        } catch (err) {
+            const status = err.response ? err.response.status : 502;
+            const message = (err.response && err.response.data && err.response.data.message) || 'Dịch vụ quản trị tạm thời không phản hồi.';
+            console.error(`[BFF] admin ${method} ${path} error:`, status, err.message);
+            throw Object.assign(new Error(message), { status, code: err.response && err.response.data && err.response.data.code });
         }
     }
 };

@@ -42,13 +42,8 @@ jobs:
         run: python scripts/check-contract-compatibility.py --base "$CONTRACT_BASE"
 
   node-tests:
-    name: "Gate 2: Node.js Integration & Security Suite (46 Tests)"
+    name: "Gate 2: Node.js Web (BFF) Integration & Security Suite"
     runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:7.0
-        ports:
-          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,7 +54,9 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Run unit & security test suite
         env:
-          MONGODB_URI: mongodb://127.0.0.1:27017
+          # Test dựng gateway giả trong tiến trình; giá trị này chỉ để chắc chắn không gọi ra ngoài
+          GATEWAY_URL: http://127.0.0.1:9
+          JWT_SECRET: ci-test-secret-not-used-in-production
         run: npm test
 
   rust-backend:

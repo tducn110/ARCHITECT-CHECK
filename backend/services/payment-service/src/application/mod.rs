@@ -373,15 +373,13 @@ impl PaymentServiceState {
 
         match ent {
             Some(e) if e.is_vip => {
-                let now = Utc::now();
-                if let Some(exp) = e.vip_expires_at {
-                    if exp > now {
-                        return Ok(CheckEntitlementResponse {
-                            allowed: true,
-                            valid_until: Some(exp),
-                            reason_code: "VIP_SUBSCRIPTION_ACTIVE".to_string(),
-                        });
-                    }
+                // vip_expires_at NULL = VIP không thời hạn (admin cấp "Vĩnh viễn")
+                if e.vip_expires_at.map_or(true, |exp| exp > Utc::now()) {
+                    return Ok(CheckEntitlementResponse {
+                        allowed: true,
+                        valid_until: e.vip_expires_at,
+                        reason_code: "VIP_SUBSCRIPTION_ACTIVE".to_string(),
+                    });
                 }
                 Ok(CheckEntitlementResponse {
                     allowed: false,
