@@ -1,3 +1,4 @@
+process.env.NODE_ENV = 'test';
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const jwt = require('jsonwebtoken');
@@ -227,7 +228,7 @@ test('4. GET /api/payment/check-status/:orderCode returns pending status', async
     assert.strictEqual(data.isCompleted, false);
 });
 
-test('5. POST /api/payment/simulate-success completes order and upgrades user to VIP', async () => {
+test('5. POST /api/payment/simulate-success is rejected (404) per SEC-01 and does not grant VIP', async () => {
     const res = await fetch(`${base}/api/payment/simulate-success`, {
         method: 'POST',
         headers: {
@@ -236,17 +237,11 @@ test('5. POST /api/payment/simulate-success completes order and upgrades user to
         },
         body: JSON.stringify({ orderCode: createdOrderCode })
     });
-    assert.strictEqual(res.status, 200);
-    const data = await res.json();
-    assert.strictEqual(data.success, true);
+    assert.strictEqual(res.status, 404);
 
-    // Kiểm tra order được đổi sang completed
     const orderInDb = mockOrders.find(o => o.orderCode === createdOrderCode);
-    assert.strictEqual(orderInDb.status, 'completed');
-
-    // Kiểm tra user được cấp VIP
-    assert.strictEqual(mockUser.isVip, true);
-    assert.ok(mockUser.vipExpiresAt instanceof Date);
+    assert.strictEqual(orderInDb.status, 'pending');
+    assert.notStrictEqual(mockUser.isVip, true);
 });
 
 test('6.1 POST /api/payment/sepay-webhook verifies amount and completes order', async () => {

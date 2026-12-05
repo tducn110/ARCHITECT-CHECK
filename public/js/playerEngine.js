@@ -696,9 +696,9 @@
         unlockVipPlayer();
     });
 
-    // 11. Xử lý Nút Nâng Cấp VIP (Mở Modal VietQR / Thanh toán)
+    // 11. Xử lý Nút Nâng Cấp VIP (Mở Modal VietQR / Chuyển Đến Bảng Giá)
     if (btnUpgradeVip) {
-        btnUpgradeVip.addEventListener('click', async function() {
+        btnUpgradeVip.addEventListener('click', function() {
             if (!IS_LOGGED_IN) {
                 window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + '#player');
                 return;
@@ -709,28 +709,7 @@
                 return;
             }
 
-            btnUpgradeVip.disabled = true;
-            btnUpgradeVip.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kích hoạt VIP...';
-
-            try {
-                const response = await fetch('/api/auth/upgrade-vip', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' }
-                });
-                const result = await response.json();
-
-                if (result.success) {
-                    unlockVipPlayer(result.message);
-                } else {
-                    alert(result.message || 'Không thể kích hoạt VIP lúc này. Vui lòng thử lại sau.');
-                    btnUpgradeVip.disabled = false;
-                    btnUpgradeVip.innerHTML = '<i class="fa-solid fa-bolt"></i> NÂNG CẤP VIP NGAY (KÍCH HOẠT NHANH)';
-                }
-            } catch (err) {
-                console.error('Lỗi nâng cấp VIP:', err);
-                btnUpgradeVip.disabled = false;
-                btnUpgradeVip.innerHTML = '<i class="fa-solid fa-bolt"></i> NÂNG CẤP VIP NGAY (KÍCH HOẠT NHANH)';
-            }
+            window.location.href = '/pricing';
         });
     }
 

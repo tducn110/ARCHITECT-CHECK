@@ -383,26 +383,6 @@ exports.getCurrentUser = (req, res) => {
 };
 
 /**
- * 7. Nâng cấp tài khoản VIP (Banned by SEC-01)
- */
-exports.upgradeVip = async (req, res) => {
-    return res.status(404).json({
-        success: false,
-        message: 'Endpoint nâng cấp VIP trực tiếp đã bị gỡ bỏ theo chính sách bảo mật SEC-01.'
-    });
-};
-
-/**
- * 8. Toggle VIP (Banned by SEC-01)
- */
-exports.toggleVip = async (req, res) => {
-    return res.status(404).json({
-        success: false,
-        message: 'Endpoint toggle VIP đã bị gỡ bỏ theo chính sách bảo mật SEC-01.'
-    });
-};
-
-/**
  * 9. Hiển thị trang Onboarding (chọn thể loại phim yêu thích)
  * GET /onboarding
  */

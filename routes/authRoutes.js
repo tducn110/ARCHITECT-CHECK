@@ -22,8 +22,12 @@ router.get('/api/auth/me', authController.getCurrentUser);
 router.post('/api/user/preferences', requireAuth, authController.postOnboarding);
 router.post('/api/onboarding', requireAuth, authController.postOnboarding);
 
-// API Nâng cấp & Quản lý VIP
-router.post('/api/auth/upgrade-vip', requireAuth, authController.upgradeVip);
-router.post('/api/auth/toggle-vip', requireAuth, authController.toggleVip);
+// SEC-01 Banned Endpoints: Vô hiệu hóa bypass nâng VIP trực tiếp
+router.all(['/api/auth/upgrade-vip', '/api/auth/toggle-vip'], (req, res) => {
+    return res.status(404).json({
+        success: false,
+        message: 'Endpoint không tồn tại hoặc đã bị gỡ bỏ theo chính sách bảo mật v2.'
+    });
+});
 
 module.exports = router;

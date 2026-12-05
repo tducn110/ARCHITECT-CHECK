@@ -18,7 +18,12 @@ router.get('/api/payment/check-status/:orderCode', paymentController.checkOrderS
 // 5. Webhook nhận thông báo biến động số dư tự động từ SePay
 router.post('/api/payment/sepay-webhook', paymentController.sepayWebhook);
 
-// 6. API Giả lập thanh toán thành công (Sandbox Simulator)
-router.post('/api/payment/simulate-success', requireAuth, paymentController.simulateSuccess);
+// SEC-01 Banned Endpoint: Giả lập thanh toán bị cấm trong production & v2
+router.all('/api/payment/simulate-success', (req, res) => {
+    return res.status(404).json({
+        success: false,
+        message: 'Endpoint giả lập thanh toán đã bị xóa bỏ theo chính sách bảo mật v2.'
+    });
+});
 
 module.exports = router;
