@@ -131,6 +131,10 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
         assert.equal(data.canWatchFull, false);
         assert.equal(data.previewLimitSeconds, 300, 'Khách vãng lai bị giới hạn tối đa 300 giây (5 phút)');
         assert.ok(data.playbackToken, 'Phải cấp playbackToken có chữ ký');
+        const ep = data.servers[0].server_data[0];
+        assert.equal(ep.slug, 'tap-1');
+        assert.equal(ep.link_m3u8, undefined, 'Khách không có quyền xem full không được nhận link_m3u8');
+        assert.equal(ep.link_embed, undefined, 'Khách không có quyền xem full không được nhận link_embed');
 
         // Giải mã token kiểm tra payload
         const decoded = jwt.verify(data.playbackToken, JWT_SECRET);
@@ -153,6 +157,7 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
         assert.equal(data.success, true);
         assert.equal(data.canWatchFull, true);
         assert.equal(data.previewLimitSeconds, null, 'Admin không bị giới hạn thời gian preview');
+        assert.equal(data.servers[0].server_data[0].link_m3u8, 'https://cdn.example.com/stream-vip.m3u8');
     });
 
     await t.test('SEC-TC-07: Phim chưa xuất bản -> Playback Service từ chối cấp token cho người dùng thường', async () => {
