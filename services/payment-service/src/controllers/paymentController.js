@@ -2,7 +2,21 @@ const crypto = require('crypto');
 const { pool } = require('../config/db');
 const { triggerOutboxFlush } = require('../events/outboxPublisher');
 
-const SEPAY_WEBHOOK_SECRET = process.env.SEPAY_WEBHOOK_SECRET || process.env.SEPAY_API_KEY || '';
+const SEPAY_WEBHOOK_SECRET = process.env.SEPAY_WEBHOOK_SECRET || '';
+const WEBHOOK_TOLERANCE_SECONDS = 300;
+
+if (!SEPAY_WEBHOOK_SECRET) {
+    console.warn('[Payment Service] SEPAY_WEBHOOK_SECRET chưa được cấu hình: mọi webhook SePay sẽ bị từ chối.');
+}
+
+// Chữ ký = HMAC-SHA256(SEPAY_WEBHOOK_SECRET, `${timestamp}.${rawBody}`) dạng hex
+function verifySepaySignature(signatureHeader, timestampHeader, rawBody) {
+    if (!/^[0-9a-f]{64}$/i.test(signatureHeader)) return false;
+    const expectedSig = crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET)
+        .update(`${timestampHeader}.${rawBody}`)
+        .digest();
+    return crypto.timingSafeEqual(Buffer.from(signatureHeader, 'hex'), expectedSig);
+}
 
 function getBankConfig() {
     return {
@@ -176,49 +190,30 @@ exports.checkOrderStatus = async (req, res) => {
  */
 exports.sepayWebhook = async (req, res) => {
     try {
-        const rawBody = req.rawBody || JSON.stringify(req.body);
-        const signatureHeader = req.headers['x-sepay-signature'] || req.headers['authorization'];
-        const timestampHeader = req.headers['x-sepay-timestamp'];
+        if (!SEPAY_WEBHOOK_SECRET) {
+            return res.status(503).json({ success: false, message: 'Webhook SePay chưa được cấu hình.' });
+        }
 
-        // SEC-03: Kiểm tra chữ ký HMAC nếu có cấu hình SEPAY_WEBHOOK_SECRET
-        if (SEPAY_WEBHOOK_SECRET) {
-            if (!signatureHeader) {
-                return res.status(401).json({ success: false, message: 'Thiếu chữ ký xác thực Webhook SePay.' });
-            }
+        const rawBody = req.rawBody;
+        const signatureHeader = String(req.headers['x-sepay-signature'] || '').trim();
+        const timestampHeader = String(req.headers['x-sepay-timestamp'] || '').trim();
 
-            // SEC-04: Kiểm tra Timestamp chống Anti-Replay (không quá 300 giây)
-            if (timestampHeader) {
-                const reqTimestamp = parseInt(timestampHeader, 10);
-                const currentTimestamp = Math.floor(Date.now() / 1000);
-                if (isNaN(reqTimestamp) || Math.abs(currentTimestamp - reqTimestamp) > 300) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'Yêu cầu Webhook đã hết hạn (Timestamp Anti-Replay violation).'
-                    });
-                }
-            }
+        if (!rawBody || !signatureHeader || !timestampHeader) {
+            return res.status(401).json({ success: false, message: 'Thiếu chữ ký hoặc timestamp xác thực Webhook SePay.' });
+        }
 
-            // Tính toán HMAC-SHA256
-            const cleanSig = signatureHeader.replace(/^Apikey\s+/i, '');
-            const expectedSig = crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET)
-                .update(rawBody)
-                .digest('hex');
+        // SEC-04: Anti-Replay, timestamp bắt buộc và không lệch quá 300 giây
+        if (!/^\d{1,12}$/.test(timestampHeader)
+            || Math.abs(Math.floor(Date.now() / 1000) - Number(timestampHeader)) > WEBHOOK_TOLERANCE_SECONDS) {
+            return res.status(400).json({
+                success: false,
+                message: 'Yêu cầu Webhook đã hết hạn (Timestamp Anti-Replay violation).'
+            });
+        }
 
-            let isValidSig = false;
-            try {
-                if (cleanSig.length === expectedSig.length) {
-                    isValidSig = crypto.timingSafeEqual(Buffer.from(cleanSig), Buffer.from(expectedSig));
-                } else if (cleanSig === SEPAY_WEBHOOK_SECRET) {
-                    // Hỗ trợ chế độ Static API Key đơn giản
-                    isValidSig = true;
-                }
-            } catch {
-                isValidSig = false;
-            }
-
-            if (!isValidSig) {
-                return res.status(401).json({ success: false, message: 'Chữ ký Webhook SePay không hợp lệ.' });
-            }
+        // SEC-03: Chỉ chấp nhận chữ ký HMAC-SHA256 trên timestamp + raw body
+        if (!verifySepaySignature(signatureHeader, timestampHeader, rawBody)) {
+            return res.status(401).json({ success: false, message: 'Chữ ký Webhook SePay không hợp lệ.' });
         }
 
         const { content, transferAmount, id, referenceCode } = req.body;
@@ -258,7 +253,7 @@ exports.sepayWebhook = async (req, res) => {
             return res.json({ success: true, message: 'Không tìm thấy đơn hàng đang chờ tương ứng.' });
         }
 
-        const order = orderResult.rows[0];
+        let order = orderResult.rows[0];
 
         // Kiểm tra số tiền chuyển
         if (Number(transferAmount) < order.amount) {
@@ -280,12 +275,20 @@ exports.sepayWebhook = async (req, res) => {
                 [transactionId, JSON.stringify(req.body), 'processed', webhookIp]
             );
 
-            // 2. Cập nhật đơn hàng thành completed
+            // 2. Cập nhật đơn hàng thành completed (atomic: chỉ 1 webhook thắng)
             const now = new Date();
-            await client.query(
-                'UPDATE orders SET status = $1, paid_at = $2, transaction_id = $3 WHERE id = $4',
-                ['completed', now, transactionId, order.id]
+            const updateResult = await client.query(
+                `UPDATE orders SET status = 'completed', paid_at = $1, transaction_id = $2
+                 WHERE id = $3 AND status = 'pending'
+                 RETURNING *`,
+                [now, transactionId, order.id]
             );
+
+            if (updateResult.rows.length === 0) {
+                await client.query('ROLLBACK');
+                return res.json({ success: true, message: 'Đơn hàng đã được xử lý trước đó.' });
+            }
+            order = updateResult.rows[0];
 
             // 3. Tính toán thời gian hết hạn VIP
             const expiresAt = new Date(now.getTime() + order.duration_days * 24 * 60 * 60 * 1000);
@@ -322,6 +325,12 @@ exports.sepayWebhook = async (req, res) => {
             });
         } catch (trxErr) {
             await client.query('ROLLBACK');
+            if (trxErr.code === '23505') {
+                return res.status(200).json({
+                    success: true,
+                    message: 'Giao dịch đã được ghi nhận trước đó (Idempotent Success).'
+                });
+            }
             throw trxErr;
         } finally {
             client.release();

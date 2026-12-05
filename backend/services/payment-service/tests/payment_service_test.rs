@@ -419,3 +419,14 @@ async fn test_legacy_backward_compatibility() {
     assert_eq!(json_status["status"], "pending");
     assert_eq!(json_status["isCompleted"], false);
 }
+
+#[tokio::test]
+async fn test_bill_03_webhook_rejected_when_secret_missing() {
+    // Fail-closed: thiếu SEPAY_WEBHOOK_SECRET thì webhook không chữ ký không được cấp VIP.
+    let repo = Arc::new(InMemoryPaymentRepository::new());
+    let state = PaymentServiceState::new(repo).with_webhook_secret("");
+    let res = state
+        .process_sepay_webhook(b"{}", &json!({"content": "CVX", "transferAmount": 49000}), None, None, "127.0.0.1")
+        .await;
+    assert!(res.is_err());
+}

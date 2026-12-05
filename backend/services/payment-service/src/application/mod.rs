@@ -272,8 +272,13 @@ impl PaymentServiceState {
         timestamp_header: Option<&str>,
         client_ip: &str,
     ) -> Result<String, PaymentError> {
-        // 1. SEC-03 & SEC-04: HMAC & Anti-Replay
-        if !self.webhook_secret.is_empty() {
+        // 1. SEC-03 & SEC-04: HMAC & Anti-Replay. Fail-closed: không có secret thì không chấp nhận webhook nào.
+        if self.webhook_secret.is_empty() {
+            return Err(PaymentError::Unauthorized(
+                "SEPAY_WEBHOOK_SECRET chưa được cấu hình, từ chối Webhook".into(),
+            ));
+        }
+        {
             let sig_hdr = signature_header.ok_or_else(|| {
                 PaymentError::Unauthorized("Thiếu chữ ký xác thực Webhook SePay".into())
             })?;
