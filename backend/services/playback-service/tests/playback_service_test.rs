@@ -282,10 +282,22 @@ async fn test_legacy_authorize_and_token_verification() {
 async fn test_legacy_entitlement_lookup() {
     let (app, _) = setup_test_app();
 
-    // VIP user lookup
-    let req_vip = Request::builder()
+    // IDOR: ?userId= của client không được dùng để tra entitlement người khác
+    let req_idor = Request::builder()
         .method("GET")
         .uri("/api/playback/entitlement?userId=user_vip_123")
+        .body(Body::empty())
+        .unwrap();
+    let res_idor = app.clone().oneshot(req_idor).await.unwrap();
+    let body_idor = res_idor.into_body().collect().await.unwrap().to_bytes();
+    let json_idor: Value = serde_json::from_slice(&body_idor).unwrap();
+    assert_ne!(json_idor["isVip"], true);
+
+    // VIP user lookup (user đã xác thực qua gateway)
+    let req_vip = Request::builder()
+        .method("GET")
+        .uri("/api/playback/entitlement")
+        .header("x-user-id", "user_vip_123")
         .body(Body::empty())
         .unwrap();
 

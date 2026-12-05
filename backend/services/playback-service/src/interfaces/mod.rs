@@ -9,14 +9,13 @@ use crate::application::{
 };
 use crate::domain::PlaybackError;
 use axum::{
-    extract::{Path, Query, State},
+    extract::{Path, State},
     http::{HeaderMap, StatusCode},
     response::IntoResponse,
     routing::{get, post},
     Json, Router,
 };
 use cineverse_contracts_api::ProblemDetails;
-use serde::Deserialize;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -243,23 +242,13 @@ async fn legacy_verify_token_handler(
 // Handlers: Legacy Get Entitlement
 // ==========================================
 
-#[derive(Deserialize)]
-struct EntitlementQuery {
-    #[serde(rename = "userId")]
-    user_id: Option<String>,
-}
-
 async fn legacy_get_entitlement_handler(
     State(state): State<PlaybackServiceState>,
     headers: HeaderMap,
-    Query(query): Query<EntitlementQuery>,
 ) -> impl IntoResponse {
+    // Chỉ tin user đã xác thực; không nhận ?userId= từ client (IDOR, cùng fix với PR #5).
     let (header_user_id, user_role) = extract_authenticated_user(&state, &headers);
-    let user_id = if header_user_id != "anonymous" {
-        Some(header_user_id)
-    } else {
-        query.user_id
-    };
+    let user_id = (header_user_id != "anonymous").then_some(header_user_id);
 
     match state.get_user_entitlement(user_id.as_deref(), &user_role).await {
         Ok(res) => (StatusCode::OK, Json(res)).into_response(),
