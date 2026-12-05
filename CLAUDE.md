@@ -1,85 +1,89 @@
 # CLAUDE.md
 
-Hướng dẫn cho Claude Code khi làm việc trong repository này.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Tài liệu, comment và commit message trong repo chủ yếu viết bằng **tiếng Việt**; giữ nguyên ngôn ngữ đó khi sửa.
 
 ## Tổng quan
 
-**CineVerse** là nền tảng xem phim trực tuyến (streaming HLS, VIP paywall, thanh toán VietQR/SePay, admin workspace). Repo chứa đồng thời ba lớp:
+**CineVerse**: web xem phim (HLS đa server, VIP paywall có xem thử 5 phút, thanh toán VietQR/SePay, trang admin). Ba lớp, gọi nhau một chiều:
 
-1. **Ứng dụng web (BFF, Node.js)** ở thư mục gốc: Express 5 + EJS, CommonJS. Không có database riêng: mọi dữ liệu đi qua API Gateway tới service Rust (`services/bffService.js`). MongoDB đã gỡ hoàn toàn (2026-12-05).
-2. **API Gateway (Node.js)** trong `services/api-gateway/`: verify JWT, kiểm session/role qua identity, proxy `/api/*` (kể cả `/api/admin/*` chỉ cho admin) tới service Rust. Các bản Node cũ của từng service đã xóa.
-3. **Backend Rust đích** trong `backend/` (Cargo workspace, Axum + SQLx/PostgreSQL), đang được chuyển dần theo mô hình Strangler Fig. `catalog-service` là service Rust đầu tiên đã cutover (Phase 0).
+```
+Browser -> web (Express/EJS, thư mục gốc, :5000) -> API Gateway (services/api-gateway, :8090) -> 5 service Rust (backend/) -> Postgres (mỗi service một DB)
+```
 
-Tài liệu và comment trong code chủ yếu viết bằng **tiếng Việt**; giữ nguyên ngôn ngữ đó khi sửa.
+- **Web là BFF không giữ dữ liệu.** Không có database, không có model. Mọi dữ liệu đi qua `services/bffService.js` tới gateway. TMDB/OPhim/NguonC (`services/*Service.js`) chỉ là nguồn dự phòng cho phim chưa có trong catalog. MongoDB đã gỡ hoàn toàn ngày 2026-12-05; mọi nhắc tới Mongo trong `README.md`, `docs/` là tài liệu cũ.
+- **Gateway** verify JWT, gọi identity `/internal/validate-session` (cache 5 s) để lấy role và session từ DB, xóa header `x-user-*` của client rồi gắn lại từ user đã xác thực, proxy `/api/*` và `/api/admin/*` (chỉ admin). Chi tiết: `services/api-gateway/CLAUDE.md`.
+- **Service Rust** (identity, catalog, payment, playback, user-activity) sở hữu dữ liệu. Chi tiết: `backend/CLAUDE.md`.
+
+Nguồn sự thật cần nhớ:
+- Trạng thái VIP: `payment.user_entitlements`. Web đọc qua `/api/payment/entitlement` (`bffService.getMyEntitlement`), playback hỏi payment qua INT-03. Cột `identity.users.is_vip` là di sản, không dùng.
+- Phiên đăng nhập (1 thiết bị): `identity.users.active_session_id`. JWT chứa `sessionId`; gateway và `middlewares/authMiddleware.js#checkUser` đều so với giá trị trong DB.
+- Phim: `catalog` (Postgres). Bản ghi giữ trường hiển thị v1 (`genres`, `quality`, `top10_rank`...) trong cột `metadata` JSONB; API trả lại đúng hình dạng document v1 (`danh_sach_server`...) để view EJS không phải đổi.
 
 ## Lệnh thường dùng
 
 ```bash
-npm install
-npm run dev            # nodemon server.js, http://localhost:5000
-npm start              # node server.js
-npm test               # node --test tests/*.test.js; dùng gateway giả trong tiến trình (tests/helpers/fakeGateway.js), không cần DB
-node --test tests/movies.test.js   # chạy một file test
-npm run lint           # ESLint v10 flat config, kỳ vọng 0 error / 0 warning
+npm ci
+npm run dev                 # nodemon server.js; cần JWT_SECRET (không được là chuỗi mặc định công khai) và GATEWAY_URL
+npm test                    # node --test tests/*.test.js, không cần DB hay gateway thật
+node --test tests/admin.test.js   # một file; test trong cùng file dùng chung state theo thứ tự, lọc --test-name-pattern có thể fail
+npm run lint                # ESLint flat config, kỳ vọng 0 lỗi
 
-npm run admin:grant -- email@example.com   # cấp quyền admin
-npm run sync:top10 | npm run crawl | npm run crawl:top-rated
+cargo test --manifest-path backend/Cargo.toml --workspace
+cargo test --manifest-path backend/Cargo.toml -p payment-service test_int_03   # một service / một test
 ```
 
-Rust:
+Contract checks (cần Python 3.12 venv với `tests/contracts/requirements.txt`, và `@asyncapi/parser@3.6.6` cài riêng, xem `architecture/README.md`):
 
 ```bash
-cargo check --workspace --manifest-path backend/Cargo.toml
-cargo test  --workspace --manifest-path backend/Cargo.toml -- --nocapture
-```
-
-Contract checks (Python 3.12 + venv, xem `architecture/README.md` mục "Chạy check"):
-
-```bash
-python -m unittest discover -s tests/contracts -p 'test_*.py' -v
-NODE_PATH=<tools>/node_modules node scripts/check-asyncapi.cjs      # cần @asyncapi/parser@3.6.6
+python -m unittest discover -s tests/contracts -p 'test_*.py'
+node scripts/inspect-contract-source.cjs --check        # route/boundary drift so với architecture/flows/current-source.json
 python scripts/check-contract-compatibility.py --base <SHA>
-node scripts/inspect-contract-source.cjs --check                    # phát hiện route/model drift
+NODE_PATH=<thư mục có @asyncapi/parser>/node_modules node scripts/check-asyncapi.cjs
 ```
 
-Nạp phim vào catalog: `node scripts/catalog-import-sql.cjs <movies.json> | docker exec -i cineverse-payment-db psql -U payment_admin -d cineverse_catalog`. Script crawl/sync (`npm run crawl`, `sync:top10`) ghi catalog qua `scripts/lib/catalogStore.cjs` (biến `CATALOG_PSQL`); `admin:grant` dùng `IDENTITY_PSQL`. Đồng bộ Top 10 chạy bằng cron ngoài web.
+Dữ liệu và vận hành (các script gọi `psql` qua `docker exec` vào container Postgres của stack, đổi bằng `CATALOG_PSQL` / `IDENTITY_PSQL`):
 
-## Kiến trúc monolith (MVC-S)
+```bash
+node scripts/catalog-import-sql.cjs deploy/seeds/movies_backup.json | docker exec -i cineverse-payment-db psql -U payment_admin -d cineverse_catalog
+npm run admin:grant -- email@example.com     # cấp role admin trong identity, thu hồi phiên
+npm run sync:top10                           # Top 10 TMDB -> catalog metadata.top10_rank; chạy bằng cron ngoài web
+npm run crawl | npm run crawl:top-rated      # OPhim/TMDB -> catalog
+```
 
-`server.js` kiểm `JWT_SECRET` rồi lắng nghe `PORT` (mặc định 5000). `app.js` dựng Express app (export riêng để test dùng `app.listen(0)`).
+## Web (thư mục gốc)
 
-Luồng request: `routes/` → `middlewares/` → `controllers/` → `services/bffService.js` (gateway) hoặc tích hợp ngoài (TMDB/OPhim) → `views/` (EJS, layout `layouts/main`, admin dùng `layouts/admin`). VIP của user lấy từ payment-service (`/api/payment/entitlement`), không lấy từ identity.
+Luồng: `routes/` -> `middlewares/` -> `controllers/` -> `bffService` hoặc TMDB/OPhim -> `views/` (EJS, `layouts/main`, admin dùng `layouts/admin`). `routes/index.js` mount mọi router ở `/`, admin ở `/admin`.
 
-- `routes/index.js` mount mọi router ở `/`, riêng `adminRoutes` ở `/admin`.
-- `middlewares/authMiddleware.js`: `checkUser` (giải mã JWT trong cookie, so `sessionId` với `user.activeSessionId` để giới hạn 1 thiết bị), `requireAuth`, `requireAdmin`. `adminMiddleware.js` lo CSRF HMAC-SHA256 và Cache-Control.
-- `services/`: `tmdbService` (TMDB, `language: vi-VN`, timeout 8000ms), `ophimService`, `nguoncService` (nguồn phát), `supabaseService` (lưu file), `bffService`.
-- `public/js/playerEngine.js` là player HLS.js đa server; `public/css/style.css` là stylesheet chính.
-- Một số file đang rỗng (placeholder): `controllers/assistantController.js`, `routes/assistantRoutes.js`, `services/geminiService.js`, `middlewares/errorHandler.js`, `middlewares/validateMiddleware.js`, `utils/cleanJson.js`, `utils/formatMovie.js`, `public/js/{chat,main,trailer}.js`, `views/pages/error.ejs`.
+- `bffService` nuốt lỗi ở đường đọc (trả mảng rỗng / `null`) và ném lỗi ở đường ghi. `bffService.admin(method, path, req, {params, data})` ném `Error` có `status`, `code` lấy từ service; `adminController` dựa vào `status === 409` (xung đột revision) và `code === 'SLUG_TAKEN'`.
+- Trang admin: CSRF là HMAC của `admin:<userId>:<activeSessionId>` (`middlewares/adminMiddleware.js`). Optimistic concurrency dùng chuỗi `revision` (timestamp `updated_at`) do service trả, gửi lại qua form. Mọi thao tác ghi đi qua `audited()` để ghi nhật ký vào identity.
+- Phát video: `public/js/playerEngine.js` gọi `/api/playback/*` của web, được `routes/playbackRoutes.js` proxy sang gateway (chặn path traversal). Trang chi tiết phim công khai không chứa link phát; link chỉ có trong response của playback.
+- Webhook SePay gửi tới web (`/api/payment/sepay-webhook`) chỉ được chuyển tiếp nguyên body và header xác thực sang gateway `/webhooks/sepay`. Mọi kiểm tra (khóa, HMAC, số tiền, chống lặp) nằm ở payment-service.
+- File rỗng (placeholder): `controllers/assistantController.js`, `routes/assistantRoutes.js`, `services/geminiService.js`, `middlewares/{errorHandler,validateMiddleware}.js`, `utils/{cleanJson,formatMovie}.js`, `public/js/{chat,main,trailer}.js`, `views/pages/error.ejs`.
 
-Biến môi trường: xem `.env.example` (`MONGODB_URI`, `JWT_SECRET`, `TMDB_*`, `OPHIM_BASE_URL`, `SUPABASE_*`, `BANK_*`, `SEPAY_API_KEY`). Không đọc hay commit `.env`.
+Biến môi trường web: `.env.example` (`GATEWAY_URL`, `JWT_SECRET` phải giống gateway và identity, `TMDB_*`, `OPHIM_BASE_URL`, `SUPABASE_*`, `BANK_*`). Không đọc, in hay commit `.env`.
 
-## Kiểm thử
+## Kiểm thử web
 
-- Dùng `node:test` + `node:assert/strict`, không có framework khác. Test thường mock `axios.create` / thay hàm service trước khi `require('../app')`, rồi gọi HTTP thật bằng `fetch`.
-- Các file: `admin`, `catalog`, `movies`, `search`, `onboarding`, `payment`, `watchHistoryAndVip`. Tổng kỳ vọng hiện tại là **49/49 pass**. Nghiệp vụ thanh toán/webhook/VIP được test trong `backend/services/*/tests`.
-- Bất biến bảo mật được test và không được phá: escape XSS khi render, CSRF cho admin, không lộ `stream_url` cho public, `POST /api/auth/upgrade-vip` phải trả 404 (SEC-01), xác thực HMAC/số tiền của webhook SePay.
+- `node:test` + `node:assert/strict`. Test gọi HTTP thật bằng `fetch` vào `app.listen(0)`.
+- `tests/helpers/fakeGateway.js#startAppWithFakeGateway` dựng gateway giả trong tiến trình (state trong bộ nhớ, mô phỏng identity/catalog/payment/activity/playback/admin) và đặt `GATEWAY_URL` **trước** khi `require('../app')`, vì `bffService` đọc biến này lúc nạp module. Khi thêm lời gọi gateway mới ở web, phải mô phỏng endpoint đó trong fake, nếu không fake trả 404.
+- `movies.test.js`, `search.test.js` cố ý trỏ `GATEWAY_URL` vào cổng chết để kiểm đường dự phòng TMDB.
+- Bất biến không được phá: escape XSS khi render, CSRF admin, không lộ link phát VIP cho khách hoặc user không VIP, `simulate-success` / `upgrade-vip` / `toggle-vip` trả 404 (SEC-01), user bị khóa không đăng nhập được, phiên bị thay thế thì bị đăng xuất.
 
-## Contracts và kiến trúc đích
+## Contracts và kiến trúc
 
-- `contracts/`: OpenAPI **3.1.1** (`http/`), AsyncAPI **3.0.0** + CloudEvents 1.0 (`events/`), JSON Schema 2020-12 (`schemas/`), đề xuất storage (`storage/`). Lỗi theo `application/problem+json` (RFC 9457) với `code`, `requestId`.
-- `architecture/`: `MASTER_BLUEPRINT.md`, ADR, flow registry, field lineage, ownership. Các file registry lớn `.yaml` thực chất là **JSON** (tập con YAML 1.2); giữ định dạng JSON để compatibility checker hoạt động.
-- Flow đích đều là `PROPOSED`, `runtime_enforced: false`. Thêm/sửa route hoặc model trong monolith sẽ làm lệch inventory (57 route declarations, 59 mounted paths, 0 model, 7 gateway proxy, 38 external boundary); cập nhật `architecture/flows/current-source.json` qua `scripts/inspect-contract-source.cjs` khi cần.
-- Breaking change contract: giữ version cũ, thêm version mới và mô tả migration cho consumer.
-- `userId` của người gọi phải lấy từ trusted context đã xác thực (Ed25519 Verified Context Token, `packages/cineverse-context-sdk`, `backend/crates/cineverse-context`), không tin header `x-user-*` từ client.
+- `contracts/`: OpenAPI 3.1.1 (`http/`), AsyncAPI 3.0.0 + CloudEvents (`events/`), JSON Schema 2020-12 (`schemas/`). Lỗi dạng `application/problem+json` (RFC 9457). Breaking change: giữ version cũ, thêm version mới, mô tả migration. `check-contract-compatibility.py` chặn đổi `format` / `minLength`... trên schema cũ.
+- `architecture/`: ADR-001..005, `MASTER_BLUEPRINT.md`, `DEPLOYMENT_RULES.md`, `AUDIT_2026_12_05.md` (các vấn đề còn mở A4, A6/A7, A16, A20, A21). Các file `.yaml` lớn trong `architecture/flows/` thực chất là **JSON**; giữ định dạng JSON.
+- Khi đổi route, controller, view hoặc `public/js` của web: chạy `node scripts/inspect-contract-source.cjs > architecture/flows/current-source.json`, rồi thêm/xóa flow tương ứng trong `current-flow-registry.yaml` (khớp `route_id`) và `current-external-boundaries.yaml` (khớp số boundary). Inventory hiện tại: 57 route declarations, 59 mounted paths, 0 model, 7 proxy, 38 boundary. Chỉ sinh inventory từ cây code sẽ commit: file chưa commit trong `controllers/`, `public/js`, `views/` cũng bị băm vào.
 
 ## CI và triển khai
 
-- `.github/workflows/contracts.yml` chạy 4 job: contracts (Gate 1), Node tests với gateway giả (Gate 2), Rust check/test (Gate 3), `npm audit --omit=dev --audit-level=high` + kiểm `deploy/docker-compose.yml` có ít nhất 8 service (Gate 4).
-- Quy tắc deploy đầy đủ (5 gate, thứ tự rollout migration → health probe → gateway route) ở `architecture/DEPLOYMENT_RULES.md`.
-- `deploy/docker-compose.yml`: postgres, rabbitmq, identity/payment/catalog/user-activity/playback service, api-gateway, web-app, với các network tách biệt (`core-api-net`, `payment-data-net`, ...). Dockerfile gốc dùng `node:22-alpine`.
+- `.github/workflows/contracts.yml`: Gate 1 contracts, Gate 2 `npm test` (không cần DB), Gate 3 `cargo check/test`, Gate 4 `npm audit --omit=dev --audit-level=high` và kiểm compose có ít nhất 8 service.
+- Stack và bootstrap database: `deploy/CLAUDE.md`. Quy tắc rollout: `architecture/DEPLOYMENT_RULES.md`.
+- Trạng thái công việc: `ROADMAP.md` (trustmebro, tick kèm bằng chứng). Bản đồ code: `LAYOUT.md`.
 
 ## Lưu ý
 
 - `node_modules/`, `backend/target/` là generated, không sửa và không commit.
-- `.env` thật nằm trong thư mục này; không in nội dung của nó.
-- Link `file:///c:/Users/...` trong `README.md` là đường dẫn từ máy Windows cũ, không phải đường dẫn hiện tại.
+- Link `file:///c:/Users/...` trong `README.md` là đường dẫn từ máy Windows cũ.
