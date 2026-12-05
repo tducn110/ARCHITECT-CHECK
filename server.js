@@ -1,4 +1,8 @@
 require('dotenv').config();
+const { getJwtSecret } = require('./middlewares/authMiddleware');
+
+// Từ chối khởi động khi JWT_SECRET thiếu hoặc dùng giá trị mặc định công khai
+getJwtSecret();
 const app = require('./app');
 const connectDB = require('./config/db');
 const syncTop10TMDB = require('./scripts/syncTop10TMDB');

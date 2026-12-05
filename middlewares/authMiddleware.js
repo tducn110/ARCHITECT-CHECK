@@ -3,6 +3,7 @@ const User = require('../models/userModel');
 const bffService = require('../services/bffService');
 
 const COOKIE_NAME = 'cineverse_token';
+const LEGACY_DEFAULT_SECRET = 'cineverse-v2-dev-secret-key-change-in-prod';
 
 /**
  * Helper xác định Cookie Options tuân thủ Contract Security (SEC-02, RFC 6265bis)
@@ -31,6 +32,9 @@ const getJwtSecret = () => {
     if (!secret) {
         throw new Error('JWT_SECRET chưa được cấu hình trong biến môi trường (.env).');
     }
+    if (secret === LEGACY_DEFAULT_SECRET) {
+        throw new Error('JWT_SECRET đang dùng giá trị mặc định công khai. Hãy đặt một secret ngẫu nhiên mới.');
+    }
     return secret;
 };
 
@@ -48,7 +52,7 @@ const checkUser = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, getJwtSecret());
+        const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
         let user = null;
 
         // 1. Kiểm tra qua Identity Service thông qua Gateway

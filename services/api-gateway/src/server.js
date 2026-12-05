@@ -3,7 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const { createProxyMiddleware, fixRequestBody } = require('http-proxy-middleware');
-const { authenticate, requireAdmin } = require('./middleware/authMiddleware');
+const { authenticate, requireAdmin, extractToken, invalidateSessionCache } = require('./middleware/authMiddleware');
 
 const app = express();
 const PORT = process.env.PORT || 8090;
@@ -24,6 +24,38 @@ app.get('/health', (req, res) => {
         status: 'healthy',
         timestamp: new Date().toISOString()
     });
+});
+
+// Chặn path traversal (`..`, `%2e%2e`) và mọi route nội bộ (/internal/*) từ phía client
+function decodePathFully(rawPath) {
+    let current = rawPath;
+    for (let i = 0; i < 5; i++) {
+        const next = decodeURIComponent(current);
+        if (next === current) return current;
+        current = next;
+    }
+    return null;
+}
+
+app.use((req, res, next) => {
+    const rawPath = req.originalUrl.split('?')[0];
+    let decoded;
+    try {
+        decoded = decodePathFully(rawPath);
+    } catch (_err) {
+        decoded = null;
+    }
+    if (decoded === null || decoded.includes('\\')) {
+        return res.status(400).json({ success: false, message: 'Đường dẫn không hợp lệ.' });
+    }
+    const segments = decoded.split('/');
+    if (segments.some((seg) => seg === '.' || seg === '..')) {
+        return res.status(400).json({ success: false, message: 'Đường dẫn không hợp lệ.' });
+    }
+    if (segments.some((seg) => seg.toLowerCase() === 'internal')) {
+        return res.status(404).json({ success: false, message: 'API route not found on Gateway' });
+    }
+    return next();
 });
 
 // SEC-01 Gate: Chặn hoàn toàn các bypass endpoint cũ ở cấp Gateway
@@ -72,6 +104,12 @@ function attachContextHeaders(proxyReq, req) {
 }
 
 // 1. Identity Service Routes
+app.post('/api/auth/logout', (req, res, next) => {
+    invalidateSessionCache(extractToken(req));
+    res.on('finish', () => invalidateSessionCache(extractToken(req)));
+    next();
+});
+
 app.use('/api/auth', authenticate(false), createProxyMiddleware({
     target: IDENTITY_SERVICE_URL,
     pathRewrite: (path, req) => req.originalUrl.replace(/^\/api/, ''),

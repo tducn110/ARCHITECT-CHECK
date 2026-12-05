@@ -71,7 +71,7 @@ services:
     environment:
       PORT: 5001
       DATABASE_URL: "${IDENTITY_DATABASE_URL:-postgres://identity_app:identity_app_password@payment-postgres:5432/cineverse_identity}"
-      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
     networks:
       - core-data-net
       - core-api-net
@@ -238,7 +238,7 @@ services:
       DATABASE_URL: "${PLAYBACK_DATABASE_URL:-postgres://playback_app:playback_app_password@payment-postgres:5432/cineverse_playback}"
       CATALOG_SERVICE_URL: "http://catalog-service:8081"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
-      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
     networks:
       - core-data-net
       - core-api-net
@@ -287,7 +287,7 @@ services:
       ACTIVITY_SERVICE_URL: "http://user-activity-service:5003"
       PLAYBACK_SERVICE_URL: "http://playback-service:5004"
       PAYMENT_SERVICE_URL: "http://payment-service:5005"
-      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
     networks:
       - core-api-net
       - payment-api-net
@@ -326,7 +326,7 @@ services:
       PORT: 5000
       NODE_ENV: production
       GATEWAY_URL: "http://api-gateway:8090"
-      JWT_SECRET: "${JWT_SECRET:-cineverse-v2-dev-secret-key-change-in-prod}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set in deploy/.env}"
       SEPAY_API_KEY: "${SEPAY_API_KEY:-}"
     networks:
       - core-api-net
