@@ -9,6 +9,13 @@ services:
       POSTGRES_DB: cineverse_payment
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      # Bootstrap DB/role/migrations khi volume còn trống (xem deploy/postgres-init/01-bootstrap.sh)
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+      - ../backend/services/catalog-service/migrations:/migrations/catalog:ro
+      - ../backend/services/identity-service/migrations:/migrations/identity:ro
+      - ../backend/services/user-activity-service/migrations:/migrations/activity:ro
+      - ../backend/services/payment-service/migrations:/migrations/payment:ro
+      - ../backend/services/playback-service/migrations:/migrations/playback:ro
     networks:
       - payment-data-net
       - core-data-net

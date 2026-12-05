@@ -62,13 +62,13 @@ const checkUser = async (req, res, next) => {
                 user = bffRes.user;
                 user._id = user.id;
             }
-        } catch (_) {}
+        } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
 
         // Fallback kiểm tra local model (cho test v1)
         if (!user) {
             try {
                 user = await User.findById(decoded.id).select('-password');
-            } catch (_) {}
+            } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
         }
 
         if (!user || user.isBlocked) {
@@ -105,7 +105,7 @@ const checkUser = async (req, res, next) => {
                 if (User && require('mongoose').connection.readyState === 1) {
                     await User.findByIdAndUpdate(user._id || user.id, { isVip: false });
                 }
-            } catch (_) {}
+            } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
         }
 
         req.sessionId = tokenSessionId;

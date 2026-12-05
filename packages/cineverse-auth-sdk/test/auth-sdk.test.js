@@ -3,10 +3,7 @@ const assert = require('node:assert');
 const jwt = require('jsonwebtoken');
 const {
     getCookieOptions,
-    attachSession,
-    revokeSession,
-    verifySessionToken,
-    COOKIE_NAME
+    verifySessionToken
 } = require('../index');
 
 const TEST_SECRET = 'super-secret-test-key-32-bytes-long!';

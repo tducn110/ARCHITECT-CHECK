@@ -26,8 +26,6 @@ const GENRE_MAP = {
     'chinh-kich': 'Chính kịch'
 };
 
-const ONBOARDING_GENRES = Object.values(GENRE_MAP).concat(Object.keys(GENRE_MAP));
-
 function generateToken(user, sessionId) {
     return jwt.sign(
         {

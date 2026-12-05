@@ -1,3 +1,4 @@
+/* global db */
 // CineVerse v2 - Multi-database initialization for microservices
 const adminDb = db.getSiblingDB('admin');
 adminDb.auth('admin', 'cineverse_dev_password');

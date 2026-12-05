@@ -329,7 +329,7 @@ exports.postRegister = async (req, res) => {
 exports.logout = async (req, res) => {
     try {
         await bffService.logout(req);
-    } catch (_) {}
+    } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
 
     try {
         if (req.user && req.sessionId) {
@@ -527,7 +527,7 @@ exports.postOnboarding = async (req, res) => {
                     updatedUser = localUpdated;
                 }
             }
-        } catch (_) {}
+        } catch (_) { /* best-effort: lỗi phụ không chặn luồng chính */ }
 
         if (req.user) {
             req.user.preferences = updatedUser?.preferences || selectedPreferences;

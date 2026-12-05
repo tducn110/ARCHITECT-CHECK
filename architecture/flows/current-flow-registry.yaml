@@ -2508,34 +2508,24 @@
       }
     },
     {
-      "flow_id": "CURRENT-6f2c2d03e169",
+      "flow_id": "CURRENT-61a5678b0127",
       "module": "identity",
-      "function": "controllers/authController.js#upgradeVip",
-      "trigger": "POST /api/auth/upgrade-vip",
+      "function": "routes/authRoutes.js:inline@26",
+      "trigger": "ALL /api/auth/upgrade-vip, /api/auth/toggle-vip",
       "start_location": "Browser/HTTP client",
-      "end_location": "controllers/authController.js#upgradeVip",
+      "end_location": "routes/authRoutes.js",
       "transport": "HTTP (current Express)",
       "schema_in": {
-        "observed_fields": [
-          "user._id"
-        ],
+        "observed_fields": [],
         "path_parameters": [],
         "runtime_schema_validation": false,
-        "evidence": "controllers/authController.js#upgradeVip"
+        "evidence": "routes/authRoutes.js:26"
       },
       "schema_out": {
         "observed_variants": [
           {
-            "kind": "json",
-            "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập để nâng cấp gói VIP.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            isVip: true,\n            message: '🎉 Chúc mừng bạn đã nâng cấp thành công gói VIP CineVerse! Thưởng thức phim không giới hạn.',\n            user: {\n                id: user._id,\n                username: user.username,\n                email: user.email,\n                isVip: user.isVip,\n                preferences: user.preferences || [],\n                age: user.age ?? null\n            }\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({\n            success: false,\n            message: 'Lỗi máy chủ khi nâng cấp VIP.'\n        })"
+            "kind": "inline",
+            "expression": "(req, res) => {\n    return res.status(404).json({\n        success: false,\n        message: 'Endpoint không tồn tại hoặc đã bị gỡ bỏ theo chính sách bảo mật v2.'\n    });\n}"
           }
         ],
         "validated": false
@@ -2544,31 +2534,19 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findByIdAndUpdate"
-      ],
+      "validation_rules": [],
       "data_owner": "legacy",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findByIdAndUpdate"
-        ],
+        "possible_collections": [],
+        "actual_calls": [],
         "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
       },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
+      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
         "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "controllers/authController.js"
+        "source": "routes/authRoutes.js"
       },
-      "authorization": "route-local requireAuth where present; app checkUser sets req.user",
+      "authorization": "none: SEC-01 banned endpoint, always 404",
       "version": "current-unversioned",
       "trace_id": "no end-to-end request correlation enforcement found",
       "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
@@ -2581,45 +2559,36 @@
       "route": {
         "file": "routes/authRoutes.js",
         "router": "router",
-        "method": "POST",
+        "method": "ALL",
         "paths": [
-          "/api/auth/upgrade-vip"
+          "/api/auth/upgrade-vip",
+          "/api/auth/toggle-vip"
         ],
         "effective_paths": [
+          "/api/auth/toggle-vip",
           "/api/auth/upgrade-vip"
         ]
       }
     },
     {
-      "flow_id": "CURRENT-524af8c88e2d",
-      "module": "identity",
-      "function": "controllers/authController.js#toggleVip",
-      "trigger": "POST /api/auth/toggle-vip",
+      "flow_id": "CURRENT-3cbd00c85116",
+      "module": "billing",
+      "function": "routes/paymentRoutes.js:inline@22",
+      "trigger": "ALL /api/payment/simulate-success",
       "start_location": "Browser/HTTP client",
-      "end_location": "controllers/authController.js#toggleVip",
+      "end_location": "routes/paymentRoutes.js",
       "transport": "HTTP (current Express)",
       "schema_in": {
-        "observed_fields": [
-          "user._id",
-          "user.isVip"
-        ],
+        "observed_fields": [],
         "path_parameters": [],
         "runtime_schema_validation": false,
-        "evidence": "controllers/authController.js#toggleVip"
+        "evidence": "routes/paymentRoutes.js:22"
       },
       "schema_out": {
         "observed_variants": [
           {
-            "kind": "json",
-            "expression": "res.status(401).json({\n                success: false,\n                requireAuth: true,\n                message: 'Vui lòng đăng nhập.'\n            })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            isVip: user.isVip,\n            message: user.isVip ? 'Đã kích hoạt VIP.' : 'Đã chuyển về tài khoản Thường.'\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: 'Lỗi server.' })"
+            "kind": "inline",
+            "expression": "(req, res) => {\n    return res.status(404).json({\n        success: false,\n        message: 'Endpoint giả lập thanh toán đã bị xóa bỏ theo chính sách bảo mật v2.'\n    });\n}"
           }
         ],
         "validated": false
@@ -2628,49 +2597,98 @@
         "status": "source-conditional",
         "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
       },
-      "validation_rules": [
-        "User.findByIdAndUpdate"
-      ],
+      "validation_rules": [],
       "data_owner": "legacy",
       "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "User.findByIdAndUpdate"
-        ],
+        "possible_collections": [],
+        "actual_calls": [],
         "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
       },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
+      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
       "error_contract": {
         "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "controllers/authController.js"
+        "source": "routes/paymentRoutes.js"
       },
-      "authorization": "route-local requireAuth where present; app checkUser sets req.user",
+      "authorization": "none: SEC-01 banned endpoint, always 404",
       "version": "current-unversioned",
       "trace_id": "no end-to-end request correlation enforcement found",
       "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
       "test_reference": [
-        "tests/onboarding.test.js"
+        "tests/payment.test.js"
       ],
       "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
       "status": "SOURCE_OBSERVED",
       "runtime_verified": false,
       "route": {
-        "file": "routes/authRoutes.js",
+        "file": "routes/paymentRoutes.js",
         "router": "router",
-        "method": "POST",
+        "method": "ALL",
         "paths": [
-          "/api/auth/toggle-vip"
+          "/api/payment/simulate-success"
         ],
         "effective_paths": [
-          "/api/auth/toggle-vip"
+          "/api/payment/simulate-success"
+        ]
+      }
+    },
+    {
+      "flow_id": "CURRENT-71c1bc0128dd",
+      "module": "api-gateway",
+      "function": "services/api-gateway/src/server.js:inline@107",
+      "trigger": "POST /api/auth/logout",
+      "start_location": "Gateway/internal HTTP client",
+      "end_location": "services/api-gateway/src/server.js",
+      "transport": "HTTP (current Express)",
+      "schema_in": {
+        "observed_fields": [],
+        "path_parameters": [],
+        "runtime_schema_validation": false,
+        "evidence": "services/api-gateway/src/server.js:107"
+      },
+      "schema_out": {
+        "observed_variants": [
+          {
+            "kind": "inline",
+            "expression": "(req, res, next) => {\n    invalidateSessionCache(extractToken(req));\n    res.on('finish', () => invalidateSessionCache(extractToken(req)));\n    next();\n}"
+          }
+        ],
+        "validated": false
+      },
+      "required_fields": {
+        "status": "source-conditional",
+        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
+      },
+      "validation_rules": [],
+      "data_owner": "api-gateway",
+      "persistence_target": {
+        "possible_collections": [],
+        "actual_calls": [],
+        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
+      },
+      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
+      "error_contract": {
+        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
+        "source": "services/api-gateway/src/server.js"
+      },
+      "authorization": "Gateway JWT signature check; services trust x-user-id / x-user-role; no independent service authentication demonstrated",
+      "version": "current-unversioned",
+      "trace_id": "no end-to-end request correlation enforcement found",
+      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
+      "test_reference": [
+        "tests/microservices/g3-catalog-activity.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "route": {
+        "file": "services/api-gateway/src/server.js",
+        "router": "app",
+        "method": "POST",
+        "paths": [
+          "/api/auth/logout"
+        ],
+        "effective_paths": [
+          "/api/auth/logout"
         ]
       }
     },
@@ -4266,111 +4284,6 @@
         ],
         "effective_paths": [
           "/api/payment/sepay-webhook"
-        ]
-      }
-    },
-    {
-      "flow_id": "CURRENT-51f05d1b02b8",
-      "module": "billing",
-      "function": "controllers/paymentController.js#simulateSuccess",
-      "trigger": "POST /api/payment/simulate-success",
-      "start_location": "Browser/HTTP client",
-      "end_location": "controllers/paymentController.js#simulateSuccess",
-      "transport": "HTTP (current Express)",
-      "schema_in": {
-        "observed_fields": [
-          "body.orderCode"
-        ],
-        "path_parameters": [],
-        "runtime_schema_validation": false,
-        "evidence": "controllers/paymentController.js#simulateSuccess"
-      },
-      "schema_out": {
-        "observed_variants": [
-          {
-            "kind": "json",
-            "expression": "res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Thiếu mã đơn hàng.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(404).json({ success: false, message: 'Không tìm thấy đơn hàng.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({ success: true, message: 'Đơn hàng này đã được thanh toán trước đó.' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(400).json({ success: false, message: 'Đơn hàng này đã hết hạn (quá 15 phút).' })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.json({\n            success: true,\n            message: '🎉 Thanh toán giả lập thành công! Gói VIP đã được kích hoạt.',\n            order: {\n                orderCode: order.orderCode,\n                planName: order.planName,\n                durationDays: order.durationDays,\n                status: order.status\n            }\n        })"
-          },
-          {
-            "kind": "json",
-            "expression": "res.status(500).json({ success: false, message: 'Lỗi server.' })"
-          }
-        ],
-        "validated": false
-      },
-      "required_fields": {
-        "status": "source-conditional",
-        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
-      },
-      "validation_rules": [
-        "Order.findOne",
-        "User.findById",
-        "order.save",
-        "user.save"
-      ],
-      "data_owner": "legacy",
-      "persistence_target": {
-        "possible_collections": [
-          "adminlogs",
-          "favorites",
-          "movies",
-          "orders",
-          "users",
-          "vipplans",
-          "watchhistories"
-        ],
-        "actual_calls": [
-          "Order.findOne",
-          "User.findById",
-          "order.save",
-          "user.save"
-        ],
-        "scope": "Model definitions in this deployment; actual accesses shown in actual_calls."
-      },
-      "side_effects": "See observed state calls and handler source; not executed in this audit.",
-      "error_contract": {
-        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
-        "source": "controllers/paymentController.js"
-      },
-      "authorization": "route-local requireAuth where present; app checkUser sets req.user",
-      "version": "current-unversioned",
-      "trace_id": "no end-to-end request correlation enforcement found",
-      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
-      "test_reference": [
-        "tests/payment.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "route": {
-        "file": "routes/paymentRoutes.js",
-        "router": "router",
-        "method": "POST",
-        "paths": [
-          "/api/payment/simulate-success"
-        ],
-        "effective_paths": [
-          "/api/payment/simulate-success"
         ]
       }
     },

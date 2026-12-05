@@ -249,7 +249,7 @@ describe('Gate G3 Acceptance Test Suite', () => {
         try {
             // Thực thi kiểm tra bên trong container cineverse-activity-service
             execSync(`docker exec cineverse-activity-service node -e "const mongoose = require('mongoose'); mongoose.connect('mongodb://activity_user:activity_secure_password@mongodb:27017/cineverse_catalog?authSource=cineverse_activity', { serverSelectionTimeoutMS: 2000 }).then(async (c) => { await c.connection.db.collection('movies').findOne({}); process.exit(0); }).catch(() => process.exit(1));"`);
-        } catch (err) {
+        } catch (_err) {
             accessDenied = true;
         }
 

@@ -27,7 +27,7 @@ function stripStreamLinks(server) {
  */
 exports.authorizePlayback = async (req, res) => {
     try {
-        const { movieId, episodeSlug, serverIndex = 0 } = req.body;
+        const { movieId, episodeSlug } = req.body;
         const userId = req.headers['x-user-id'] || null;
         const userRole = req.headers['x-user-role'] || 'user';
 
@@ -141,7 +141,7 @@ exports.verifyPlaybackToken = async (req, res) => {
             valid: true,
             payload
         });
-    } catch (err) {
+    } catch (_err) {
         return res.status(401).json({
             success: false,
             valid: false,

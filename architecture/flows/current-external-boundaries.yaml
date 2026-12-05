@@ -567,53 +567,6 @@
       }
     },
     {
-      "flow_id": "CURRENT-CLIENT-ec29aebb",
-      "module": "web",
-      "function": "fetch",
-      "trigger": "Browser interaction / media load / form submit",
-      "start_location": "public/js/playerEngine.js",
-      "end_location": "API/form action or media source in expression",
-      "transport": "HTTP(S)",
-      "schema_in": {
-        "source_expression": "fetch('/api/auth/upgrade-vip', {\n                    method: 'POST',\n                    headers: { 'Content-Type': 'application/json' }\n                })",
-        "status": "OBSERVED_CALLSITE_NOT_FORMAL_SCHEMA"
-      },
-      "schema_out": {
-        "status": "UNVALIDATED",
-        "contract_note": "Consumer behavior in public/js or rendered EJS; endpoint responses in current-flow-registry.yaml"
-      },
-      "required_fields": {
-        "status": "NOT_RESOLVED_FROM_CALLSITE",
-        "evidence": "Inspect referenced consumer and endpoint function; no requirements invented from lexical argument shape."
-      },
-      "validation_rules": [
-        "SOURCE_OBSERVED; dynamic values not evaluated"
-      ],
-      "data_owner": "upstream domain owner",
-      "persistence_target": "Downstream endpoint-owned store or none for media",
-      "side_effects": [
-        "HTTP request / playback / navigation"
-      ],
-      "error_contract": "Current caller-specific handling; no common versioned error shape",
-      "authorization": "Caller cookie/header behavior is in expression; validate actual browser origin/CSRF",
-      "version": "current-unversioned",
-      "trace_id": "No end-to-end correlation proven",
-      "retry_policy": "Per callsite options only; not uniformly enforced",
-      "test_reference": [
-        "tests/movies.test.js",
-        "tests/search.test.js",
-        "tests/watchHistoryAndVip.test.js"
-      ],
-      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
-      "status": "SOURCE_OBSERVED",
-      "runtime_verified": false,
-      "evidence": {
-        "file": "public/js/playerEngine.js",
-        "line": 716,
-        "kind": "fetch"
-      }
-    },
-    {
       "flow_id": "CURRENT-CLIENT-f6f75c51",
       "module": "web",
       "function": "fetch",

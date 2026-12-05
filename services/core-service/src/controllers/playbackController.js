@@ -6,7 +6,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'cineverse-v2-dev-secret-key-change
 // 1. Cấp quyền xem và Playback Token
 exports.authorizePlayback = async (req, res) => {
     try {
-        const { movieId, episodeSlug, serverIndex = 0 } = req.body;
+        const { movieId, episodeSlug } = req.body;
         const userId = req.headers['x-user-id'] || null;
         const userRole = req.headers['x-user-role'] || 'user';
 
@@ -116,7 +116,7 @@ exports.verifyPlaybackToken = async (req, res) => {
             valid: true,
             payload
         });
-    } catch (err) {
+    } catch (_err) {
         return res.status(401).json({
             success: false,
             valid: false,

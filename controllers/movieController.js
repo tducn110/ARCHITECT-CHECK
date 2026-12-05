@@ -50,7 +50,7 @@ exports.getMovieList = async (req, res) => {
         const genreName = selectedGenre && selectedGenre.name !== 'Tất cả' ? selectedGenre.name : '';
 
         // Ưu tiên 1: Lấy danh sách phim từ Catalog Service qua API Gateway (BFF)
-        if (true) {
+        {
             try {
                 const bffData = await bffService.getMovies({ page: data.page, genre: genreName, limit: 24 }, req);
                 if (bffData && bffData.success && Array.isArray(bffData.movies) && bffData.movies.length > 0) {
@@ -244,7 +244,7 @@ exports.getPopular = async (req, res) => {
 
         // 1. ƯU TIÊN TUYỆT ĐỐI: Lấy phim từ Catalog Service qua API Gateway (BFF Architecture)
         let dbMovies = [];
-        if (true) {
+        {
             try {
                 const bffResult = await bffService.getMovies({ limit: 100 }, req);
                 if (bffResult && bffResult.success && Array.isArray(bffResult.movies) && bffResult.movies.length > 0) {
