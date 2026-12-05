@@ -18,8 +18,10 @@
         -Server
     }
 
-    # --- API Gateway Ingress (Direct REST/OpenAPI calls) ---
-    handle_path /api/* {
+    # --- Webhook ingress: chỉ đường này đi thẳng tới gateway (SePay gọi, không có cookie) ---
+    # Không dùng handle_path /api/*: nó cắt tiền tố /api rồi gateway trả 404, và chặn luôn các API của chính web
+    # (/api/favorites, /api/history, /api/playback, /api/payment/*, /api/search, /api/auth/me) vốn do web xử lý hoặc proxy.
+    handle /webhooks/* {
         reverse_proxy 127.0.0.1:8090 {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
@@ -28,7 +30,7 @@
         }
     }
 
-    # --- Consumer Web App UI (EJS SSR Frontend) ---
+    # --- Web (EJS SSR + mọi /api/* của web); gateway :8090 không mở ra ngoài ---
     handle {
         reverse_proxy 127.0.0.1:5000 {
             header_up Host {host}
