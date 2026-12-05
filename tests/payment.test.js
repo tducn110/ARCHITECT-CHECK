@@ -21,6 +21,9 @@ const origPlanInsertMany = VipPlan.insertMany;
 const origPlanCreate = VipPlan.create;
 const origOrderCreate = Order.create;
 const origOrderFindOne = Order.findOne;
+const origOrderFindOneAndUpdate = Order.findOneAndUpdate;
+const origSepayApiKey = process.env.SEPAY_API_KEY;
+const TEST_SEPAY_API_KEY = 'test_sepay_api_key';
 const origOrderFind = Order.find;
 const origOrderCount = Order.countDocuments;
 
@@ -119,6 +122,20 @@ before(async () => {
         return mockOrders[0] || null;
     };
 
+    Order.findOneAndUpdate = async (filter, update) => {
+        const order = mockOrders.find(o =>
+            o.orderCode === filter.orderCode &&
+            o.status === filter.status &&
+            (!filter.expiresAt || new Date(o.expiresAt) > filter.expiresAt.$gt) &&
+            (!filter.amount || o.amount <= filter.amount.$lte)
+        );
+        if (!order) return null;
+        Object.assign(order, update.$set);
+        return order;
+    };
+
+    process.env.SEPAY_API_KEY = TEST_SEPAY_API_KEY;
+
     server = await new Promise((resolve) => {
         const instance = app.listen(0, '127.0.0.1', () => resolve(instance));
     });
@@ -134,6 +151,9 @@ after(() => {
     VipPlan.create = origPlanCreate;
     Order.create = origOrderCreate;
     Order.findOne = origOrderFindOne;
+    Order.findOneAndUpdate = origOrderFindOneAndUpdate;
+    if (origSepayApiKey === undefined) delete process.env.SEPAY_API_KEY;
+    else process.env.SEPAY_API_KEY = origSepayApiKey;
     Order.find = origOrderFind;
     Order.countDocuments = origOrderCount;
 
@@ -273,7 +293,7 @@ test('6.1 POST /api/payment/sepay-webhook verifies amount and completes order', 
 
     const res = await fetch(`${base}/api/payment/sepay-webhook`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Apikey ${TEST_SEPAY_API_KEY}` },
         body: JSON.stringify(webhookPayload)
     });
 
@@ -308,11 +328,97 @@ test('6.2 POST /api/payment/sepay-webhook rejects if transferAmount is insuffici
 
     const res = await fetch(`${base}/api/payment/sepay-webhook`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-api-key': TEST_SEPAY_API_KEY },
         body: JSON.stringify(underpaidPayload)
     });
 
     assert.strictEqual(res.status, 400);
     const data = await res.json();
     assert.strictEqual(data.success, false);
+});
+
+function pushPendingOrder(orderCode, overrides = {}) {
+    const order = {
+        orderCode,
+        user: testUserId,
+        planCode: 'vip_1m',
+        planName: 'VIP 1 Tháng',
+        durationDays: 30,
+        amount: 49000,
+        status: 'pending',
+        transferContent: orderCode,
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+        save: async function () { return this; },
+        ...overrides
+    };
+    mockOrders.push(order);
+    return order;
+}
+
+function postWebhook(payload, headers = {}) {
+    return fetch(`${base}/api/payment/sepay-webhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(payload)
+    });
+}
+
+test('6.3 POST /api/payment/sepay-webhook rejects all calls when SEPAY_API_KEY is unset', async () => {
+    const order = pushPendingOrder('CV445566EEFF');
+    delete process.env.SEPAY_API_KEY;
+    try {
+        const res = await postWebhook({ content: order.orderCode, transferAmount: 99999999 });
+        assert.strictEqual(res.status, 401);
+        const resEmptyKey = await postWebhook(
+            { content: order.orderCode, transferAmount: 99999999 },
+            { Authorization: 'Apikey ' }
+        );
+        assert.strictEqual(resEmptyKey.status, 401);
+    } finally {
+        process.env.SEPAY_API_KEY = TEST_SEPAY_API_KEY;
+    }
+    assert.strictEqual(order.status, 'pending');
+});
+
+test('6.4 POST /api/payment/sepay-webhook rejects missing or wrong API key', async () => {
+    const order = pushPendingOrder('CV778899GGHH');
+    const noKey = await postWebhook({ content: order.orderCode, transferAmount: 49000 });
+    assert.strictEqual(noKey.status, 401);
+    const wrongKey = await postWebhook(
+        { content: order.orderCode, transferAmount: 49000 },
+        { Authorization: 'Apikey wrong_key' }
+    );
+    assert.strictEqual(wrongKey.status, 401);
+    const wrongHeader = await postWebhook(
+        { content: order.orderCode, transferAmount: 49000 },
+        { 'x-api-key': 'wrong_key_of_different_length' }
+    );
+    assert.strictEqual(wrongHeader.status, 401);
+    assert.strictEqual(order.status, 'pending');
+});
+
+test('6.5 POST /api/payment/sepay-webhook rejects expired orders', async () => {
+    const order = pushPendingOrder('CV101010IIJJ', { expiresAt: new Date(Date.now() - 1000) });
+    const res = await postWebhook(
+        { content: order.orderCode, transferAmount: 49000 },
+        { Authorization: `Apikey ${TEST_SEPAY_API_KEY}` }
+    );
+    assert.strictEqual(res.status, 400);
+    assert.strictEqual(order.status, 'pending');
+});
+
+test('6.6 POST /api/payment/sepay-webhook extends VIP only once for duplicate deliveries', async () => {
+    const order = pushPendingOrder('CV202020KKLL');
+    mockUser.vipExpiresAt = null;
+    const payload = { id: 77777, content: order.orderCode, transferAmount: 49000 };
+    const headers = { Authorization: `Apikey ${TEST_SEPAY_API_KEY}` };
+
+    const first = await postWebhook(payload, headers);
+    assert.strictEqual(first.status, 200);
+    assert.strictEqual(order.status, 'completed');
+    const expiresAfterFirst = mockUser.vipExpiresAt.getTime();
+
+    const second = await postWebhook(payload, headers);
+    assert.strictEqual(second.status, 200);
+    assert.strictEqual(mockUser.vipExpiresAt.getTime(), expiresAfterFirst);
 });

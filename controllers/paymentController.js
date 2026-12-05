@@ -208,22 +208,34 @@ exports.checkOrderStatus = async (req, res) => {
 };
 
 /**
+ * Xác thực API Key của SePay (fail-closed: từ chối mọi request nếu chưa cấu hình SEPAY_API_KEY)
+ */
+function isValidSepayApiKey(req) {
+    const expectedApiKey = process.env.SEPAY_API_KEY;
+    if (!expectedApiKey) return false;
+
+    const authHeader = String(req.headers['authorization'] || '');
+    const provided = authHeader.startsWith('Apikey ')
+        ? authHeader.slice('Apikey '.length)
+        : String(req.headers['x-api-key'] || '');
+    if (!provided) return false;
+
+    const providedHash = crypto.createHash('sha256').update(provided).digest();
+    const expectedHash = crypto.createHash('sha256').update(expectedApiKey).digest();
+    return crypto.timingSafeEqual(providedHash, expectedHash);
+}
+
+/**
  * 5. Webhook tiếp nhận thanh toán tự động từ SePay khi có biến động số dư ngân hàng
  * POST /api/payment/sepay-webhook
  */
 exports.sepayWebhook = async (req, res) => {
     try {
-        // Xác thực bảo mật API Key từ SePay (nếu có cấu hình trong .env)
-        const expectedApiKey = process.env.SEPAY_API_KEY;
-        if (expectedApiKey) {
-            const authHeader = req.headers['authorization'] || '';
-            const match = authHeader === `Apikey ${expectedApiKey}` || req.headers['x-api-key'] === expectedApiKey;
-            if (!match) {
-                return res.status(401).json({ success: false, message: 'Sai mã xác thực Webhook SePay.' });
-            }
+        if (!isValidSepayApiKey(req)) {
+            return res.status(401).json({ success: false, message: 'Sai mã xác thực Webhook SePay.' });
         }
 
-        const { content, transferAmount, id, referenceCode } = req.body;
+        const { content, transferAmount, id, referenceCode } = req.body || {};
         if (!content || !transferAmount) {
             return res.status(400).json({ success: false, message: 'Dữ liệu giao dịch không đầy đủ.' });
         }
@@ -236,29 +248,49 @@ exports.sepayWebhook = async (req, res) => {
         }
 
         const matchedCode = codeMatch[0];
-        const order = await Order.findOne({ orderCode: matchedCode, status: 'pending' });
-        if (!order) {
+        const pendingOrder = await Order.findOne({ orderCode: matchedCode, status: 'pending' });
+        if (!pendingOrder) {
             return res.json({ success: true, message: 'Không tìm thấy đơn hàng đang chờ tương ứng.' });
         }
 
+        const now = new Date();
+        if (pendingOrder.expiresAt && new Date(pendingOrder.expiresAt) <= now) {
+            return res.status(400).json({ success: false, message: 'Đơn hàng đã hết hạn thanh toán.' });
+        }
+
         // Kiểm tra số tiền chuyển phải >= số tiền đơn hàng
-        if (Number(transferAmount) < order.amount) {
+        const paidAmount = Number(transferAmount);
+        if (!Number.isFinite(paidAmount) || paidAmount < pendingOrder.amount) {
             return res.status(400).json({
                 success: false,
-                message: `Số tiền chuyển (${transferAmount}đ) không đủ so với giá gói (${order.amount}đ).`
+                message: `Số tiền chuyển (${transferAmount}đ) không đủ so với giá gói (${pendingOrder.amount}đ).`
             });
         }
 
-        // Cập nhật đơn hàng thành công
-        order.status = 'completed';
-        order.paidAt = new Date();
-        order.transactionId = String(id || referenceCode || 'SEPAY_' + Date.now());
-        await order.save();
+        // Chuyển trạng thái nguyên tử: chỉ một lần gọi webhook được phép hoàn tất đơn
+        const order = await Order.findOneAndUpdate(
+            {
+                orderCode: matchedCode,
+                status: 'pending',
+                expiresAt: { $gt: now },
+                amount: { $lte: paidAmount }
+            },
+            {
+                $set: {
+                    status: 'completed',
+                    paidAt: now,
+                    transactionId: String(id || referenceCode || 'SEPAY_' + Date.now())
+                }
+            },
+            { new: true }
+        );
+        if (!order) {
+            return res.json({ success: true, message: 'Đơn hàng đã được xử lý trước đó.' });
+        }
 
         // Tự động cấp quyền và gia hạn thời gian VIP cho người dùng
         const user = await User.findById(order.user);
         if (user) {
-            const now = new Date();
             const currentExpire = user.vipExpiresAt && user.vipExpiresAt > now ? user.vipExpiresAt : now;
             const newExpire = new Date(currentExpire.getTime() + order.durationDays * 24 * 60 * 60 * 1000);
 
