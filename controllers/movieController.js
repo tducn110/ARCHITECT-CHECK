@@ -532,8 +532,10 @@ exports.getMovieDetail = async (req, res) => {
         // Cập nhật link phát ban đầu theo đúng tập bắt đầu
         const s1CurrentEp = serversData[0]?.episodes?.[currentEpisodeIndex];
         if (s1CurrentEp) {
-            ophimM3u8Link = s1CurrentEp.m3u8 || '';
-            ophimEmbedLink = s1CurrentEp.embed || '';
+            // Link OPhim chỉ là nguồn tập đầu; tập khác không được mượn nhầm
+            const firstEpFallback = currentEpisodeIndex === 0;
+            ophimM3u8Link = s1CurrentEp.m3u8 || (firstEpFallback ? ophimM3u8Link : '');
+            ophimEmbedLink = s1CurrentEp.embed || (firstEpFallback ? ophimEmbedLink : '');
         }
         const s2CurrentEp = serversData[1]?.episodes?.[currentEpisodeIndex];
         if (s2CurrentEp && s2CurrentEp.embed) {
