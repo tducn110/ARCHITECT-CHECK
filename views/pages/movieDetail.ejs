@@ -102,10 +102,16 @@
                     <i class="fa-solid fa-server"></i> Server 2
                 </button>
             </div>
+            <div class="subtitle-controls" id="subtitleControls" style="display: none;">
+                <button type="button" class="sub-btn" id="btnSubtitleToggle" onclick="toggleSubtitles()">
+                    <i class="fa-solid fa-closed-captioning"></i> <span id="subtitleToggleLabel">Phụ đề</span>
+                </button>
+            </div>
         </div>
 
         <div class="player-wrapper" id="playerWrapper">
             <!-- Server 1: Native HTML5 Video Player tích hợp HLS.js -->
+
             <video
                 id="cineversePlayer"
                 class="stream-player-video"
@@ -248,6 +254,7 @@
     runtimeSeconds: Number(movie.runtime ? movie.runtime * 60 : 7200),
     currentEpisodeIndex: Number(typeof currentEpisodeIndex !== 'undefined' ? currentEpisodeIndex : 0),
     historyEpisodeName: (typeof historyEpisodeName !== 'undefined' && historyEpisodeName) ? String(historyEpisodeName) : null,
+    movieSlug: (typeof movieSlug !== 'undefined' && movieSlug) ? String(movieSlug) : '',
     servers: (typeof servers !== 'undefined' && Array.isArray(servers)) ? servers : []
 }).replace(/</g, '\u005cu003c') %>
 </script>

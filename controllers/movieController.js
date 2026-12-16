@@ -458,6 +458,7 @@ exports.getMovieDetail = async (req, res) => {
                 episodes: Array.isArray(s.server_data)
                     ? s.server_data.map((ep, epIdx) => ({
                           name: ep.name ? String(ep.name).trim() : (`Tập ${epIdx + 1}`),
+                          slug: ep.slug ? String(ep.slug).trim() : '',
                           m3u8: sanitizeHttpUrl(ep.link_m3u8),
                           embed: sanitizeHttpUrl(ep.link_embed)
                       }))
@@ -556,6 +557,7 @@ exports.getMovieDetail = async (req, res) => {
             lastWatchedDuration: lastWatchedDuration,
             servers: serversData,
             episodes: episodesList,
+            movieSlug: (dbMovie && dbMovie.slug) || movie.slug || '',
             currentEpisodeIndex: currentEpisodeIndex,
             historyEpisodeName: historyEpisodeName
         });

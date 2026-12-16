@@ -2,8 +2,11 @@
 //!
 //! Driven Ports (Traits) and Use Cases. Implements Dependency Inversion Principle.
 
-use crate::domain::{CatalogError, EpisodeEntity, MovieEntity, MovieStatus, StreamSourceEntity};
+use crate::domain::{
+    CatalogError, EpisodeEntity, MovieEntity, MovieStatus, StreamSourceEntity, SubtitleEntity,
+};
 use async_trait::async_trait;
+use cineverse_contracts_api::subtitle::{SubtitleListResponse, SubtitleTrack};
 use cineverse_contracts_api::{
     EpisodeSummaryDto, InternalEpisodeSourceDto, MovieDetailDto, MovieSummaryDto, StreamSourceDto,
 };
@@ -29,6 +32,7 @@ pub trait MovieRepository: Send + Sync {
     async fn find_episodes_by_movie_id(&self, movie_id: Uuid) -> Result<Vec<EpisodeEntity>, CatalogError>;
     async fn find_episode_by_id(&self, episode_id: Uuid) -> Result<Option<EpisodeEntity>, CatalogError>;
     async fn find_sources_by_episode_id(&self, episode_id: Uuid) -> Result<Vec<StreamSourceEntity>, CatalogError>;
+    async fn find_subtitles_by_episode_id(&self, episode_id: Uuid) -> Result<Vec<SubtitleEntity>, CatalogError>;
 }
 
 #[derive(Clone)]
@@ -276,6 +280,50 @@ impl CatalogServiceState {
             "isPublished": movie.status == crate::domain::MovieStatus::Published,
             "danh_sach_server": danh_sach_server
         }))
+    }
+
+    pub async fn list_episode_subtitles_legacy(
+        &self,
+        identifier: &str,
+        episode_slug: &str,
+        is_admin: bool,
+    ) -> Result<SubtitleListResponse, CatalogError> {
+        let movie = if let Ok(uuid) = Uuid::parse_str(identifier) {
+            self.repo.find_by_id(uuid).await?
+        } else {
+            self.repo.find_by_slug_or_legacy(identifier).await?
+        };
+
+        let movie = movie.ok_or_else(|| CatalogError::MovieNotFound(identifier.to_string()))?;
+
+        // SEC-07: phụ đề đi theo trạng thái công bố của phim
+        if movie.status != MovieStatus::Published && !is_admin {
+            return Err(CatalogError::MovieNotFound(identifier.to_string()));
+        }
+
+        let episodes = self.repo.find_episodes_by_movie_id(movie.id).await?;
+        let episode = episodes
+            .iter()
+            .find(|e| e.slug == episode_slug)
+            .ok_or_else(|| CatalogError::EpisodeNotFoundSlug(episode_slug.to_string()))?;
+
+        let subtitles = self.repo.find_subtitles_by_episode_id(episode.id).await?;
+
+        Ok(SubtitleListResponse {
+            success: true,
+            subtitles: subtitles
+                .into_iter()
+                .map(|s| SubtitleTrack {
+                    subtitle_id: s.id,
+                    episode_id: s.episode_id,
+                    language_code: s.language_code,
+                    label: s.label,
+                    format: s.format,
+                    content: s.content,
+                    is_default: s.is_default,
+                })
+                .collect(),
+        })
     }
 }
 

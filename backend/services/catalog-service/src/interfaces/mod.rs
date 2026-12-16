@@ -42,6 +42,14 @@ pub fn router(state: CatalogServiceState) -> Router {
         .route("/movies/{identifier}", get(legacy_get_movie_detail_handler))
         .route("/api/movies/{identifier}", get(legacy_get_movie_detail_handler))
         .route(
+            "/movies/{identifier}/episodes/{episode_slug}/subtitles",
+            get(legacy_list_episode_subtitles_handler),
+        )
+        .route(
+            "/api/movies/{identifier}/episodes/{episode_slug}/subtitles",
+            get(legacy_list_episode_subtitles_handler),
+        )
+        .route(
             "/internal/movies/{identifier}/source",
             get(legacy_get_internal_source_handler),
         )
@@ -228,6 +236,20 @@ async fn legacy_get_internal_source_handler(
     Ok(Json(res))
 }
 
+async fn legacy_list_episode_subtitles_handler(
+    State(state): State<CatalogServiceState>,
+    headers: HeaderMap,
+    Path((identifier, episode_slug)): Path<(String, String)>,
+) -> Result<impl IntoResponse, ProblemDetails> {
+    let is_admin = is_admin_request(&state, &headers);
+    let res = state
+        .list_episode_subtitles_legacy(&identifier, &episode_slug, is_admin)
+        .await
+        .map_err(|err| map_error(err, Uuid::new_v4()))?;
+
+    Ok(Json(res))
+}
+
 fn map_error(err: CatalogError, request_id: Uuid) -> ProblemDetails {
     match err {
         CatalogError::MovieNotFound(id) => ProblemDetails::not_found(
@@ -237,6 +259,11 @@ fn map_error(err: CatalogError, request_id: Uuid) -> ProblemDetails {
         ),
         CatalogError::EpisodeNotFound(id) => ProblemDetails::not_found(
             format!("Không tìm thấy tập phim: {}", id),
+            "EPISODE_NOT_FOUND",
+            request_id,
+        ),
+        CatalogError::EpisodeNotFoundSlug(slug) => ProblemDetails::not_found(
+            format!("Không tìm thấy tập phim: {}", slug),
             "EPISODE_NOT_FOUND",
             request_id,
         ),

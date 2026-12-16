@@ -161,8 +161,13 @@
             }
             hlsInstance = new window.Hls({
                 enableWorker: true,
-                lowLatencyMode: true,
-                backBufferLength: 90
+                lowLatencyMode: false,
+                backBufferLength: 90,
+                maxBufferLength: 30,
+                maxMaxBufferLength: 60,
+                enableSoftwareAES: true,
+                fragLoadingMaxRetry: 4,
+                levelLoadingMaxRetry: 4
             });
             hlsInstance.loadSource(urlToLoad);
             hlsInstance.attachMedia(video);
@@ -413,6 +418,7 @@
     // 6. Tải nguồn phát cho tập hiện tại
     function loadCurrentEpisodeSource(autoPlay) {
         hideNotice();
+        loadSubtitles();
 
         if (currentServer === 1) {
             const s1 = SERVERS[0];
@@ -506,6 +512,113 @@
                 showNotice('Tập này chưa có nguồn ở Server 2. Vui lòng chuyển sang Server 1.');
             }
         }
+    }
+
+    // 6b. Phụ đề softsub: tải WebVTT từ catalog theo tập hiện tại, gắn <track> vào player Server 1
+    const MOVIE_SLUG = config.movieSlug || '';
+    const subtitleControls = document.getElementById('subtitleControls');
+    const btnSubtitleToggle = document.getElementById('btnSubtitleToggle');
+    const subtitleToggleLabel = document.getElementById('subtitleToggleLabel');
+    let subtitleTextTracks = [];
+    let subtitleBlobUrls = [];
+    let subtitleLoadedSlug = null;
+    let lastEnabledSubtitleTrack = null;
+
+    function currentEpisodeSlug() {
+        const ep = getCanonicalEpisodes()[currentEpisodeIndex];
+        return ep && ep.slug ? String(ep.slug).trim() : '';
+    }
+
+    function clearSubtitleTracks() {
+        if (video) {
+            video.querySelectorAll('track[data-cineverse-sub]').forEach(function(t) { t.remove(); });
+        }
+        subtitleBlobUrls.forEach(function(u) {
+            try { URL.revokeObjectURL(u); } catch (_e) { /* ignore */ }
+        });
+        subtitleBlobUrls = [];
+        subtitleTextTracks = [];
+        lastEnabledSubtitleTrack = null;
+    }
+
+    function updateSubtitleToggleLabel() {
+        if (!subtitleToggleLabel) return;
+        const showing = subtitleTextTracks.some(function(t) { return t.mode === 'showing'; });
+        subtitleToggleLabel.textContent = showing ? 'Phụ đề: Bật' : 'Phụ đề: Tắt';
+        if (btnSubtitleToggle) btnSubtitleToggle.classList.toggle('active', showing);
+    }
+
+    function updateSubtitleControls() {
+        const available = subtitleTextTracks.length > 0 && currentServer === 1 && Boolean(video);
+        if (subtitleControls) subtitleControls.style.display = available ? 'flex' : 'none';
+        updateSubtitleToggleLabel();
+    }
+
+    async function loadSubtitles() {
+        const slug = currentEpisodeSlug();
+        if (slug === subtitleLoadedSlug) {
+            updateSubtitleControls();
+            return;
+        }
+        subtitleLoadedSlug = slug;
+        clearSubtitleTracks();
+
+        if (!video || !MOVIE_SLUG || !slug) {
+            updateSubtitleControls();
+            return;
+        }
+
+        try {
+            const res = await fetch(
+                '/api/movies/' + encodeURIComponent(MOVIE_SLUG) + '/episodes/' + encodeURIComponent(slug) + '/subtitles',
+                { headers: { 'Accept': 'application/json' } }
+            );
+            const data = await res.json().catch(function() { return null; });
+            const subs = data && Array.isArray(data.subtitles) ? data.subtitles : [];
+            let defaultAssigned = false;
+            subs.forEach(function(sub) {
+                if (!sub || sub.format !== 'vtt' || typeof sub.content !== 'string' || !sub.content.trim()) return;
+                const url = URL.createObjectURL(new Blob([sub.content], { type: 'text/vtt' }));
+                subtitleBlobUrls.push(url);
+                const track = document.createElement('track');
+                track.kind = 'subtitles';
+                track.label = sub.label || sub.language_code || 'Phụ đề';
+                track.srclang = sub.language_code || 'vi';
+                track.src = url;
+                const isDefault = Boolean(sub.is_default) && !defaultAssigned;
+                if (isDefault) defaultAssigned = true;
+                track.default = isDefault;
+                track.setAttribute('data-cineverse-sub', '1');
+                video.appendChild(track);
+                if (track.track) subtitleTextTracks.push(track.track);
+            });
+        } catch (_err) {
+            // Phụ đề là tiện ích phụ — lỗi mạng không được chặn phát phim
+        }
+        updateSubtitleControls();
+    }
+
+    function toggleSubtitles() {
+        const subs = subtitleTextTracks.filter(function(t) { return t.kind === 'subtitles'; });
+        if (!subs.length) return;
+        const anyShowing = subs.some(function(t) { return t.mode === 'showing'; });
+        subs.forEach(function(t) { t.mode = 'disabled'; });
+        if (!anyShowing) {
+            const target = (lastEnabledSubtitleTrack && subs.indexOf(lastEnabledSubtitleTrack) !== -1)
+                ? lastEnabledSubtitleTrack
+                : subs[0];
+            target.mode = 'showing';
+            lastEnabledSubtitleTrack = target;
+        }
+        updateSubtitleToggleLabel();
+    }
+
+    if (video && video.textTracks) {
+        video.textTracks.addEventListener('change', function() {
+            const showing = subtitleTextTracks.filter(function(t) { return t.kind === 'subtitles' && t.mode === 'showing'; });
+            if (showing.length) lastEnabledSubtitleTrack = showing[0];
+            updateSubtitleToggleLabel();
+        });
     }
 
     // 7. Chuyển tập phim (playEpisode)
@@ -668,6 +781,7 @@
     // Gán ra window để tương thích với các lệnh gọi hoặc test bên ngoài
     window.switchToServer = switchToServer;
     window.playEpisode = playEpisode;
+    window.toggleSubtitles = toggleSubtitles;
 
     function unlockVipPlayer(message) {
         isVipUser = true;
@@ -734,6 +848,7 @@
         setupEpisodeListeners();
         attachPaywallListeners();
         setupResumePrompt();
+        loadSubtitles();
 
         // Kiểm tra khóa VIP ngay từ đầu (nếu người dùng đã xem hết 5 phút từ trước)
         if (isLockEnforced()) {

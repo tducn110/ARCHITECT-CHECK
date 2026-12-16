@@ -19,6 +19,8 @@ function run(sql) {
 }
 
 module.exports = {
+    run,
+    lit,
     count: () => Number(run('SELECT COUNT(*) FROM movies;')),
     existsSlug: (slug) => run(`SELECT 1 FROM movies WHERE slug = ${lit(slug)};`) === '1',
     existsTmdb: (tmdbId) => /^\d+$/.test(String(tmdbId)) && run(`SELECT 1 FROM movies WHERE tmdb_id = ${Number(tmdbId)};`) === '1',

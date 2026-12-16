@@ -3990,6 +3990,83 @@
       }
     },
     {
+      "flow_id": "CURRENT-e623b1502e19",
+      "module": "catalog",
+      "function": "controllers/subtitleController.js#listEpisodeSubtitles",
+      "trigger": "GET /api/movies/:id/episodes/:episodeSlug/subtitles",
+      "start_location": "Browser/HTTP client",
+      "end_location": "controllers/subtitleController.js#listEpisodeSubtitles",
+      "transport": "HTTP (current Express)",
+      "schema_in": {
+        "observed_fields": [
+          "params.id",
+          "params.episodeSlug"
+        ],
+        "path_parameters": [
+          "id",
+          "episodeSlug"
+        ],
+        "runtime_schema_validation": false,
+        "evidence": "controllers/subtitleController.js#listEpisodeSubtitles"
+      },
+      "schema_out": {
+        "observed_variants": [
+          {
+            "kind": "json",
+            "expression": "res.json(data || { success: false, subtitles: [] })"
+          },
+          {
+            "kind": "json",
+            "expression": "res.status(400).json({ success: false, message: 'Thiếu movieId hoặc episodeSlug.' })"
+          },
+          {
+            "kind": "json",
+            "expression": "res.status(502).json({ success: false, subtitles: [], message: 'Không tải được phụ đề.' })"
+          }
+        ],
+        "validated": false
+      },
+      "required_fields": {
+        "status": "source-conditional",
+        "rule": "Presence/coercion differs by handler branch; lexical fields are not a required-field contract. See source function and target contract."
+      },
+      "validation_rules": [],
+      "data_owner": "web",
+      "persistence_target": {
+        "possible_collections": [],
+        "actual_calls": [
+          "bffService.getEpisodeSubtitles"
+        ],
+        "scope": "Không truy cập lưu trữ trực tiếp."
+      },
+      "side_effects": "GET can mutate in legacy (logout, plan seed, VIP expiry); inspect handler before declaring read-only.",
+      "error_contract": {
+        "format": "mixed JSON/HTML/redirect; no shared Problem Details enforcement",
+        "source": "controllers/subtitleController.js"
+      },
+      "authorization": "route-local requireAuth where present; app checkUser sets req.user",
+      "version": "current-unversioned",
+      "trace_id": "no end-to-end request correlation enforcement found",
+      "retry_policy": "No uniform handler retry/timeout/idempotency policy. Do not replay state-changing calls from method name alone.",
+      "test_reference": [
+        "tests/subtitles.test.js"
+      ],
+      "test_status": "REFERENCED_NOT_EXECUTED_FOR_THIS_INVENTORY",
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false,
+      "route": {
+        "file": "routes/movieRoutes.js",
+        "router": "router",
+        "method": "GET",
+        "paths": [
+          "/api/movies/:id/episodes/:episodeSlug/subtitles"
+        ],
+        "effective_paths": [
+          "/api/movies/:id/episodes/:episodeSlug/subtitles"
+        ]
+      }
+    },
+    {
       "flow_id": "CURRENT-PROXY-1",
       "module": "gateway",
       "function": "createProxyMiddleware",

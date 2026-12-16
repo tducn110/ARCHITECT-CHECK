@@ -3,7 +3,9 @@
 //! Sqlx PostgreSQL Repository Adapter.
 
 use crate::application::MovieRepository;
-use crate::domain::{CatalogError, EpisodeEntity, MovieEntity, MovieStatus, StreamSourceEntity};
+use crate::domain::{
+    CatalogError, EpisodeEntity, MovieEntity, MovieStatus, StreamSourceEntity, SubtitleEntity,
+};
 use async_trait::async_trait;
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
@@ -342,6 +344,37 @@ impl MovieRepository for PostgresMovieRepository {
         }
 
         Ok(sources)
+    }
+
+    async fn find_subtitles_by_episode_id(&self, episode_id: Uuid) -> Result<Vec<SubtitleEntity>, CatalogError> {
+        let rows = sqlx::query(
+            r#"
+            SELECT subtitle_id, episode_id, language_code, label, format, content, is_default, created_at
+            FROM episode_subtitles
+            WHERE episode_id = $1
+            ORDER BY is_default DESC, language_code ASC, label ASC
+            "#,
+        )
+        .bind(episode_id)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(|e| CatalogError::DatabaseError(e.to_string()))?;
+
+        let mut subtitles = Vec::with_capacity(rows.len());
+        for row in rows {
+            subtitles.push(SubtitleEntity {
+                id: row.get("subtitle_id"),
+                episode_id: row.get("episode_id"),
+                language_code: row.get("language_code"),
+                label: row.get("label"),
+                format: row.get("format"),
+                content: row.get("content"),
+                is_default: row.get("is_default"),
+                created_at: row.get("created_at"),
+            });
+        }
+
+        Ok(subtitles)
     }
 }
 

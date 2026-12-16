@@ -15,6 +15,7 @@ function createFakeGateway() {
         orders: [],
         favorites: [],             // { userId, movie_id, title, ... }
         history: [],               // { userId, movieId, ... }
+        subtitles: {},             // `${movieId}:${episodeSlug}` -> [SubtitleTrack]
         logs: [],
         webhooks: [],
         calls: []
@@ -63,6 +64,11 @@ function createFakeGateway() {
             const m = { isPublished: true, isVip: false, danh_sach_server: [], genres: [], ...doc, id, _id: id, revision: now(), createdAt: now() };
             state.movies.set(id, m);
             return m;
+        },
+        addSubtitles(movieIdOrSlug, episodeSlug, subs) {
+            const m = state.movies.get(movieIdOrSlug) || [...state.movies.values()].find(x => x.slug === movieIdOrSlug);
+            if (!m) throw new Error('addSubtitles: không tìm thấy phim ' + movieIdOrSlug);
+            state.subtitles[`${m.id}:${episodeSlug}`] = subs;
         },
         addPlan(plan) {
             const p = { originalPrice: 0, badge: '', description: '', features: [], isPopular: false, isActive: true, order: 0, ...plan };
@@ -149,6 +155,15 @@ function createFakeGateway() {
         const m = [...state.movies.values()].find(x => x.id === req.params.id || x.slug === req.params.id);
         if (!m || !m.isPublished) return res.status(404).json({ success: false });
         res.json({ success: true, movie: legacyMovie(m) });
+    });
+    app.get('/api/movies/:id/episodes/:episodeSlug/subtitles', (req, res) => {
+        const m = [...state.movies.values()].find(x => x.id === req.params.id || x.slug === req.params.id);
+        if (!m || !m.isPublished) return res.status(404).json({ success: false });
+        const eps = (m.danh_sach_server || []).flatMap(s => s.server_data || []);
+        if (!eps.some(e => e.slug === req.params.episodeSlug)) {
+            return res.status(404).json({ success: false, code: 'EPISODE_NOT_FOUND' });
+        }
+        res.json({ success: true, subtitles: state.subtitles[`${m.id}:${req.params.episodeSlug}`] || [] });
     });
 
     // ---------- playback ----------

@@ -75,6 +75,22 @@ const bffService = {
         }
     },
 
+    async getEpisodeSubtitles(movieSlug, episodeSlug, req = null) {
+        try {
+            const res = await gatewayClient.get(
+                `/api/movies/${encodeURIComponent(movieSlug)}/episodes/${encodeURIComponent(episodeSlug)}/subtitles`,
+                { headers: makeHeaders(req) }
+            );
+            return res.data;
+        } catch (err) {
+            if (err.response && err.response.status === 404) {
+                return { success: true, subtitles: [] };
+            }
+            console.error(`[BFF] getEpisodeSubtitles (${movieSlug}/${episodeSlug}) error:`, err.message);
+            return { success: false, subtitles: [] };
+        }
+    },
+
     async searchMovies(keyword, page = 1, req = null) {
         try {
             const res = await gatewayClient.get('/api/movies/search', {

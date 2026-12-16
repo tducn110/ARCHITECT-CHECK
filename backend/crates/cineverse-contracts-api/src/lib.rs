@@ -215,3 +215,4 @@ pub struct InternalEpisodeSourceDto {
     pub is_vip: bool,
     pub sources: Vec<StreamSourceDto>,
 }
+pub mod subtitle;

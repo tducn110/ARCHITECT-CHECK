@@ -13,6 +13,8 @@ pub enum CatalogError {
     MovieNotFound(String),
     #[error("Tập phim không tồn tại: {0}")]
     EpisodeNotFound(Uuid),
+    #[error("Tập phim không tồn tại: {0}")]
+    EpisodeNotFoundSlug(String),
     #[error("Trạng thái phim không hợp lệ: {0}")]
     InvalidStatus(String),
     #[error("Lỗi cơ sở dữ liệu: {0}")]
@@ -90,4 +92,16 @@ pub struct StreamSourceEntity {
     pub quality: String,
     pub is_active: bool,
     pub last_checked_at: Option<DateTime<Utc>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SubtitleEntity {
+    pub id: Uuid,
+    pub episode_id: Uuid,
+    pub language_code: String,
+    pub label: String,
+    pub format: String,
+    pub content: String,
+    pub is_default: bool,
+    pub created_at: DateTime<Utc>,
 }

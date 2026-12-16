@@ -8,7 +8,7 @@
     "routes/authRoutes.js": "9d5ce2e49c0b20d69bf20b477d24a7a1bdabc7bda92c60761fe0fe523c4c61c7",
     "routes/favoriteRoutes.js": "66293f832d01aa2eafee5882beeefe807c74e94b715b04b49174312d7c9c08c2",
     "routes/index.js": "d3bdae14fe0f9784dff043f947a398bea0fced7f1fec1b2c384b701a30b2815f",
-    "routes/movieRoutes.js": "815549712cc480b5c620efaae427b4c97936b244fc0a33d345b6e5cdf1c11fde",
+    "routes/movieRoutes.js": "5bf768d6dfc28325fba015962bd398b7b7496797c585eca7e41a53f7eaec4481",
     "routes/paymentRoutes.js": "453cb56440676f24a24e8f08144b5963e4116c9ef09b6ba5faf1c32d549f8413",
     "routes/playbackRoutes.js": "075e428f4b960e4c8385499dba71522f3b7b2eddacaf088c4fb04648ac3c6707",
     "routes/watchHistoryRoutes.js": "0c617270b48f7816a62d1438dcecd0de78fe2cc9a09cce3fe43ed9b12043b6c2",
@@ -19,7 +19,7 @@
     "public/js/main.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "public/js/onboarding.js": "14eec1159deddb4211061e0bdbb9a55f38f94d307b897de58bcb3d1f6baeec54",
     "public/js/paymentModal.js": "b3d5ea33bf493f7bf3efbc332bfda08722d0fd9b84c4e674917c1253c94077fe",
-    "public/js/playerEngine.js": "5d0d066b759162b64ba7c5cb8364e6ebf2cfe27c8be28a2a193250b2aa23e673",
+    "public/js/playerEngine.js": "499a066ada3fdc83787531a3b2ad49ea3571f1276df9916031a0a4d6b8a9a911",
     "public/js/trailer.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "public/js/ui-interactions.js": "c70f2842e5fed7171ff6e0949a3b66b2893635d031bee954bd54ca2d6bf644b3",
     "views/admin/dashboard.ejs": "5783ba7411e3c0758b0fb39dbaa25678d43f2d3080b7512976247aedf96e1614",
@@ -40,7 +40,7 @@
     "views/pages/library.ejs": "a22daee0b9e599373477888058c9da7827119737cc2f6c8e75d92ca42ffa7902",
     "views/pages/libraryDetail.ejs": "5c56fc48855bbf693c36b6624063f03b72c96b2c5f77200631451614e318e2be",
     "views/pages/login.ejs": "ca7f81513d927c88c5af8327ce2d2db74147062c4b5646230a4b28acc18ab411",
-    "views/pages/movieDetail.ejs": "d94166d469267a25b0f1091caba8b4d91fcb72d646a07f35ea8ac4543bf8b029",
+    "views/pages/movieDetail.ejs": "ea15a63c8cf9f097821e9fbf85fecd05838cb5cd59f1b42e5a5d882ec77e7be1",
     "views/pages/movies.ejs": "c42fc5b936280909e1c1d6cc76e0a62c9f0d1e4c38fd78f5237e41d8692a3a5a",
     "views/pages/onboarding.ejs": "c7ab082e952d34eba23b64bc97069a741a5c7a1cb6d03563db17ffc17934ad50",
     "views/pages/pricing.ejs": "ae49a56ea3d798fd0124f97507e10981c2185425b4c8773b58a676fe46e832c7",
@@ -62,8 +62,9 @@
     "controllers/authController.js": "f30366c03240b433d186f7da2cdb1216d875482e1645a90ed89037d9d56868dd",
     "controllers/favoriteController.js": "e5de92bdde29a2b92db4978c53225380eafc636680441885f8bad42647964ac3",
     "controllers/libraryController.js": "4d8920425123960dbce158d766728b0ac1684a42dbcf43c7d93f7d2c045738c7",
-    "controllers/movieController.js": "e59bf17f87291a8291653c76643bb0525b8c7dc5ad40ac9186b03f83704e4ed8",
+    "controllers/movieController.js": "2a7b67050a589db805add33091680d9af6cf60d7fbfb5ebe419986f46a350ef8",
     "controllers/paymentController.js": "c1f2aff606084d1a14fd490234c78e1a73b9da7d8cd517ff6e6e5bea9e895fef",
+    "controllers/subtitleController.js": "cd05811d5e9de26fdc7ad6c617eb5e28e2c4ea9db4c6e30bc0818becc3b9af6d",
     "controllers/watchHistoryController.js": "bba5f81bd00be6548bf490c6f99e26cacfe4f0ec33e06007f327b432da9a71d9",
     "config/supabase.js": "128d4c03c4bf731f6986580f743a9cf20335a3bb4fb38da2f0e2bf9c3ea2be4e",
     "middlewares/adminMiddleware.js": "d01866582f00c48557a86c3ab4d1da8bfc55b9d0178b94b67eb7e82d9511c7e6",
@@ -798,7 +799,7 @@
     {
       "route_id": "CURRENT-74b8a19dfc06",
       "file": "routes/movieRoutes.js",
-      "line": 6,
+      "line": 7,
       "router": "router",
       "method": "GET",
       "paths": [
@@ -817,7 +818,7 @@
     {
       "route_id": "CURRENT-00e3bba755b6",
       "file": "routes/movieRoutes.js",
-      "line": 7,
+      "line": 8,
       "router": "router",
       "method": "GET",
       "paths": [
@@ -836,7 +837,7 @@
     {
       "route_id": "CURRENT-1fd652b22481",
       "file": "routes/movieRoutes.js",
-      "line": 8,
+      "line": 9,
       "router": "router",
       "method": "GET",
       "paths": [
@@ -855,7 +856,7 @@
     {
       "route_id": "CURRENT-4f8a8863d673",
       "file": "routes/movieRoutes.js",
-      "line": 9,
+      "line": 10,
       "router": "router",
       "method": "GET",
       "paths": [
@@ -872,9 +873,28 @@
       "runtime_verified": false
     },
     {
+      "route_id": "CURRENT-e623b1502e19",
+      "file": "routes/movieRoutes.js",
+      "line": 11,
+      "router": "router",
+      "method": "GET",
+      "paths": [
+        "/api/movies/:id/episodes/:episodeSlug/subtitles"
+      ],
+      "handlers": [
+        "subtitleController.listEpisodeSubtitles"
+      ],
+      "deployment": "legacy",
+      "effective_paths": [
+        "/api/movies/:id/episodes/:episodeSlug/subtitles"
+      ],
+      "status": "SOURCE_OBSERVED",
+      "runtime_verified": false
+    },
+    {
       "route_id": "CURRENT-a3c056c469fc",
       "file": "routes/movieRoutes.js",
-      "line": 10,
+      "line": 12,
       "router": "router",
       "method": "GET",
       "paths": [
@@ -893,7 +913,7 @@
     {
       "route_id": "CURRENT-5f3f14f39cd4",
       "file": "routes/movieRoutes.js",
-      "line": 11,
+      "line": 13,
       "router": "router",
       "method": "GET",
       "paths": [
@@ -912,7 +932,7 @@
     {
       "route_id": "CURRENT-13417faef578",
       "file": "routes/movieRoutes.js",
-      "line": 12,
+      "line": 14,
       "router": "router",
       "method": "GET",
       "paths": [
@@ -2059,7 +2079,7 @@
     "controllers/movieController.js#incrementView": {
       "file": "controllers/movieController.js",
       "symbol": "incrementView",
-      "line": 572,
+      "line": 574,
       "observed_input_fields": [
         "params.id"
       ],
@@ -2180,6 +2200,31 @@
         {
           "kind": "json",
           "expression": "res.status(status).json(data)"
+        }
+      ],
+      "observed_state_calls": [],
+      "limitation": "Lexical observations, not complete control-flow analysis or a validated JSON Schema. Read source for coercion, auth and branch semantics."
+    },
+    "controllers/subtitleController.js#listEpisodeSubtitles": {
+      "file": "controllers/subtitleController.js",
+      "symbol": "listEpisodeSubtitles",
+      "line": 7,
+      "observed_input_fields": [
+        "params.episodeSlug",
+        "params.id"
+      ],
+      "observed_outputs": [
+        {
+          "kind": "json",
+          "expression": "res.status(400).json({ success: false, message: 'Thiếu movieId hoặc episodeSlug.' })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.json(data || { success: false, subtitles: [] })"
+        },
+        {
+          "kind": "json",
+          "expression": "res.status(502).json({ success: false, subtitles: [], message: 'Không tải được phụ đề.' })"
         }
       ],
       "observed_state_calls": [],
@@ -2323,37 +2368,44 @@
     },
     {
       "file": "public/js/playerEngine.js",
-      "line": 167,
+      "line": 172,
       "kind": "loadSource",
       "expression": "hlsInstance.loadSource(urlToLoad)",
       "resolution": "SOURCE_OBSERVED; dynamic values not evaluated"
     },
     {
       "file": "public/js/playerEngine.js",
-      "line": 305,
+      "line": 310,
       "kind": "fetch",
       "expression": "fetch('/api/history', {\n                method: 'POST',\n                headers: { 'Content-Type': 'application/json' },\n                body: JSON.stringify({\n                    movieId: MOVIE_ID,\n                    movieTitle: MOVIE_TITLE,\n                    posterUrl: POSTER_URL,\n                    episode: episodeName,\n                    currentTime: current,\n                    duration: duration\n                })\n            })",
       "resolution": "SOURCE_OBSERVED; dynamic values not evaluated"
     },
     {
       "file": "public/js/playerEngine.js",
-      "line": 355,
+      "line": 360,
       "kind": "sendBeacon",
       "expression": "navigator.sendBeacon('/api/history', blob)",
       "resolution": "SOURCE_OBSERVED; dynamic values not evaluated"
     },
     {
       "file": "public/js/playerEngine.js",
-      "line": 357,
+      "line": 362,
       "kind": "fetch",
       "expression": "fetch('/api/history', {\n                method: 'POST',\n                headers: { 'Content-Type': 'application/json' },\n                body: payload,\n                keepalive: true\n            })",
       "resolution": "SOURCE_OBSERVED; dynamic values not evaluated"
     },
     {
       "file": "public/js/playerEngine.js",
-      "line": 433,
+      "line": 439,
       "kind": "loadSource",
       "expression": "hlsInstance.loadSource(m3u8Url)",
+      "resolution": "SOURCE_OBSERVED; dynamic values not evaluated"
+    },
+    {
+      "file": "public/js/playerEngine.js",
+      "line": 572,
+      "kind": "fetch",
+      "expression": "fetch(\n                '/api/movies/' + encodeURIComponent(MOVIE_SLUG) + '/episodes/' + encodeURIComponent(slug) + '/subtitles',\n                { headers: { 'Accept': 'application/json' } }\n            )",
       "resolution": "SOURCE_OBSERVED; dynamic values not evaluated"
     },
     {
@@ -2544,8 +2596,8 @@
   "storage": [],
   "empty_models": [],
   "summary": {
-    "declarations": 57,
-    "effective_routes": 59,
+    "declarations": 58,
+    "effective_routes": 60,
     "models": 0
   }
 }

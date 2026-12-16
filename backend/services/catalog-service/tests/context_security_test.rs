@@ -6,7 +6,9 @@ use axum::{
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use catalog_service::application::{CatalogServiceState, MovieRepository};
-use catalog_service::domain::{CatalogError, EpisodeEntity, MovieEntity, MovieStatus, StreamSourceEntity};
+use catalog_service::domain::{
+    CatalogError, EpisodeEntity, MovieEntity, MovieStatus, StreamSourceEntity, SubtitleEntity,
+};
 use catalog_service::interfaces::router;
 use chrono::Utc;
 use ed25519_dalek::{Signer, SigningKey};
@@ -61,6 +63,10 @@ impl MovieRepository for MockMovieRepo {
     }
 
     async fn find_sources_by_episode_id(&self, _episode_id: Uuid) -> Result<Vec<StreamSourceEntity>, CatalogError> {
+        Ok(vec![])
+    }
+
+    async fn find_subtitles_by_episode_id(&self, _episode_id: Uuid) -> Result<Vec<SubtitleEntity>, CatalogError> {
         Ok(vec![])
     }
 }

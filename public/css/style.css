@@ -2931,3 +2931,41 @@ button { font-family: inherit; }
     color: #fbbf24;
     font-size: 1.15rem;
 }
+
+/* ==========================================================================
+   CINEVERSE SOFT SUBTITLE CONTROLS
+   Phụ đề render bằng <track> native của player; CSS này chỉ cho nút bật/tắt.
+   ========================================================================== */
+.subtitle-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.sub-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    color: var(--text-sub);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sub-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.sub-btn.active {
+    background: var(--blue-glow);
+    color: #fff;
+    border-color: var(--blue-light);
+}
