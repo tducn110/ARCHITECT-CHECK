@@ -12,6 +12,12 @@ before(async () => {
     const g = ctx.gateway;
     g.addMovie({ title: 'Phim Catalog <b>', slug: 'phim-catalog', year: 2026, genres: [{ name: 'Hành Động', slug: 'hanh-dong' }] });
     g.addMovie({ title: 'Phim VIP', slug: 'phim-vip', isVip: true, danh_sach_server: servers });
+    g.addMovie({ title: 'Phim Thường', slug: 'phim-thuong', danh_sach_server: [
+        { server_name: 'Vietsub', server_type: 'm3u8', server_data: [
+            { name: 'Tập 1', slug: 'tap-1', link_m3u8: 'https://streams.example.com/phim-thuong/tap-1.m3u8' },
+            { name: 'Tập 2', slug: 'tap-2', link_m3u8: 'https://streams.example.com/phim-thuong/tap-2.m3u8' }
+        ] }
+    ] });
     g.addMovie({ title: 'Phim Ẩn', slug: 'phim-an', isPublished: false });
     member = g.addUser({ username: 'member', email: 'member@example.test' });
     vipMember = g.addUser({ username: 'vipmember', email: 'vip@example.test' });
@@ -53,6 +59,18 @@ test('VIP status comes from payment entitlement, not identity', async () => {
     assert.match(html, /private-vip-player/);
     const me = await (await get('/api/auth/me', ctx.gateway.cookie(vipMember))).json();
     assert.equal(me.user.isVip, true);
+});
+
+test('movieDetail dùng nguồn playback authorize cho phim thường, giấu link VIP với khách', async () => {
+    const guestVip = await (await get('/movies/phim-vip')).text();
+    assert.doesNotMatch(guestVip, /private-vip-player/);
+
+    const vipHtml = await (await get('/movies/phim-vip', ctx.gateway.cookie(vipMember))).text();
+    assert.match(vipHtml, /private-vip-player/);
+
+    const html = await (await get('/movies/phim-thuong')).text();
+    assert.match(html, /streams\.example\.com\/phim-thuong\/tap-1\.m3u8/);
+    assert.match(html, /streams\.example\.com\/phim-thuong\/tap-2\.m3u8/);
 });
 
 test('gateway session check is enforced: replaced session logs the user out', async () => {

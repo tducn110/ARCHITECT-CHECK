@@ -168,11 +168,11 @@ function createFakeGateway() {
 
     // ---------- playback ----------
     app.post('/api/playback/authorize', (req, res) => {
-        const m = state.movies.get(req.body.movieId);
+        const m = state.movies.get(req.body.movieId) || [...state.movies.values()].find(x => x.slug === req.body.movieId);
         if (!m) return res.status(404).json({ success: false });
         const u = currentUser(req);
         const canWatchFull = !m.isVip || Boolean(u && (u.role === 'admin' || entitlementOf(u.id).isVip));
-        res.json({ success: true, movieId: m.id, canWatchFull, servers: m.danh_sach_server.map(s => ({ server_name: s.server_name, server_data: s.server_data })) });
+        res.json({ success: true, movieId: m.id, canWatchFull, servers: m.danh_sach_server.map(s => ({ server_name: s.server_name, server_type: s.server_type, server_data: s.server_data })) });
     });
 
     // ---------- activity ----------

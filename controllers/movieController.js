@@ -352,6 +352,28 @@ const sanitizeHttpUrl = (url) => {
     return '';
 };
 
+// Link giữ chỗ *.invalid (fallback của playback-service khi catalog không gọi được) không phải nguồn phát thật
+const realStreamUrl = (url) => {
+    const u = sanitizeHttpUrl(url);
+    return u.includes('.invalid') ? '' : u;
+};
+
+// playback-service trả mỗi tập 2 dòng (một link_m3u8, một link_embed) — gộp theo slug để player đánh index đúng
+const mergeStreamEpisodes = (episodes) => {
+    const byKey = new Map();
+    episodes.forEach((ep, idx) => {
+        const key = ep.slug || ep.name || idx;
+        const prev = byKey.get(key);
+        if (prev) {
+            prev.m3u8 = prev.m3u8 || ep.m3u8;
+            prev.embed = prev.embed || ep.embed;
+        } else {
+            byKey.set(key, { ...ep });
+        }
+    });
+    return [...byKey.values()];
+};
+
 exports.getMovieDetail = async (req, res) => {
     try {
         const movieId = req.params.id || req.params.movieId;
@@ -411,6 +433,19 @@ exports.getMovieDetail = async (req, res) => {
                 vidsrcLink = s2Embed || (numericTmdbId ? `https://vidsrc.xyz/embed/movie?tmdb=${numericTmdbId}` : (ophimEmbedLink || `https://vidsrc.me/embed/movie?tmdb=${dbMovie._id}`));
         }
 
+        // Nguồn phát thật từ playback-service (catalog internal + kiểm entitlement).
+        // Chỉ nhận khi canWatchFull; phim VIP chưa có quyền giữ nguyên đường preview cũ.
+        let playback = null;
+        if (dbMovie) {
+            playback = await bffService.authorizePlayback(
+                dbMovie.slug || dbMovie.id || dbMovie._id,
+                (Array.isArray(dbMovie.danh_sach_server) && dbMovie.danh_sach_server[0]?.server_data?.[0]?.slug) || 'tap-1',
+                req
+            );
+        }
+        const playbackServers = playback && playback.success && playback.canWatchFull &&
+            Array.isArray(playback.servers) && playback.servers.length > 0 ? playback.servers : null;
+
         // Phim không có trong catalog: lấy thông tin từ TMDB (không phải nội dung VIP do CineVerse lưu trữ)
         if (!movie) {
             movie = await tmdbService.getMovieDetail(movieId);
@@ -425,8 +460,9 @@ exports.getMovieDetail = async (req, res) => {
             vidsrcLink = `https://vidsrc.me/embed/movie?tmdb=${movie.id}`;
         }
 
-        // Gọi OPhim Service để bóc tách link .m3u8 và link embed (Server 1) nếu chưa có sẵn từ DB
-        if (!ophimM3u8Link && !ophimEmbedLink) {
+        // Playback đã cấp link thật thì không cần cào OPhim; phim VIP chưa xác minh được quyền cũng không fallback (chặn rò link tập đầu).
+        const vipLocked = Boolean(movie.isVip) && !(playback && playback.canWatchFull);
+        if (!ophimM3u8Link && !ophimEmbedLink && !playbackServers && !vipLocked) {
             const searchKeyword = movie.original_title || movie.title;
             if (searchKeyword) {
                 let ophimResults = await ophimService.searchOphim(searchKeyword);
@@ -449,19 +485,21 @@ exports.getMovieDetail = async (req, res) => {
 
         let ophimLink = ophimM3u8Link || ophimEmbedLink || null;
 
-        // Chuẩn hóa cấu trúc máy chủ (serversData) từ MongoDB hoặc fallback
+        // Chuẩn hóa cấu trúc máy chủ (serversData) từ playback/catalog hoặc fallback
+        const streamServers = playbackServers ||
+            (dbMovie && Array.isArray(dbMovie.danh_sach_server) ? dbMovie.danh_sach_server : null);
         let serversData = [];
-        if (dbMovie && Array.isArray(dbMovie.danh_sach_server) && dbMovie.danh_sach_server.length > 0) {
-            serversData = dbMovie.danh_sach_server.map((s, sIdx) => ({
+        if (dbMovie && streamServers && streamServers.length > 0) {
+            serversData = streamServers.map((s, sIdx) => ({
                 name: s.server_name ? String(s.server_name).trim() : (`Server ${sIdx + 1}`),
                 type: s.server_type === 'iframe' ? 'iframe' : 'm3u8',
                 episodes: Array.isArray(s.server_data)
-                    ? s.server_data.map((ep, epIdx) => ({
+                    ? mergeStreamEpisodes(s.server_data.map((ep, epIdx) => ({
                           name: ep.name ? String(ep.name).trim() : (`Tập ${epIdx + 1}`),
                           slug: ep.slug ? String(ep.slug).trim() : '',
-                          m3u8: sanitizeHttpUrl(ep.link_m3u8),
-                          embed: sanitizeHttpUrl(ep.link_embed)
-                      }))
+                          m3u8: realStreamUrl(ep.link_m3u8),
+                          embed: realStreamUrl(ep.link_embed)
+                      })))
                     : []
             }));
         }

@@ -62,7 +62,7 @@
     "controllers/authController.js": "f30366c03240b433d186f7da2cdb1216d875482e1645a90ed89037d9d56868dd",
     "controllers/favoriteController.js": "e5de92bdde29a2b92db4978c53225380eafc636680441885f8bad42647964ac3",
     "controllers/libraryController.js": "4d8920425123960dbce158d766728b0ac1684a42dbcf43c7d93f7d2c045738c7",
-    "controllers/movieController.js": "2a7b67050a589db805add33091680d9af6cf60d7fbfb5ebe419986f46a350ef8",
+    "controllers/movieController.js": "ccf9e2e94c1174d9a0d590e08529116f3ed181fa6cfc64ad1a78cb6a6fc5c0b5",
     "controllers/paymentController.js": "c1f2aff606084d1a14fd490234c78e1a73b9da7d8cd517ff6e6e5bea9e895fef",
     "controllers/subtitleController.js": "cd05811d5e9de26fdc7ad6c617eb5e28e2c4ea9db4c6e30bc0818becc3b9af6d",
     "controllers/watchHistoryController.js": "bba5f81bd00be6548bf490c6f99e26cacfe4f0ec33e06007f327b432da9a71d9",
@@ -2049,7 +2049,7 @@
     "controllers/movieController.js#getMovieDetail": {
       "file": "controllers/movieController.js",
       "symbol": "getMovieDetail",
-      "line": 355,
+      "line": 377,
       "observed_input_fields": [
         "params.id",
         "params.movieId",
@@ -2079,7 +2079,7 @@
     "controllers/movieController.js#incrementView": {
       "file": "controllers/movieController.js",
       "symbol": "incrementView",
-      "line": 574,
+      "line": 614,
       "observed_input_fields": [
         "params.id"
       ],
