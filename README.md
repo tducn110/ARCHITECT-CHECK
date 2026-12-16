@@ -328,6 +328,21 @@ cineverse/
    ```
    Mở trình duyệt: [http://localhost:5000](http://localhost:5000)
 
+### App Android (Capacitor)
+
+Movies là web server-rendered nên app Android chỉ là vỏ WebView trỏ về server web (`server.url` trong `capacitor.config.js`), không đóng gói offline được. Cần JDK 21 và Android SDK:
+
+```bash
+npm i -D @capacitor/core @capacitor/cli @capacitor/android   # đã có trong devDependencies
+npx cap add android        # một lần, tạo thư mục android/
+npx cap sync android
+cd android && JAVA_HOME=~/jdk-21 ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+* Mặc định `server.url=http://192.168.1.20:5000` (IP LAN của máy dev) với `cleartext:true` — chỉ dùng cho test cùng Wi-Fi. Khi deploy domain thật: `CAPACITOR_SERVER_URL=https://<domain> npx cap sync android` và bỏ `cleartext` + `android:usesCleartextTraffic` trong `AndroidManifest.xml`.
+* Điện thoại phải cùng mạng với máy chạy `npm run dev` (hoặc server production).
+
 ---
 
 ## 7. QUY CHUẨN KIỂM THỬ TỰ ĐỘNG & LINTING (TESTING & CODE QUALITY)
