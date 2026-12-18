@@ -233,6 +233,7 @@ services:
       GATEWAY_URL: "http://api-gateway:8090"
       MONGODB_URI: "mongodb://admin:cineverse_dev_password@mongodb:27017/cineverse_catalog?authSource=admin"
       JWT_SECRET: "cineverse-v2-dev-secret-key-change-in-prod"
+      SEPAY_API_KEY: "${SEPAY_API_KEY:-}"
     networks:
       - core-api-net
       - core-data-net
