@@ -8,7 +8,14 @@ const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
     throw new Error('Đặt JWT_SECRET giống giá trị trong deploy/.env trước khi chạy test microservices.');
 }
-const SEPAY_WEBHOOK_SECRET = 'sepay_test_secret_key';
+const SEPAY_WEBHOOK_SECRET = process.env.SEPAY_WEBHOOK_SECRET;
+if (!SEPAY_WEBHOOK_SECRET) {
+    throw new Error('Set SEPAY_WEBHOOK_SECRET to the same value as the payment-service before running this suite.');
+}
+
+function signSepay(timestamp, body) {
+    return crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(`${timestamp}.${body}`).digest('hex');
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -127,6 +134,10 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
         assert.equal(data.canWatchFull, false);
         assert.equal(data.previewLimitSeconds, 300, 'Khách vãng lai bị giới hạn tối đa 300 giây (5 phút)');
         assert.ok(data.playbackToken, 'Phải cấp playbackToken có chữ ký');
+        const ep = data.servers[0].server_data[0];
+        assert.equal(ep.slug, 'tap-1');
+        assert.equal(ep.link_m3u8, undefined, 'Khách không có quyền xem full không được nhận link_m3u8');
+        assert.equal(ep.link_embed, undefined, 'Khách không có quyền xem full không được nhận link_embed');
 
         // Giải mã token kiểm tra payload
         const decoded = jwt.verify(data.playbackToken, JWT_SECRET);
@@ -149,6 +160,7 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
         assert.equal(data.success, true);
         assert.equal(data.canWatchFull, true);
         assert.equal(data.previewLimitSeconds, null, 'Admin không bị giới hạn thời gian preview');
+        assert.equal(data.servers[0].server_data[0].link_m3u8, 'https://cdn.example.com/stream-vip.m3u8');
     });
 
     await t.test('SEC-TC-07: Phim chưa xuất bản -> Playback Service từ chối cấp token cho người dùng thường', async () => {
@@ -245,6 +257,40 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
             body: payload
         });
         assert.equal(wrongSigRes.status, 401, 'Sai chữ ký phải bị từ chối 401');
+
+        const nowTs = Math.floor(Date.now() / 1000).toString();
+        const staticKeyRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SePay-Signature': SEPAY_WEBHOOK_SECRET,
+                'Authorization': `Apikey ${SEPAY_WEBHOOK_SECRET}`,
+                'X-SePay-Timestamp': nowTs
+            },
+            body: payload
+        });
+        assert.equal(staticKeyRes.status, 401, 'Secret tĩnh không được chấp nhận làm chữ ký');
+
+        const noTimestampRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SePay-Signature': crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(payload).digest('hex')
+            },
+            body: payload
+        });
+        assert.equal(noTimestampRes.status, 401, 'Thiếu timestamp phải bị từ chối 401');
+
+        const bodyOnlySigRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SePay-Signature': crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(payload).digest('hex'),
+                'X-SePay-Timestamp': nowTs
+            },
+            body: payload
+        });
+        assert.equal(bodyOnlySigRes.status, 401, 'Chữ ký phải bao gồm timestamp');
     });
 
     await t.test('SEC-TC-04: Webhook SePay vi phạm Anti-Replay (quá 300 giây) -> 400 Bad Request', async () => {
@@ -255,7 +301,7 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
             transferAmount: 49000
         });
 
-        const sig = crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET).update(payload).digest('hex');
+        const sig = signSepay(staleTimestamp, payload);
 
         const replayRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
             method: 'POST',
@@ -278,9 +324,7 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
             transferAmount: 49000
         });
 
-        const validSignature = crypto.createHmac('sha256', SEPAY_WEBHOOK_SECRET)
-            .update(webhookPayload)
-            .digest('hex');
+        const validSignature = signSepay(currentTimestamp, webhookPayload);
 
         // LẦN 1: Webhook gửi thành công
         const firstWebhookRes = await fetch(`${GATEWAY_BASE}/webhooks/sepay`, {
@@ -322,7 +366,9 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
         await sleep(3000);
 
         // Kiểm tra Playback Service đã nhận event và cấp quyền VIP cho regularUser
-        const entRes = await fetch(`${GATEWAY_BASE}/api/playback/entitlement?userId=${regularUser.id}`);
+        const entRes = await fetch(`${GATEWAY_BASE}/api/playback/entitlement`, {
+            headers: { 'Cookie': regularCookie }
+        });
         const entData = await entRes.json();
         assert.equal(entData.isVip, true, 'User phải được nâng cấp VIP sau khi Payment Service phát hành event!');
 

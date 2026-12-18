@@ -5,6 +5,9 @@ const WatchHistory = require('../models/watchHistoryModel');
 const Movie = require('../models/movieModel');
 const mongoose = require('mongoose');
 
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SEARCH_MAX_TIME_MS = 2000;
+
 const movieGenres = [
     { id: '', name: 'Tất cả' },
     { id: '28', name: 'Hành động' },
@@ -64,7 +67,7 @@ exports.getMovieList = async (req, res) => {
                 const limit = 24;
                 const filter = { isDeleted: { $ne: true } };
                 if (genreName) {
-                    filter['genres.name'] = new RegExp(genreName, 'i');
+                    filter['genres.name'] = new RegExp(escapeRegex(genreName), 'i');
                 }
                 totalFiltered = await Movie.countDocuments(filter);
                 dbMovies = await Movie.find(filter)
@@ -144,17 +147,18 @@ exports.search = async (req, res) => {
             if (mongoose.connection.readyState === 1) {
                 const count = await Movie.countDocuments({ isDeleted: { $ne: true } });
                 if (count > 0) {
-                    const regex = new RegExp(search.keyword, 'i');
+                    const regex = new RegExp(escapeRegex(search.keyword), 'i');
                     const filter = {
                         isDeleted: { $ne: true },
                         $or: [{ title: regex }, { origin_name: regex }, { slug: regex }]
                     };
                     const limit = 20;
-                    const totalResults = await Movie.countDocuments(filter);
+                    const totalResults = await Movie.countDocuments(filter).maxTimeMS(SEARCH_MAX_TIME_MS);
                     const dbMovies = await Movie.find(filter)
                         .sort({ isFeatured: -1, rating: -1, createdAt: -1 })
                         .skip((search.page - 1) * limit)
                         .limit(limit)
+                        .maxTimeMS(SEARCH_MAX_TIME_MS)
                         .lean();
 
                     data.movies = dbMovies.map((m) => ({
@@ -198,12 +202,12 @@ exports.searchSuggestions = async (req, res) => {
         if (mongoose.connection.readyState === 1) {
             const count = await Movie.countDocuments({ isDeleted: { $ne: true } });
             if (count > 0) {
-                const regex = new RegExp(search.keyword, 'i');
+                const regex = new RegExp(escapeRegex(search.keyword), 'i');
                 const filter = {
                     isDeleted: { $ne: true },
                     $or: [{ title: regex }, { origin_name: regex }, { slug: regex }]
                 };
-                const dbMovies = await Movie.find(filter).limit(5).lean();
+                const dbMovies = await Movie.find(filter).limit(5).maxTimeMS(SEARCH_MAX_TIME_MS).lean();
                 return res.json({
                     movies: dbMovies.map((m) => ({
                         id: String(m._id),

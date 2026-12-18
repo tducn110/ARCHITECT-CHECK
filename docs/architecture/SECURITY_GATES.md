@@ -22,8 +22,9 @@ Mọi webhook từ SePay gửi tới `POST /webhooks/sepay` bắt buộc phải 
    $$\Delta t = |t_{\text{current}} - t_{\text{header}}| \le 300\text{ giây (5 phút)}$$
    Nếu quá 5 phút, từ chối request ngay lập tức với mã lỗi `400 Bad Request`.
 3. **Tính toán HMAC-SHA256:**
-   $$\text{Signature} = \text{HMAC-SHA256}(\text{rawRequestBody}, \text{SEPAY\_WEBHOOK\_SECRET})$$
-   Sử dụng hàm so sánh an toàn thời gian thực (`crypto.timingSafeEqual`) để chống tấn công Timing Attack.
+   $$\text{Signature} = \text{HMAC-SHA256}(\text{timestamp} + \text{"."} + \text{rawRequestBody}, \text{SEPAY\_WEBHOOK\_SECRET})$$
+   Chữ ký dạng hex, so sánh bằng `crypto.timingSafeEqual` để chống Timing Attack. Không chấp nhận secret tĩnh (`Apikey ...`) làm chữ ký.
+   Nếu `SEPAY_WEBHOOK_SECRET` trống, mọi webhook bị từ chối (fail closed). Secret được truyền qua biến môi trường (`deploy/.env`), không commit vào repo.
 4. **Idempotency (Chống trùng lặp giao dịch):**
    Lưu `transactionId` từ SePay vào bảng `webhook_logs` với ràng buộc `UNIQUE`. Nếu `transactionId` đã tồn tại, phản hồi `200 OK` ngay mà không xử lý lại hoặc kéo dài hạn VIP lặp lại.
 
