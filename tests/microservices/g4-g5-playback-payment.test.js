@@ -319,7 +319,9 @@ test('▶ Gate G4 & Gate G5 Acceptance Test Suite (Playback, Payment & Security 
         await sleep(3000);
 
         // Kiểm tra Playback Service đã nhận event và cấp quyền VIP cho regularUser
-        const entRes = await fetch(`${GATEWAY_BASE}/api/playback/entitlement?userId=${regularUser.id}`);
+        const entRes = await fetch(`${GATEWAY_BASE}/api/playback/entitlement`, {
+            headers: { 'Cookie': regularCookie }
+        });
         const entData = await entRes.json();
         assert.equal(entData.isVip, true, 'User phải được nâng cấp VIP sau khi Payment Service phát hành event!');
 

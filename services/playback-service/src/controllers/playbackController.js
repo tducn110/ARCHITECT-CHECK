@@ -139,7 +139,7 @@ exports.verifyPlaybackToken = async (req, res) => {
  */
 exports.getUserEntitlement = async (req, res) => {
     try {
-        const userId = req.headers['x-user-id'] || req.query.userId;
+        const userId = req.headers['x-user-id'];
         const userRole = req.headers['x-user-role'] || 'user';
 
         if (!userId) {
