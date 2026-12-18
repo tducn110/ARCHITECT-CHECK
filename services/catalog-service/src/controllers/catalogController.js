@@ -93,15 +93,29 @@ exports.getMovieDetail = async (req, res) => {
     }
 };
 
+const MAX_SEARCH_LENGTH = 100;
+
+function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // 3. Tìm kiếm phim công khai (CAT-03)
 exports.searchMovies = async (req, res) => {
     try {
-        const { q, page = 1, limit = 12 } = req.query;
-        if (!q || q.trim() === '') {
+        const { q } = req.query;
+        if (typeof q !== 'string' || q.trim() === '') {
             return res.json({ success: true, total: 0, movies: [] });
         }
 
-        const regex = new RegExp(q.trim(), 'i');
+        const keyword = q.trim();
+        if (keyword.length > MAX_SEARCH_LENGTH) {
+            return res.status(400).json({ success: false, message: `Từ khóa tìm kiếm tối đa ${MAX_SEARCH_LENGTH} ký tự.` });
+        }
+
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 12));
+
+        const regex = new RegExp(escapeRegex(keyword), 'i');
         // CAT-03: Tuyệt đối không trả về phim đã ẩn hoặc xóa trong kết quả tìm kiếm
         const query = {
             isPublished: true,
@@ -112,8 +126,8 @@ exports.searchMovies = async (req, res) => {
         const total = await Movie.countDocuments(query);
         const movies = await Movie.find(query)
             .select('-danh_sach_server.server_data.link_m3u8 -danh_sach_server.server_data.link_embed')
-            .skip((parseInt(page) - 1) * parseInt(limit))
-            .limit(parseInt(limit));
+            .skip((page - 1) * limit)
+            .limit(limit);
 
         return res.json({
             success: true,
